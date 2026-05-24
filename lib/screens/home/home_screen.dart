@@ -16,9 +16,9 @@ import 'package:sure_wholesaler/notifiers/cart_notifier.dart';
 import 'package:sure_wholesaler/notifiers/category_notifier.dart';
 import 'package:sure_wholesaler/notifiers/product_notifier.dart';
 import 'package:sure_wholesaler/models/warehouse_model.dart';
-import 'package:sure_wholesaler/screens/home/all_category_tab_bar.dart';
+// import 'package:sure_wholesaler/screens/home/all_category_tab_bar.dart';
 import 'package:sure_wholesaler/screens/home/buy_again_card.dart';
-import 'package:sure_wholesaler/screens/home/horizontal_product_strip.dart'; 
+import 'package:sure_wholesaler/screens/home/horizontal_product_strip.dart';
 import 'package:sure_wholesaler/services/warehouse_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:sure_wholesaler/widgets/components.dart';
@@ -235,16 +235,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
 
                 // ── Category tab bar (pinned) ─────────────────────
-                if (!_isSearchActive)
-                  SliverPersistentHeader(
-                    pinned: false,
-                    delegate: CategoryTabBarDelegate(
-                      rootCategories: rootCategories,
-                      isLoading: categoriesAsync.isLoading,
-                      selectedIndex: safeTab,
-                      onTabSelected: (i) => setState(() => _selectedTab = i),
-                    ),
-                  ),
+                // if (!_isSearchActive)
+                //   SliverPersistentHeader(
+                //     pinned: false,
+                //     delegate: CategoryTabBarDelegate(
+                //       rootCategories: rootCategories,
+                //       isLoading: categoriesAsync.isLoading,
+                //       selectedIndex: safeTab,
+                //       onTabSelected: (i) => setState(() => _selectedTab = i),
+                //     ),
+                //   ),
 
                 // ── Search results ────────────────────────────────
                 if (_isSearchActive) ...[
@@ -292,7 +292,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                     // ── Buy Again ────────────────────────────────────
                     const BuyAgainSliver(),
-       // ── Offers / Coupons ────────────────────────────
+                    // ── Offers / Coupons ────────────────────────────
                     SectionHeader(
                       title: 'Offers & Coupons',
                       icon: Icons.local_offer_rounded,
