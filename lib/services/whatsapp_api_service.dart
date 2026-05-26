@@ -4,17 +4,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:sure_wholesaler/core/constants/app_credentials.dart';
 
 class WhatsappApiService {
-  static String get _accessToken =>
-      dotenv.env['WHATSAPP_ACCESS_TOKEN']?.trim() ?? '';
-  static String get _phoneNumberId =>
-      dotenv.env['WHATSAPP_PHONE_NUMBER_ID']?.trim() ?? '';
-  static String get _graphVersion =>
-      dotenv.env['WHATSAPP_GRAPH_VERSION']?.trim().isNotEmpty == true
-          ? dotenv.env['WHATSAPP_GRAPH_VERSION']!.trim()
-          : 'v22.0';
+  static String get _accessToken => AppCredentials.defaults.whatsappAccessToken;
+  static String get _phoneNumberId => AppCredentials.defaults.whatsappPhoneNumberId;
+  static String get _graphVersion => AppCredentials.defaults.whatsappGraphVersion;
 
   static bool get isConfigured =>
       _accessToken.isNotEmpty && _phoneNumberId.isNotEmpty;

@@ -151,7 +151,7 @@ class _SelectAddressOnMapScreenState extends State<SelectAddressOnMapScreen> {
       final url = Uri.parse(
         'https://maps.googleapis.com/maps/api/place/autocomplete/json'
         '?input=${Uri.encodeComponent(query)}'
-        '&key=${AppCredentials.googleMapApiKey}'
+        '&key=${AppCredentials().googleMapApiKey}'
         '&types=geocode|establishment',
       );
       final res = await http.get(url);
@@ -189,7 +189,7 @@ class _SelectAddressOnMapScreenState extends State<SelectAddressOnMapScreen> {
         'https://maps.googleapis.com/maps/api/place/details/json'
         '?place_id=${s['place_id']}'
         '&fields=geometry,formatted_address'
-        '&key=${AppCredentials.googleMapApiKey}',
+        '&key=${AppCredentials().googleMapApiKey}',
       );
       final res = await http.get(url);
       if (!mounted) return;

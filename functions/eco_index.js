@@ -3,7 +3,7 @@ const {
   onDocumentCreated,
   onDocumentUpdated,
 } = require("firebase-functions/v2/firestore");
-const { onSchedule } = require("firebase-functions/v2/scheduler");
+// const { onSchedule } = require("firebase-functions/v2/scheduler");
 
 // admin.initializeApp() is called once in index.js — do NOT call here
 const db = admin.firestore();
@@ -209,49 +209,6 @@ exports.ecoNotifyOrderStatusUpdate = onDocumentUpdated(
     }
   }
 );
-
-// ======================================================
-// 3. WALLET TRANSACTION CREATED
-// ======================================================
-
-exports.ecoNotifyWalletTransaction = onDocumentCreated(
-  `${Collections.WALLET_TRANSACTIONS}/{txId}`,
-  async (event) => {
-    const snap = event.data;
-    if (!snap) return;
-
-    const tx = snap.data();
-    const { userId, amount, type: txType, description } = tx;
-    console.log(`[eco] 💰 ecoNotifyWalletTransaction triggered — txId: ${event.params.txId}, userId: ${userId}, type: ${txType}, amount: ${amount}`);
-
-    if (!userId || amount == null) {
-      console.warn("[eco] ⚠️ Missing userId or amount, skipping");
-      return;
-    }
-
-    try {
-      const token = await getUserToken(userId);
-
-      const isCredit = txType === "credit";
-      const title = isCredit ? "Wallet Credited 💰" : "Wallet Debited";
-      const body = description || `₹${amount} ${isCredit ? "added to" : "deducted from"} your wallet.`;
-
-      await notify({
-        token,
-        title,
-        body,
-        userId,
-        type: NotificationType.WALLET,
-        data: { txId: event.params.txId, route: "wallet" },
-      });
-
-      console.log(`[eco] ✅ ecoNotifyWalletTransaction done: ${event.params.txId}`);
-    } catch (err) {
-      console.error("[eco] ❌ ecoNotifyWalletTransaction:", err);
-    }
-  }
-);
-
 // ======================================================
 // 4. LOW STOCK ALERT
 // ======================================================
@@ -290,349 +247,392 @@ exports.ecoNotifyLowStock = onDocumentUpdated(
   }
 );
 
-// ======================================================
-// 5. SUBSCRIPTION RECURRING ORDER PROCESSOR
-// ======================================================
+// // ======================================================
+// // 3. WALLET TRANSACTION CREATED
+// // ======================================================
 
-// How many hours before the user's delivery time the order is auto-created.
-// e.g. user wants delivery at 10am → order is placed at 6am (4h lead).
-const LEAD_TIME_HOURS = 4;
+// // exports.ecoNotifyWalletTransaction = onDocumentCreated(
+// //   `${Collections.WALLET_TRANSACTIONS}/{txId}`,
+// //   async (event) => {
+// //     const snap = event.data;
+// //     if (!snap) return;
 
-const WEEKDAY_NUM = {
-  sunday: 0, monday: 1, tuesday: 2, wednesday: 3,
-  thursday: 4, friday: 5, saturday: 6,
-};
+// //     const tx = snap.data();
+// //     const { userId, amount, type: txType, description } = tx;
+// //     console.log(`[eco] 💰 ecoNotifyWalletTransaction triggered — txId: ${event.params.txId}, userId: ${userId}, type: ${txType}, amount: ${amount}`);
 
-// Returns the number of days from fromDay until targetDay (1–7, never 0).
-function daysUntilNext(fromDay, targetDay) {
-  const diff = (targetDay - fromDay + 7) % 7;
-  return diff === 0 ? 7 : diff;
-}
+// //     if (!userId || amount == null) {
+// //       console.warn("[eco] ⚠️ Missing userId or amount, skipping");
+// //       return;
+// //     }
 
-// Computes the next nextDeliveryAt timestamp based on the user's repeatSchedule.
-// nextDeliveryAt = next delivery datetime − LEAD_TIME_HOURS.
-function nextDeliveryDate(repeatSchedule, from = new Date()) {
-  if (!repeatSchedule) {
-    return new Date(from.getTime() + 24 * 60 * 60 * 1000);
-  }
+// //     try {
+// //       const token = await getUserToken(userId);
 
-  const { frequency, weekday, weekdays, dayOfMonth, timeSlot } = repeatSchedule;
-  const hour   = timeSlot?.hour   ?? 10;
-  const minute = timeSlot?.minute ?? 0;
+// //       const isCredit = txType === "credit";
+// //       const title = isCredit ? "Wallet Credited 💰" : "Wallet Debited";
+// //       const body = description || `₹${amount} ${isCredit ? "added to" : "deducted from"} your wallet.`;
 
-  let deliveryDate;
+// //       await notify({
+// //         token,
+// //         title,
+// //         body,
+// //         userId,
+// //         type: NotificationType.WALLET,
+// //         data: { txId: event.params.txId, route: "wallet" },
+// //       });
 
-  switch (frequency) {
-    case 'daily': {
-      deliveryDate = new Date(from);
-      deliveryDate.setDate(deliveryDate.getDate() + 1);
-      deliveryDate.setHours(hour, minute, 0, 0);
-      break;
-    }
-
-    case 'weekly': {
-      const target = WEEKDAY_NUM[weekday] ?? 1;
-      const days   = daysUntilNext(from.getDay(), target);
-      deliveryDate = new Date(from);
-      deliveryDate.setDate(deliveryDate.getDate() + days);
-      deliveryDate.setHours(hour, minute, 0, 0);
-      break;
-    }
-
-    case 'midWeekly': {
-      const targets = (weekdays || []).map(d => WEEKDAY_NUM[d] ?? 1);
-      const days    = Math.min(...targets.map(t => daysUntilNext(from.getDay(), t)));
-      deliveryDate  = new Date(from);
-      deliveryDate.setDate(deliveryDate.getDate() + days);
-      deliveryDate.setHours(hour, minute, 0, 0);
-      break;
-    }
-
-    case 'monthly': {
-      const dom      = dayOfMonth || 1;
-      deliveryDate   = new Date(from);
-      deliveryDate.setDate(dom);
-      deliveryDate.setHours(hour, minute, 0, 0);
-      if (deliveryDate <= from) {
-        deliveryDate.setMonth(deliveryDate.getMonth() + 1);
-        deliveryDate.setDate(dom);
-      }
-      break;
-    }
-
-    default: {
-      deliveryDate = new Date(from.getTime() + 24 * 60 * 60 * 1000);
-    }
-  }
-
-  return new Date(deliveryDate.getTime() - LEAD_TIME_HOURS * 60 * 60 * 1000);
-}
-
-function generateOrderNumber() {
-  const ts = Date.now();
-  return `ORD${String(ts).slice(5)}${ts % 10000}`;
-}
-
-exports.ecoProcessSubscriptions = onSchedule(
-  { schedule: "every 1 minutes", timeZone: "Asia/Kolkata" },
-  async () => {
-    console.log("[eco] ⏰ ecoProcessSubscriptions triggered");
-    const now = admin.firestore.Timestamp.now();
-
-    const snap = await db
-      .collection(Collections.SUBSCRIPTIONS)
-      .where("status", "==", "active")
-      .get();
-
-    const dueDocs = snap.docs.filter(doc => {
-      const nda = doc.data().nextDeliveryAt;
-      return nda && nda.toMillis() <= now.toMillis();
-    });
-
-    if (dueDocs.length === 0) {
-      console.log("[eco] 💤 No subscriptions due.");
-      return;
-    }
-
-    for (const subDoc of dueDocs) {
-      const sub = subDoc.data();
-      const subId = subDoc.id;
-
-      try {
-        const orderRef = db.collection(Collections.ORDERS).doc();
-        const orderNumber = generateOrderNumber();
-        const nextDate = nextDeliveryDate(sub.repeatSchedule, new Date());
-
-        await db.runTransaction(async (tx) => {
-
-          // ============================
-          // ✅ STEP 1: PREPARE REFS
-          // ============================
-          const variantRefs = {};
-          for (const detail of Object.values(sub.productDetails || {})) {
-            if (detail.packVariantId) {
-              variantRefs[detail.packVariantId] =
-                db.collection(Collections.VARIANTS).doc(detail.packVariantId);
-            }
-          }
-
-          const walletRef = db.collection(Collections.WALLETS).doc(sub.userId);
-
-          // ============================
-          // ✅ STEP 2: READ ALL DATA FIRST
-          // ============================
-          const variantSnaps = {};
-          for (const [id, ref] of Object.entries(variantRefs)) {
-            variantSnaps[id] = await tx.get(ref);
-          }
-
-          const walletSnap = await tx.get(walletRef);
-
-          // ============================
-          // ✅ STEP 3: VALIDATION
-          // ============================
-          for (const detail of Object.values(sub.productDetails || {})) {
-            const variantId = detail.packVariantId;
-            if (!variantId) continue;
-
-            const snap = variantSnaps[variantId];
-            if (!snap.exists) {
-              throw new Error(`Variant ${variantId} not found`);
-            }
-
-            const stock = snap.data().stock || 0;
-            if (stock < detail.quantity) {
-              throw new Error(`Insufficient stock for ${variantId}`);
-            }
-          }
-
-          const wallet = walletSnap.exists ? walletSnap.data() : {};
-          const total = wallet.total ?? 0;
-          const reserved = wallet.reserved ?? 0;
-          const orderAmt = sub.total ?? 0;
-
-          if (total < orderAmt) {
-            throw new Error(`Insufficient wallet balance`);
-          }
-
-          // ============================
-          // ✅ STEP 4: ALL WRITES START HERE
-          // ============================
-
-          // 🔹 Update stock
-          for (const detail of Object.values(sub.productDetails || {})) {
-            const variantId = detail.packVariantId;
-            if (!variantId) continue;
-
-            const snap = variantSnaps[variantId];
-            const stock = snap.data().stock || 0;
-
-            tx.update(variantRefs[variantId], {
-              stock: stock - detail.quantity,
-            });
-          }
-
-          // 🔹 Wallet update
-          const newTotal = total - orderAmt;
-          const deductReserved = Math.min(reserved, orderAmt);
-
-          tx.set(walletRef, {
-            total: newTotal,
-            reserved: reserved - deductReserved,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          }, { merge: true });
-
-          // 🔹 Wallet transaction
-          const txnRef = db.collection(Collections.WALLET_TRANSACTIONS).doc();
-          tx.set(txnRef, {
-            userId: sub.userId,
-            type: "debit",
-            amount: orderAmt,
-            source: "subscription",
-            referenceId: subId,
-            orderId: orderRef.id,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-
-          // 🔹 Create order
-          tx.set(orderRef, {
-            id: orderRef.id,
-            userId: sub.userId,
-            user: sub.user,
-            deliveryAddress: sub.deliveryAddress,
-            warehouseId: sub.warehouseId,
-            products: sub.products,
-            productDetails: sub.productDetails,
-            subtotal: sub.subtotal,
-            discount: sub.discount || 0,
-            deliveryCharge: sub.deliveryCharge || 0,
-            appliedTaxAndCharges: sub.appliedTaxAndCharges,
-            deliveryBoyChargeConfig: sub.deliveryBoyChargeConfig,
-            appliedCouponCode: sub.appliedCouponCode || null,
-            total: sub.total,
-            orderNumber,
-            status: "pending",
-            deliveryType: "scheduled",
-            paymentMethod: "wallet",
-            paymentStatus: "paid",
-            subscriptionId: subId,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-
-          // 🔹 Update subscription nextDelivery
-          tx.update(subDoc.ref, {
-            lastOrderId: orderRef.id,
-            nextDeliveryAt: admin.firestore.Timestamp.fromDate(nextDate),
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-        });
-
-        console.log(`[eco] ✅ Order created for sub ${subId} — next delivery: ${nextDate.toISOString()}`);
-
-        // ============================
-        // 🔔 Notification (outside tx)
-        // ============================
-        const token = await getUserToken(sub.userId);
-        await notify({
-          token,
-          title: "Recurring Order Placed 🔁",
-          body: `Order #${orderNumber} placed. ₹${sub.total} deducted.`,
-          userId: sub.userId,
-          type: NotificationType.ORDER,
-          data: { orderId: orderRef.id },
-        });
-
-      } catch (err) {
-        console.error(`[eco] ❌ FAILED sub ${subId}:`, err.message);
-
-        // ✅ ONLY pause for business errors
-        if (
-          err.message.includes("Insufficient") ||
-          err.message.includes("not found")
-        ) {
-          await subDoc.ref.update({
-            status: "paused",
-            pauseReason: err.message,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-
-          console.log(`[eco] ⏸️ Paused sub ${subId}`);
-        } else {
-          console.log("[eco] ⚠️ System error — NOT pausing subscription");
-        }
-      }
-    }
-
-    console.log("[eco] ✅ Scheduler run complete");
-  }
-);
+// //       console.log(`[eco] ✅ ecoNotifyWalletTransaction done: ${event.params.txId}`);
+// //     } catch (err) {
+// //       console.error("[eco] ❌ ecoNotifyWalletTransaction:", err);
+// //     }
+// //   }
+// // );
 
 
-// ======================================================
-// 6. ECO SUBSCRIPTION VERIFIED
-// ======================================================
+// // ======================================================
+// // 5. SUBSCRIPTION RECURRING ORDER PROCESSOR
+// // ======================================================
 
-exports.ecoNotifySubscriptionVerified = onDocumentUpdated(
-  `${Collections.SUBSCRIPTIONS}/{subId}`,
-  async (event) => {
-    const change = event.data;
-    const newData = change.after.data();
-    const oldData = change.before.data();
+// // How many hours before the user's delivery time the order is auto-created.
+// // e.g. user wants delivery at 10am → order is placed at 6am (4h lead).
+// const LEAD_TIME_HOURS = 4;
 
-    if (!newData || !oldData) return;
+// const WEEKDAY_NUM = {
+//   sunday: 0, monday: 1, tuesday: 2, wednesday: 3,
+//   thursday: 4, friday: 5, saturday: 6,
+// };
 
-    console.log(`[eco] 🔔 ecoNotifySubscriptionVerified triggered — subId: ${event.params.subId}, ${oldData.status} → ${newData.status}`);
+// // Returns the number of days from fromDay until targetDay (1–7, never 0).
+// function daysUntilNext(fromDay, targetDay) {
+//   const diff = (targetDay - fromDay + 7) % 7;
+//   return diff === 0 ? 7 : diff;
+// }
 
-    if (newData.status === oldData.status) {
-      console.log("[eco] ↩️ Status unchanged, skipping");
-      return;
-    }
-    if (newData.status !== "active") {
-      console.log(`[eco] ↩️ Status is '${newData.status}', not 'active', skipping`);
-      return;
-    }
+// // Computes the next nextDeliveryAt timestamp based on the user's repeatSchedule.
+// // nextDeliveryAt = next delivery datetime − LEAD_TIME_HOURS.
+// function nextDeliveryDate(repeatSchedule, from = new Date()) {
+//   if (!repeatSchedule) {
+//     return new Date(from.getTime() + 24 * 60 * 60 * 1000);
+//   }
 
-    const { userId } = newData;
-    if (!userId) {
-      console.warn("[eco] ⚠️ No userId on subscription, skipping");
-      return;
-    }
+//   const { frequency, weekday, weekdays, dayOfMonth, timeSlot } = repeatSchedule;
+//   const hour   = timeSlot?.hour   ?? 10;
+//   const minute = timeSlot?.minute ?? 0;
 
-    console.log(`[eco]    userId: ${userId}`);
-    console.log(`[eco]    nextDeliveryAt: ${newData.nextDeliveryAt ? newData.nextDeliveryAt.toDate().toISOString() : "NOT SET"}`);
+//   let deliveryDate;
 
-    try {
-      if (!newData.nextDeliveryAt) {
-        const firstDelivery = nextDeliveryDate(newData.repeatSchedule, new Date());
-        console.log(`[eco] 📅 nextDeliveryAt not set — computing from schedule: ${firstDelivery.toISOString()}`);
-        await change.after.ref.update({
-          nextDeliveryAt: admin.firestore.Timestamp.fromDate(firstDelivery),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-      } else {
-        console.log(`[eco] ✅ nextDeliveryAt already set: ${newData.nextDeliveryAt.toDate().toISOString()}`);
-      }
+//   switch (frequency) {
+//     case 'daily': {
+//       deliveryDate = new Date(from);
+//       deliveryDate.setDate(deliveryDate.getDate() + 1);
+//       deliveryDate.setHours(hour, minute, 0, 0);
+//       break;
+//     }
 
-      const token = await getUserToken(userId);
-      const title = "Subscription Verified ✅";
-      const body = "Your subscription has been verified and is now active.";
+//     case 'weekly': {
+//       const target = WEEKDAY_NUM[weekday] ?? 1;
+//       const days   = daysUntilNext(from.getDay(), target);
+//       deliveryDate = new Date(from);
+//       deliveryDate.setDate(deliveryDate.getDate() + days);
+//       deliveryDate.setHours(hour, minute, 0, 0);
+//       break;
+//     }
 
-      await notify({
-        token,
-        title,
-        body,
-        userId,
-        type: NotificationType.SYSTEM,
-        data: {
-          subscriptionId: event.params.subId,
-          route: "subscription_details",
-        },
-      });
+//     case 'midWeekly': {
+//       const targets = (weekdays || []).map(d => WEEKDAY_NUM[d] ?? 1);
+//       const days    = Math.min(...targets.map(t => daysUntilNext(from.getDay(), t)));
+//       deliveryDate  = new Date(from);
+//       deliveryDate.setDate(deliveryDate.getDate() + days);
+//       deliveryDate.setHours(hour, minute, 0, 0);
+//       break;
+//     }
 
-      console.log(`[eco] ✅ ecoNotifySubscriptionVerified done: ${event.params.subId}`);
-    } catch (err) {
-      console.error("[eco] ❌ ecoNotifySubscriptionVerified:", err);
-    }
-  }
-);
+//     case 'monthly': {
+//       const dom      = dayOfMonth || 1;
+//       deliveryDate   = new Date(from);
+//       deliveryDate.setDate(dom);
+//       deliveryDate.setHours(hour, minute, 0, 0);
+//       if (deliveryDate <= from) {
+//         deliveryDate.setMonth(deliveryDate.getMonth() + 1);
+//         deliveryDate.setDate(dom);
+//       }
+//       break;
+//     }
+
+//     default: {
+//       deliveryDate = new Date(from.getTime() + 24 * 60 * 60 * 1000);
+//     }
+//   }
+
+//   return new Date(deliveryDate.getTime() - LEAD_TIME_HOURS * 60 * 60 * 1000);
+// }
+
+// function generateOrderNumber() {
+//   const ts = Date.now();
+//   return `ORD${String(ts).slice(5)}${ts % 10000}`;
+// }
+
+// exports.ecoProcessSubscriptions = onSchedule(
+//   { schedule: "every 1 minutes", timeZone: "Asia/Kolkata" },
+//   async () => {
+//     console.log("[eco] ⏰ ecoProcessSubscriptions triggered");
+//     const now = admin.firestore.Timestamp.now();
+
+//     const snap = await db
+//       .collection(Collections.SUBSCRIPTIONS)
+//       .where("status", "==", "active")
+//       .get();
+
+//     const dueDocs = snap.docs.filter(doc => {
+//       const nda = doc.data().nextDeliveryAt;
+//       return nda && nda.toMillis() <= now.toMillis();
+//     });
+
+//     if (dueDocs.length === 0) {
+//       console.log("[eco] 💤 No subscriptions due.");
+//       return;
+//     }
+
+//     for (const subDoc of dueDocs) {
+//       const sub = subDoc.data();
+//       const subId = subDoc.id;
+
+//       try {
+//         const orderRef = db.collection(Collections.ORDERS).doc();
+//         const orderNumber = generateOrderNumber();
+//         const nextDate = nextDeliveryDate(sub.repeatSchedule, new Date());
+
+//         await db.runTransaction(async (tx) => {
+
+//           // ============================
+//           // ✅ STEP 1: PREPARE REFS
+//           // ============================
+//           const variantRefs = {};
+//           for (const detail of Object.values(sub.productDetails || {})) {
+//             if (detail.packVariantId) {
+//               variantRefs[detail.packVariantId] =
+//                 db.collection(Collections.VARIANTS).doc(detail.packVariantId);
+//             }
+//           }
+
+//           const walletRef = db.collection(Collections.WALLETS).doc(sub.userId);
+
+//           // ============================
+//           // ✅ STEP 2: READ ALL DATA FIRST
+//           // ============================
+//           const variantSnaps = {};
+//           for (const [id, ref] of Object.entries(variantRefs)) {
+//             variantSnaps[id] = await tx.get(ref);
+//           }
+
+//           const walletSnap = await tx.get(walletRef);
+
+//           // ============================
+//           // ✅ STEP 3: VALIDATION
+//           // ============================
+//           for (const detail of Object.values(sub.productDetails || {})) {
+//             const variantId = detail.packVariantId;
+//             if (!variantId) continue;
+
+//             const snap = variantSnaps[variantId];
+//             if (!snap.exists) {
+//               throw new Error(`Variant ${variantId} not found`);
+//             }
+
+//             const stock = snap.data().stock || 0;
+//             if (stock < detail.quantity) {
+//               throw new Error(`Insufficient stock for ${variantId}`);
+//             }
+//           }
+
+//           const wallet = walletSnap.exists ? walletSnap.data() : {};
+//           const total = wallet.total ?? 0;
+//           const reserved = wallet.reserved ?? 0;
+//           const orderAmt = sub.total ?? 0;
+
+//           if (total < orderAmt) {
+//             throw new Error(`Insufficient wallet balance`);
+//           }
+
+//           // ============================
+//           // ✅ STEP 4: ALL WRITES START HERE
+//           // ============================
+
+//           // 🔹 Update stock
+//           for (const detail of Object.values(sub.productDetails || {})) {
+//             const variantId = detail.packVariantId;
+//             if (!variantId) continue;
+
+//             const snap = variantSnaps[variantId];
+//             const stock = snap.data().stock || 0;
+
+//             tx.update(variantRefs[variantId], {
+//               stock: stock - detail.quantity,
+//             });
+//           }
+
+//           // 🔹 Wallet update
+//           const newTotal = total - orderAmt;
+//           const deductReserved = Math.min(reserved, orderAmt);
+
+//           tx.set(walletRef, {
+//             total: newTotal,
+//             reserved: reserved - deductReserved,
+//             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+//           }, { merge: true });
+
+//           // 🔹 Wallet transaction
+//           const txnRef = db.collection(Collections.WALLET_TRANSACTIONS).doc();
+//           tx.set(txnRef, {
+//             userId: sub.userId,
+//             type: "debit",
+//             amount: orderAmt,
+//             source: "subscription",
+//             referenceId: subId,
+//             orderId: orderRef.id,
+//             createdAt: admin.firestore.FieldValue.serverTimestamp(),
+//           });
+
+//           // 🔹 Create order
+//           tx.set(orderRef, {
+//             id: orderRef.id,
+//             userId: sub.userId,
+//             user: sub.user,
+//             deliveryAddress: sub.deliveryAddress,
+//             warehouseId: sub.warehouseId,
+//             products: sub.products,
+//             productDetails: sub.productDetails,
+//             subtotal: sub.subtotal,
+//             discount: sub.discount || 0,
+//             deliveryCharge: sub.deliveryCharge || 0,
+//             appliedTaxAndCharges: sub.appliedTaxAndCharges,
+//             deliveryBoyChargeConfig: sub.deliveryBoyChargeConfig,
+//             appliedCouponCode: sub.appliedCouponCode || null,
+//             total: sub.total,
+//             orderNumber,
+//             status: "pending",
+//             deliveryType: "scheduled",
+//             paymentMethod: "wallet",
+//             paymentStatus: "paid",
+//             subscriptionId: subId,
+//             createdAt: admin.firestore.FieldValue.serverTimestamp(),
+//             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+//           });
+
+//           // 🔹 Update subscription nextDelivery
+//           tx.update(subDoc.ref, {
+//             lastOrderId: orderRef.id,
+//             nextDeliveryAt: admin.firestore.Timestamp.fromDate(nextDate),
+//             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+//           });
+//         });
+
+//         console.log(`[eco] ✅ Order created for sub ${subId} — next delivery: ${nextDate.toISOString()}`);
+
+//         // ============================
+//         // 🔔 Notification (outside tx)
+//         // ============================
+//         const token = await getUserToken(sub.userId);
+//         await notify({
+//           token,
+//           title: "Recurring Order Placed 🔁",
+//           body: `Order #${orderNumber} placed. ₹${sub.total} deducted.`,
+//           userId: sub.userId,
+//           type: NotificationType.ORDER,
+//           data: { orderId: orderRef.id },
+//         });
+
+//       } catch (err) {
+//         console.error(`[eco] ❌ FAILED sub ${subId}:`, err.message);
+
+//         // ✅ ONLY pause for business errors
+//         if (
+//           err.message.includes("Insufficient") ||
+//           err.message.includes("not found")
+//         ) {
+//           await subDoc.ref.update({
+//             status: "paused",
+//             pauseReason: err.message,
+//             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+//           });
+
+//           console.log(`[eco] ⏸️ Paused sub ${subId}`);
+//         } else {
+//           console.log("[eco] ⚠️ System error — NOT pausing subscription");
+//         }
+//       }
+//     }
+
+//     console.log("[eco] ✅ Scheduler run complete");
+//   }
+// );
+
+
+// // ======================================================
+// // 6. ECO SUBSCRIPTION VERIFIED
+// // ======================================================
+
+// exports.ecoNotifySubscriptionVerified = onDocumentUpdated(
+//   `${Collections.SUBSCRIPTIONS}/{subId}`,
+//   async (event) => {
+//     const change = event.data;
+//     const newData = change.after.data();
+//     const oldData = change.before.data();
+
+//     if (!newData || !oldData) return;
+
+//     console.log(`[eco] 🔔 ecoNotifySubscriptionVerified triggered — subId: ${event.params.subId}, ${oldData.status} → ${newData.status}`);
+
+//     if (newData.status === oldData.status) {
+//       console.log("[eco] ↩️ Status unchanged, skipping");
+//       return;
+//     }
+//     if (newData.status !== "active") {
+//       console.log(`[eco] ↩️ Status is '${newData.status}', not 'active', skipping`);
+//       return;
+//     }
+
+//     const { userId } = newData;
+//     if (!userId) {
+//       console.warn("[eco] ⚠️ No userId on subscription, skipping");
+//       return;
+//     }
+
+//     console.log(`[eco]    userId: ${userId}`);
+//     console.log(`[eco]    nextDeliveryAt: ${newData.nextDeliveryAt ? newData.nextDeliveryAt.toDate().toISOString() : "NOT SET"}`);
+
+//     try {
+//       if (!newData.nextDeliveryAt) {
+//         const firstDelivery = nextDeliveryDate(newData.repeatSchedule, new Date());
+//         console.log(`[eco] 📅 nextDeliveryAt not set — computing from schedule: ${firstDelivery.toISOString()}`);
+//         await change.after.ref.update({
+//           nextDeliveryAt: admin.firestore.Timestamp.fromDate(firstDelivery),
+//           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+//         });
+//       } else {
+//         console.log(`[eco] ✅ nextDeliveryAt already set: ${newData.nextDeliveryAt.toDate().toISOString()}`);
+//       }
+
+//       const token = await getUserToken(userId);
+//       const title = "Subscription Verified ✅";
+//       const body = "Your subscription has been verified and is now active.";
+
+//       await notify({
+//         token,
+//         title,
+//         body,
+//         userId,
+//         type: NotificationType.SYSTEM,
+//         data: {
+//           subscriptionId: event.params.subId,
+//           route: "subscription_details",
+//         },
+//       });
+
+//       console.log(`[eco] ✅ ecoNotifySubscriptionVerified done: ${event.params.subId}`);
+//     } catch (err) {
+//       console.error("[eco] ❌ ecoNotifySubscriptionVerified:", err);
+//     }
+//   }
+// );

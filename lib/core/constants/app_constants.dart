@@ -42,7 +42,7 @@ class AppConfig {
 
   /// Firestore collection prefix — ALL surewholesaler_* collections are composed from this.
   /// Change to e.g. 'freshmart_' and every collection name updates automatically.
-  static const String collectionPrefix = 'surewholesaler_';
+  static const String collectionPrefix = '';
 
   /// Company / support contact
   static const String supportEmail = 'support@creatorsmind.co.in';
@@ -119,6 +119,7 @@ class AppCollections {
   static const String popularSearches = '${_p}popular_searches';
 
   static String get businessKyc => '${_p}business_kyc';
+  static String get credentials => '${_p}credentials';
 }
 
 // -------------------------------------------------------------

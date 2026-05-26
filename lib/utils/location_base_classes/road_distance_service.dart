@@ -34,9 +34,9 @@ class RoadDistanceService {
   static bool _hasLoggedDirectionsDenial = false;
 
   static String get _googleApiKey =>
-      AppCredentials.googleWebServiceApiKey.isNotEmpty
-          ? AppCredentials.googleWebServiceApiKey
-          : AppCredentials.googleMapApiKey;
+      AppCredentials.defaults.googleWebServiceApiKey.isNotEmpty
+          ? AppCredentials.defaults.googleWebServiceApiKey
+          : AppCredentials.defaults.googleMapApiKey;
 
   static void _logDirectionsDeniedOnce(String? message) {
     if (_hasLoggedDirectionsDenial) return;

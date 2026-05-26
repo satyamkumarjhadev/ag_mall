@@ -13,7 +13,6 @@ import 'package:sure_wholesaler/core/routing/app_router.dart';
 import 'package:sure_wholesaler/core/services/inapp_messaging_service.dart';
 import 'package:sure_wholesaler/core/services/notification_service.dart';
 import 'package:sure_wholesaler/core/theme/app_theme.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:sure_wholesaler/firebase/firebase_options.dart';
 
 @pragma('vm:entry-point')
@@ -43,8 +42,6 @@ void main() {
 
 Future<void> _bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await dotenv.load(fileName: '.env.local');
 
   // Catch all Flutter framework errors (widget build, layout, etc.)
   FlutterError.onError = (details) {

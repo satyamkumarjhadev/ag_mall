@@ -25,4 +25,6 @@ class Collections {
   static const String productReviews = AppCollections.productReviews;
   static const String searchLogs = AppCollections.searchLogs;
   static const String popularSearches = AppCollections.popularSearches;
+  static final String credentials = AppCollections.credentials;
+
 }

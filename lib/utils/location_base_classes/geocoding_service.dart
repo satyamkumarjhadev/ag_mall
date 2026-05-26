@@ -41,11 +41,6 @@ class GeocodingResult {
 ///
 /// this is base class
 class GeocodingService {
-  static String get _googleApiKey =>
-      AppCredentials.googleWebServiceApiKey.isNotEmpty
-          ? AppCredentials.googleWebServiceApiKey
-          : AppCredentials.googleMapApiKey;
-
   static final GeocodingService _instance = GeocodingService._internal();
   factory GeocodingService() => _instance;
   GeocodingService._internal();
