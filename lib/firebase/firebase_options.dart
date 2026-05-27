@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '634836105720',
     projectId: 'creator-mind-9e81d',
     storageBucket: 'creator-mind-9e81d.firebasestorage.app',
-    iosBundleId: 'com.surewholesaller.app',
+    iosBundleId: 'com.surewholesaler.app',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -61,7 +61,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '634836105720',
     projectId: 'creator-mind-9e81d',
     storageBucket: 'creator-mind-9e81d.firebasestorage.app',
-    iosBundleId: 'com.surewholesaller.app',
+    iosBundleId: 'com.surewholesaler.app',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

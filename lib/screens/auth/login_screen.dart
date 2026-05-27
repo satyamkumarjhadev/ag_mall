@@ -174,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Icons.description_outlined,
           scheme,
           () async {
-            final uri = Uri.parse('https://surewholesaler.com/terms');
+            final uri = Uri.parse(AppConfig.privacyPolicyUrl);
             if (await canLaunchUrl(uri)) {
               await launchUrl(uri, mode: LaunchMode.externalApplication);
             }

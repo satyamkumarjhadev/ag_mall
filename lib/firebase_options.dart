@@ -42,7 +42,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyB7iapu7i4rVSS1FmQatKhw41dSkpP5njg',
-    appId: '1:764908518185:android:4b39a76571a12b372dd538',
+    appId: '1:764908518185:android:9aa949f03ef25a612dd538',
     messagingSenderId: '764908518185',
     projectId: 'surewholesaler-ab295',
     storageBucket: 'surewholesaler-ab295.firebasestorage.app',
@@ -75,4 +75,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'surewholesaler-ab295.firebasestorage.app',
     measurementId: 'G-S6NM20E7PL',
   );
+
 }

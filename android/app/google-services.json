@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:764908518185:android:9aa949f03ef25a612dd538",
+        "android_client_info": {
+          "package_name": "com.surewholesaler.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB7iapu7i4rVSS1FmQatKhw41dSkpP5njg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:764908518185:android:4b39a76571a12b372dd538",
         "android_client_info": {
           "package_name": "com.surewholesaller.app"
