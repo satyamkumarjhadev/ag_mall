@@ -45,11 +45,13 @@ class AppConfig {
   static const String collectionPrefix = '';
 
   /// Company / support contact
-  static const String supportEmail = 'support@creatorsmind.co.in';
-  static const String supportPhone = '+91 00000 00000';
+  static const String supportEmail = 'surewholesaler@gmail.com';
+  static const String supportPhone = '+916205358681';
   static const String legalCompanyName = 'Sure Wholesaler';
   static const String splashSubtitle = ' Big Savings. Bigger Supply.';
   static const String launcherIconResource = 'resource://mipmap/ic_launcher';
+  static const String businessAddress =
+      'Bagmali Sanchi patti Hajijpur , Vaishali , Bihar 844123';
 
   // ignore: non_constant_identifier_names
   static var RAZ_KEY = "rzp_test_ ";
@@ -60,9 +62,9 @@ class AppConfig {
       '$currencySymbol${amount.toStringAsFixed(decimals)}';
 
   static String privacyPolicyUrl =
-      'https://www.surewholesaler.com/privacy-policy';
+      'https://privacy.creatorsmind.co.in/surewholesaler-app-privacy-policy/';
   static String termsOfServiceUrl =
-      'https://www.surewholesaler.com/terms-of-service';
+      'https://www.termsfeed.com/live/7a456bd0-997e-41bd-b1e4-a43996a59700';
 }
 
 // -------------------------------------------------------------

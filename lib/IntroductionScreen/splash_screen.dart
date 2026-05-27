@@ -40,12 +40,17 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _navigateToNext() async {
-    await Future.delayed(const Duration(seconds: 3));
+    // Wait for Firebase Auth to restore session AND minimum splash duration
+    final results = await Future.wait([
+      FirebaseAuth.instance.authStateChanges().first,
+      Future.delayed(const Duration(seconds: 3)),
+    ]);
+
     if (!mounted) return;
 
-    final bool loggedIn = FirebaseAuth.instance.currentUser != null;
+    final user = results[0] as User?;
 
-    if (loggedIn) {
+    if (user != null) {
       context.go(AppRoutes.home);
       return;
     }

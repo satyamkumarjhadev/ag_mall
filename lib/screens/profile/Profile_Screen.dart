@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:sure_wholesaler/core/constants/app_colors.dart';
+import 'package:sure_wholesaler/core/constants/app_constants.dart';
 import 'package:sure_wholesaler/core/data_push/pushandcleardata.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -18,10 +19,8 @@ import 'package:sure_wholesaler/core/routing/app_routes.dart';
 import 'package:sure_wholesaler/notifiers/user_notifier.dart';
 import 'package:sure_wholesaler/widgets/image_builder.dart';
 
-const _termsUrl = 'https://surewholesaler.com/terms';
-
 Future<void> _launchTermsUrl() async {
-  final uri = Uri.parse(_termsUrl);
+  final uri = Uri.parse(AppConfig.splashSubtitle);
   if (await canLaunchUrl(uri)) {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
