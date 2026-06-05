@@ -66,10 +66,11 @@ class BrandsScreen extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16),
                 onTap: () {
                   context.push(
-                    AppRoutes.categoryItemsPath(brand.id),
+                    AppRoutes.categoryItemsPath('all'),
                     extra: {
                       'brandId': brand.id,
                       'brandName': brand.name,
+                      'categoryName': brand.name,
                     },
                   );
                 },
@@ -101,7 +102,8 @@ class BrandsScreen extends ConsumerWidget {
                                 children: [
                                   Positioned.fill(
                                     child: brand.logoUrl != null &&
-                                            brand.logoUrl!.isNotEmpty
+                                            brand.logoUrl!.trim().isNotEmpty &&
+                                            brand.logoUrl!.startsWith('http')
                                         ? Image.network(
                                             brand.logoUrl!,
                                             fit: BoxFit.cover,

@@ -340,7 +340,7 @@ import 'package:flutter_animate/flutter_animate.dart'; // Add this package
 import 'package:sure_wholesaler/core/constants/app_constants.dart';
 import 'package:sure_wholesaler/core/constants/asset_constants.dart';
 import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/core/services/notification_service.dart'; 
+import 'package:sure_wholesaler/core/services/notification_service.dart';
 
 class OTPVerificationScreen extends StatefulWidget {
   final String mobileNumber;
@@ -464,136 +464,73 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
         elevation: 0,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 20.h),
-          child: Center(
-            child: SingleChildScrollView(
-              child: Container(
-                constraints: BoxConstraints(maxWidth: 420.w),
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 28.h),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(24.r),
-                  border: Border.all(
-                    color: scheme.outlineVariant.withValues(alpha: 0.45),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: scheme.shadow.withValues(alpha: 0.08),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 24.w,
+              vertical: 16.h,
+            ),
+            child: Container(
+              padding: EdgeInsets.all(24.w),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: scheme.secondary,
+                  width: 1,
                 ),
+                borderRadius: BorderRadius.circular(20.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: scheme.primary.withValues(alpha: 0.08),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: SingleChildScrollView(
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(
-                      AssetConstants.illuMobileApp,
-                      height: 150.h,
-                      fit: BoxFit.contain,
-                    ).animate().fadeIn(duration: 600.ms).slideY(begin: -0.1),
-
-                    SizedBox(height: 8.h),
-
-                    /// 🔹 Text Header
-                    Column(
-                      children: [
-                        Text(
-                          'Verification Code',
-                          style: theme.textTheme.headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.w900),
-                        ),
-                        SizedBox(height: 12.h),
-                        RichText(
-                          textAlign: TextAlign.center,
-                          text: TextSpan(
-                            style: theme.textTheme.bodyMedium
-                                ?.copyWith(color: scheme.onSurfaceVariant),
-                            children: [
-                              const TextSpan(text: 'We have sent the OTP to '),
-                              TextSpan(
-                                text: '${AppConfig.phonePrefix} ${widget.mobileNumber}',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: scheme.onSurface),
-                              ),
-                            ],
+                    _buildHero(scheme),
+                    Text(
+                      "Verification Code",
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        style: theme.textTheme.bodyMedium,
+                        children: [
+                          const TextSpan(
+                            text: "Enter the code sent to\n",
                           ),
-                        ),
-                      ],
-                    ).animate().fadeIn(delay: 200.ms),
-
-                    SizedBox(height: 32.h),
-
-                    /// 🔢 OTP Grid
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: List.generate(
-                            6, (i) => _buildOTPBox(i, scheme, theme)),
+                          TextSpan(
+                            text:
+                                "${AppConfig.phonePrefix} ${widget.mobileNumber}",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: scheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 30.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(
+                        6,
+                        (index) => _buildOTPBox(index, scheme, theme),
                       ),
                     ),
 
+                    SizedBox(height: 30.h),
+                    _buildVerifyButton(scheme),
+                    SizedBox(height: 20.h),
+                    _buildResendSection(scheme, theme),
                     SizedBox(height: 40.h),
-
-                    /// ✅ Modern Verify Button
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 56.h,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25.r)),
-                            elevation: 0,
-                            backgroundColor: scheme.primary,
-                            foregroundColor: scheme.onPrimary,
-                          ),
-                          onPressed: _isLoading ? null : _verifyOTP,
-                          child: _isLoading
-                              ? LoadingAnimationWidget.staggeredDotsWave(
-                                  color: scheme.onPrimary, size: 30)
-                              : const Text("Verify & Proceed",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16)),
-                        ),
-                      )
-                          .animate()
-                          .fadeIn(delay: 400.ms)
-                          .shimmer(delay: 2.seconds),
-                    ),
-
-                    SizedBox(height: 24.h),
-
-                    /// 🔁 Resend Logic with Animation
-                    Center(
-                      child: AnimatedSwitcher(
-                        duration: 300.ms,
-                        child: _canResend
-                            ? TextButton.icon(
-                                onPressed: _isLoading ? null : _resendOTP,
-                                icon: const Icon(Icons.refresh, size: 18),
-                                label: const Text("Resend Code"),
-                              )
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.access_time,
-                                      size: 16, color: scheme.outline),
-                                  SizedBox(width: 8.w),
-                                  Text(
-                                    'Resend in 00:${_secondsRemaining.toString().padLeft(2, '0')}',
-                                    style: theme.textTheme.bodyMedium
-                                        ?.copyWith(color: scheme.outline),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ),
+                    // _buildFooter(scheme),
                   ],
                 ),
               ),
@@ -620,7 +557,6 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
       final userCredential = await _auth.signInWithCredential(credential);
       final user = userCredential.user;
       if (user != null) {
-        
         await NotificationService.saveUserTokenToFireStore(user.uid);
         HapticFeedback.mediumImpact();
         if (mounted) await context.navigateAfterAuth();
@@ -632,6 +568,116 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  Widget _buildOTPFields(
+    ColorScheme scheme,
+    ThemeData theme,
+  ) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: List.generate(
+        6,
+        (index) => Container(
+          width: 48.w,
+          height: 58.h,
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(
+              color: _focusNodes[index].hasFocus
+                  ? scheme.primary
+                  : Colors.transparent,
+              width: 2,
+            ),
+          ),
+          child: TextField(
+            controller: _otpControllers[index],
+            focusNode: _focusNodes[index],
+            textAlign: TextAlign.center,
+            maxLength: 1,
+            keyboardType: TextInputType.number,
+            style: TextStyle(
+              fontSize: 22.sp,
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: const InputDecoration(
+              counterText: '',
+              border: InputBorder.none,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVerifyButton(ColorScheme scheme) {
+    return Container(
+      height: 58.h,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28.r),
+        gradient: LinearGradient(
+          colors: [
+            scheme.primary,
+            scheme.primaryContainer,
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: scheme.primary.withValues(alpha: 0.4),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28.r),
+          ),
+        ),
+        onPressed: _isLoading ? null : _verifyOTP,
+        child: _isLoading
+            ? CircularProgressIndicator(
+                color: scheme.onPrimary,
+              )
+            : Text(
+                "Verify & Continue",
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildResendSection(
+    ColorScheme scheme,
+    ThemeData theme,
+  ) {
+    return AnimatedSwitcher(
+      duration: 300.ms,
+      child: _canResend
+          ? TextButton(
+              onPressed: _resendOTP,
+              child: Text(
+                "Resend OTP",
+                style: TextStyle(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            )
+          : Text(
+              "Resend OTP in 00:${_secondsRemaining.toString().padLeft(2, '0')}",
+              style: theme.textTheme.bodyMedium,
+            ),
+    );
   }
 
   Future<void> _resendOTP() async {
@@ -658,6 +704,23 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
       codeAutoRetrievalTimeout: (_) {},
       timeout: const Duration(seconds: 50),
     );
+  }
+
+  Widget _buildHero(ColorScheme scheme) {
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(25.r),
+          child: Image.asset(
+            AssetConstants.appLogoCleanBg,
+            width: 150.w,
+            height: 150.w,
+            fit: BoxFit.cover,
+          ),
+        ),
+        SizedBox(height: 24.h),
+      ],
+    ).animate().fadeIn(duration: 500.ms).slideY(begin: -0.1);
   }
 
 //   Future<void> _verifyOTP() async {

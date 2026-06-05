@@ -52,17 +52,32 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
             child: Form(
               key: _formKey,
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    _buildHero(scheme),
-                    SizedBox(height: 24.h),
-                    _buildPhoneInput(scheme, theme),
-                    SizedBox(height: 24.h),
-                    _buildSubmitButton(scheme),
-                    SizedBox(height: 20.h),
-                    _buildFooter(scheme),
+              child: Container(
+                padding: EdgeInsets.all(24.w),
+                decoration: BoxDecoration(
+                  border: Border.all(color: scheme.secondary, width: 1),
+                  borderRadius: BorderRadius.circular(20.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: scheme.primary.withValues(alpha: 0.1),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
                   ],
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      SizedBox(height: 20.h),
+                      _buildHero(scheme),
+                      SizedBox(height: 10.h),
+                      _buildPhoneInput(scheme, theme),
+                      SizedBox(height: 20.h),
+                      _buildSubmitButton(scheme),
+                      SizedBox(height: 50.h),
+                      _buildFooter(scheme),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -123,21 +138,13 @@ class _LoginScreenState extends State<LoginScreen> {
         ClipRRect(
           borderRadius: BorderRadius.circular(25.r),
           child: Image.asset(
-            AssetConstants.loginScreenAppLogo,
+            AssetConstants.appLogoCleanBg,
             width: 150.w,
             height: 150.w,
             fit: BoxFit.cover,
           ),
         ),
         SizedBox(height: 24.h),
-        Text(
-          'Login to continue buying and selling wholesale products',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: Colors.grey,
-          ),
-        ),
       ],
     ).animate().fadeIn(duration: 500.ms).slideY(begin: -0.1);
   }
@@ -158,7 +165,6 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildPhoneInput(ColorScheme scheme, ThemeData theme) {
     return AnimatedContainer(
       duration: 300.ms,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24.r),
         color: scheme.surfaceContainerHighest,

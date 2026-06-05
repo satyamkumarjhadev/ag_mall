@@ -1,5 +1,9 @@
 class AssetConstants {
   static const String appLogo = 'assets/images/app_logo.png';
+  static const String appLogoCleanBg = 'assets/images/app_logo_clean_bg.png';
+
+  static const String maintenaceImg = 'assets/images/maintenance.png';
+
   static const String loginScreenAppLogo =
       'assets/images/login_screen_app_logo.png';
   static const String indianFlag = 'assets/images/Indian_Flag.png';

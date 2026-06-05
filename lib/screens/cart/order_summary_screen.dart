@@ -9,10 +9,10 @@ import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:sure_wholesaler/core/constants/app_constants.dart';
 import 'package:sure_wholesaler/core/constants/app_status.dart';
 import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/features/invoicePdfService/InvoicePdfService.dart'; 
+import 'package:sure_wholesaler/features/invoicePdfService/InvoicePdfService.dart';
 import 'package:sure_wholesaler/models/warehouse_model.dart';
 import 'package:sure_wholesaler/notifiers/user_notifier.dart';
-import 'package:sure_wholesaler/screens/cart/repeat_schedule_card.dart'; 
+import 'package:sure_wholesaler/screens/cart/repeat_schedule_card.dart';
 
 import 'package:sure_wholesaler/models/address_model.dart';
 import 'package:sure_wholesaler/models/coupon_model.dart';
@@ -148,13 +148,12 @@ const _kPaymentMethods = [
     subtitle: 'Pay when your order arrives',
     icon: Icons.payments_outlined,
   ),
-  _PaymentOption(
-    id: PaymentMethod.online,
-    label: 'Online Payment',
-    subtitle: 'UPI · Cards · Net Banking',
-    icon: Icons.account_balance_wallet_outlined,
-  ),
-   
+  // _PaymentOption(
+  //   id: PaymentMethod.online,
+  //   label: 'Online Payment',
+  //   subtitle: 'UPI · Cards · Net Banking',
+  //   icon: Icons.account_balance_wallet_outlined,
+  // ),
 ];
 
 // ─── screen ────────────────────────────────────────────────────────────────────
@@ -508,7 +507,6 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
 
             final deliveryType = selectedDeliveryType;
             final isSubscription = selectedIsSubscription;
-            
 
             return Column(
               children: [
@@ -686,7 +684,6 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
 
       final snapshotWarehouseId = warehouse.id ?? warehouseId ?? '';
 
-      
       // ── REGULAR ORDER PATH ───────────────────────────────────────────────
       final order = OrderModel(
         warehouseId: snapshotWarehouseId,
@@ -716,8 +713,6 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       final orderId = await orderRepo.createOrder(order);
       final persistedOrder = order.copyWith(id: orderId);
       await _sendOrderBillToWhatsApp(persistedOrder);
-
-     
 
       final cartNotifier = ref.read(cartProvider.notifier);
       for (var item in filteredCartItems) {

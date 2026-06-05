@@ -84,9 +84,6 @@ class _GridProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final hasQuick = product.packVariants.any((v) => v.isQuickAvailable);
-    final hasScheduled =
-        product.packVariants.any((v) => v.isScheduledAvailable);
     final discountPercent = product.discountPercent;
 
     return LayoutBuilder(
@@ -100,12 +97,13 @@ class _GridProductCard extends StatelessWidget {
               color: scheme.surfaceBright,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: scheme.outlineVariant.withOpacity(0.5),
+                color: scheme.outlineVariant.withValues(alpha: 0.5),
                 width: 1,
               ),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Stack(
@@ -143,113 +141,111 @@ class _GridProductCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(15.w, 6.h, 5.w, 8.h),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(15.w, 6.h, 5.w, 8.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            product.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: scheme.onSurface,
+                              height: 1.3,
+                            ),
+                          ),
+                          if (product.unit.isNotEmpty) ...[
+                            SizedBox(height: 2.h),
                             Text(
-                              product.name,
+                              product.unit,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                color: scheme.onSurface,
-                                height: 1.3,
+                                fontSize: 10.sp,
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
-                            if (product.unit.isNotEmpty) ...[
-                              SizedBox(height: 2.h),
-                              Text(
-                                product.unit,
+                          ],
+                        ],
+                      ),
+                      SizedBox(height: 6.h),
+                      // if (showDeliveryChips) ...[
+                      //   if (hasQuick || hasScheduled) ...[
+                      //     Wrap(
+                      //       spacing: 10.w,
+                      //       runSpacing: 2.h,
+                      //       children: [
+                      //         if (hasQuick)
+                      //           const _DeliveryChip(type: DeliveryType.quick),
+                      //         if (hasScheduled)
+                      //           const _DeliveryChip(
+                      //             type: DeliveryType.scheduled,
+                      //           ),
+                      //       ],
+                      //     ),
+                      //   ] else ...[
+                      //     Container(
+                      //       padding: EdgeInsets.symmetric(
+                      //         horizontal: 5.w,
+                      //         vertical: 2.h,
+                      //       ),
+                      //       decoration: BoxDecoration(
+                      //         color: scheme.errorContainer,
+                      //         borderRadius: BorderRadius.circular(25.r),
+                      //       ),
+                      //       child: Text(
+                      //         'Out of Reach',
+                      //         style: TextStyle(
+                      //           fontSize: 9.sp,
+                      //           color: scheme.onErrorContainer,
+                      //           fontWeight: FontWeight.w600,
+                      //         ),
+                      //       ),
+                      //     ),
+                      //   ],
+                      //   SizedBox(height: 6.h),
+                      // ],
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          if (product.mrp != null &&
+                              product.mrp! > product.price) ...[
+                            Flexible(
+                              child: Text(
+                                product.formattedMRP,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 10.sp,
                                   color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        SizedBox(height: 6.h),
-                        // if (showDeliveryChips) ...[
-                        //   if (hasQuick || hasScheduled) ...[
-                        //     Wrap(
-                        //       spacing: 10.w,
-                        //       runSpacing: 2.h,
-                        //       children: [
-                        //         if (hasQuick)
-                        //           const _DeliveryChip(type: DeliveryType.quick),
-                        //         if (hasScheduled)
-                        //           const _DeliveryChip(
-                        //             type: DeliveryType.scheduled,
-                        //           ),
-                        //       ],
-                        //     ),
-                        //   ] else ...[
-                        //     Container(
-                        //       padding: EdgeInsets.symmetric(
-                        //         horizontal: 5.w,
-                        //         vertical: 2.h,
-                        //       ),
-                        //       decoration: BoxDecoration(
-                        //         color: scheme.errorContainer,
-                        //         borderRadius: BorderRadius.circular(25.r),
-                        //       ),
-                        //       child: Text(
-                        //         'Out of Reach',
-                        //         style: TextStyle(
-                        //           fontSize: 9.sp,
-                        //           color: scheme.onErrorContainer,
-                        //           fontWeight: FontWeight.w600,
-                        //         ),
-                        //       ),
-                        //     ),
-                        //   ],
-                        //   SizedBox(height: 6.h),
-                        // ],
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            if (product.mrp != null &&
-                                product.mrp! > product.price) ...[
-                              Flexible(
-                                child: Text(
-                                  product.formattedMRP,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 10.sp,
-                                    color: scheme.onSurfaceVariant,
-                                    decoration: TextDecoration.lineThrough,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 6.w),
-                            ],
-                            Expanded(
-                              child: Text(
-                                product.formattedPrice,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.price,
+                                  decoration: TextDecoration.lineThrough,
                                 ),
                               ),
                             ),
+                            SizedBox(width: 6.w),
                           ],
-                        ),
-                      ],
-                    ),
+                          Expanded(
+                            child: Text(
+                              product.formattedPrice,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.price,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -310,7 +306,7 @@ class _ListProductCard extends StatelessWidget {
           color: theme.canvasColor,
           borderRadius: BorderRadius.circular(24.r),
           border: Border.all(
-            color: scheme.outlineVariant.withOpacity(0.15),
+            color: scheme.outlineVariant.withValues(alpha: 0.15),
           ),
         ),
         child: Row(
@@ -362,7 +358,7 @@ class _ListProductCard extends StatelessWidget {
                         vertical: 5.h,
                       ),
                       decoration: BoxDecoration(
-                        color: scheme.primary.withOpacity(0.08),
+                        color: scheme.primary.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(999.r),
                       ),
                       child: Text(

@@ -53,9 +53,9 @@ abstract class AppRoutes {
   static const String kycStepper = '/kyc-stepper';
   static const String kycStatus = '/kyc-status';
 
-  static String address = '/address';                  
-  static String termsAndConditions = '/terms-and-conditions';                  
- 
+  static String address = '/address';
+  static String termsAndConditions = '/terms-and-conditions';
+
   static String addressOnMap = '/address-on-map';
   static String favoriteProducts = '/favorite-products';
   static const String swiggyStyle = '/swiggy-style';
@@ -64,8 +64,6 @@ abstract class AppRoutes {
 
   // Helper method to generate order detail by ID route
   static String orderDetailByIdPath(String orderId) => '/order-detail/$orderId';
-
-   
 }
 
 /// Route names for named navigation (optional, for clarity)
@@ -86,7 +84,7 @@ abstract class RouteNames {
   static const String itemStory = 'itemStory';
   static const String category = 'category';
   static const String termsAndConditions = 'termsAndConditions';
-  
+
   static const String categoryItems = 'categoryItems';
   static const String checkoutScreen = 'checkoutScreen';
   static const String orderSummaryScreen = 'orderSummaryScreen';
@@ -105,7 +103,6 @@ abstract class RouteNames {
   static const String address = 'address';
   static const String kycStepper = 'kycStepper';
   static const String kycStatus = 'kycStatus';
-  
+
   static const String addressOnMap = 'addressOnMap';
-  
 }

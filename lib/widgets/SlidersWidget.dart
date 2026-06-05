@@ -27,7 +27,7 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
   int _currentPage = 0;
   Timer? _timer;
 
-  final double sliderHeight = 150.h;
+  final double sliderHeight = 200.h;
 
   @override
   void initState() {
@@ -305,7 +305,8 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
                 itemBuilder: (context, index) {
                   final item = sliders[index];
                   return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.w),
                     child: GestureDetector(
                       onTap: () => _handleSlideTap(item, context),
                       child: _buildSlide(context, item),

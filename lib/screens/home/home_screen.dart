@@ -71,14 +71,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    _searchController.dispose();
-    _searchFocusNode.dispose();
-    _debounce?.cancel();
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   _scrollController.dispose();
+  //   _searchController.dispose();
+  //   _searchFocusNode.dispose();
+  //   _debounce?.cancel();
+  //   super.dispose();
+  // }
 
   Future<void> _onSearchChanged(String query) async {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
@@ -1893,7 +1893,7 @@ class StoryStripSliver extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 4.h),
           sliver: SliverToBoxAdapter(
             child: SizedBox(
-              height: 90.h,
+              height: 90,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
@@ -2008,14 +2008,15 @@ class _NewProductsSliverState extends ConsumerState<NewProductsSliver> {
   @override
   void initState() {
     super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      RemoteConfigService().checkForUpdate(context);
+    });
     Future.microtask(
       () =>
           ref.read(paginatedProductsProvider(_params).notifier).loadProducts(),
     );
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) RemoteConfigService().checkForUpdate(context);
-    });
   }
 
   @override
@@ -2455,7 +2456,7 @@ class FeaturedBrandsSliver extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(16.w, 0, 0, 8.h),
         sliver: SliverToBoxAdapter(
           child: SizedBox(
-            height: 100.h,
+            height: 150.h,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.only(right: 16.w),
@@ -2476,7 +2477,7 @@ class FeaturedBrandsSliver extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16.w, 0, 0, 8.h),
           sliver: SliverToBoxAdapter(
             child: SizedBox(
-              height: 100.h,
+              height: 150.h,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
@@ -2506,8 +2507,8 @@ class _BrandLogoChip extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(14.r),
             child: SizedBox(
-              width: 60.w,
-              height: 60.w,
+              width: 100.w,
+              height: 100.w,
               child: brand.logoUrl != null
                   ? ImageBuilder(
                       url: brand.logoUrl!,

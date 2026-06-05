@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:sure_wholesaler/utils/image_url_utils.dart';
 import 'package:sure_wholesaler/widgets/Image_Preview_Screen.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
 
 class ProductImageSlider extends StatefulWidget {
   final List<String> imageUrls;
@@ -31,14 +31,16 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
     super.initState();
     _pageController = PageController();
 
-    if (widget.imageUrls.length > 1) {
+    final imageUrls = validImageUrls(widget.imageUrls);
+    if (imageUrls.length > 1) {
       _startAutoSlide();
     }
   }
 
   void _startAutoSlide() {
+    final imageUrls = validImageUrls(widget.imageUrls);
     _timer = Timer.periodic(const Duration(seconds: 3), (_) {
-      _currentPage = (_currentPage + 1) % widget.imageUrls.length;
+      _currentPage = (_currentPage + 1) % imageUrls.length;
 
       if (_pageController.hasClients) {
         _pageController.animateToPage(
@@ -60,6 +62,7 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final imageUrls = validImageUrls(widget.imageUrls);
 
     return Container(
       height: widget.height.h,
@@ -81,7 +84,7 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
             topLeft: Radius.circular(15.r),
             topRight: Radius.circular(15.r),
           ),
-          child: widget.imageUrls.isNotEmpty
+          child: imageUrls.isNotEmpty
               ? Stack(
                   children: [
                     /// Image slider
@@ -90,11 +93,11 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
                       onPageChanged: (index) {
                         setState(() => _currentPage = index);
                       },
-                      itemCount: widget.imageUrls.length,
+                      itemCount: imageUrls.length,
                       itemBuilder: (_, index) {
                         return ClipRRect(
                           child: Image.network(
-                            widget.imageUrls[index],
+                            imageUrls[index],
                             fit: BoxFit.cover,
                             width: double.infinity,
                             errorBuilder: (_, __, ___) => Center(
@@ -122,7 +125,7 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
                     ),
 
                     /// Page indicator
-                    if (widget.imageUrls.length > 1)
+                    if (imageUrls.length > 1)
                       Positioned(
                         bottom: 8.h,
                         right: 8.w,
@@ -132,11 +135,12 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
                             vertical: 2.h,
                           ),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.surface.withOpacity(0.8),
+                            color: theme.colorScheme.surface
+                                .withValues(alpha: 0.8),
                             borderRadius: BorderRadius.circular(10.r),
                           ),
                           child: Text(
-                            '${_currentPage + 1}/${widget.imageUrls.length}',
+                            '${_currentPage + 1}/${imageUrls.length}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w500,
                             ),

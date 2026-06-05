@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:sure_wholesaler/utils/image_url_utils.dart';
 import 'package:sure_wholesaler/widgets/app_loader.dart';
 
 /// Drop-in replacement for the old ImageBuilder.
@@ -44,10 +45,9 @@ class ImageBuilder extends StatelessWidget {
   // ── helpers ────────────────────────────────────────────────────────────────
 
   String? get _resolvedUrl {
-    if (url != null) return url;
-    final src = image;
-    if (src is NetworkImage) return src.url;
-    return null;
+    final candidate =
+        url ?? (image is NetworkImage ? (image as NetworkImage).url : null);
+    return sanitizeImageUrl(candidate);
   }
 
   ImageProvider? get _resolvedProvider {

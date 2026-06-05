@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sure_wholesaler/core/app_version_config/remote_config_service.dart';
 import 'package:sure_wholesaler/core/constants/app_constants.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -97,12 +98,13 @@ class _NavigationButtonState extends ConsumerState<NavigationButton> {
     HapticFeedback.lightImpact(); // 🔥 premium feel
 
     ref.read(navIndexProvider.notifier).state = index;
+    pageController.jumpToPage(index);
 
-    pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutCubic,
-    );
+    // pageController.animateToPage(
+    //   index,
+    //   duration: const Duration(milliseconds: 30),
+    //   curve: Curves.,
+    // );
   }
 
   @override

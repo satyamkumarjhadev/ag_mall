@@ -30,13 +30,13 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     _searchNotifier = ref.read(categorySearchQueryProvider.notifier);
   }
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    _debounce?.cancel();
-    _searchNotifier?.state = '';
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   _searchController.dispose();
+  //   _debounce?.cancel();
+  //   _searchNotifier?.state = '';
+  //   super.dispose();
+  // }
 
   void _onSearchChanged(String value) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
