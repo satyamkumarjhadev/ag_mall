@@ -13,7 +13,7 @@ import 'package:sure_wholesaler/core/routing/app_router.dart';
 import 'package:sure_wholesaler/core/services/inapp_messaging_service.dart';
 import 'package:sure_wholesaler/core/services/notification_service.dart';
 import 'package:sure_wholesaler/core/theme/app_theme.dart';
-import 'package:sure_wholesaler/firebase/firebase_options.dart';
+import 'package:sure_wholesaler/firebase_options.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
@@ -33,7 +33,6 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
     ),
   );
 }
-
 
 void main() {
   runZonedGuarded(_bootstrap, (error, stack) {
@@ -61,9 +60,11 @@ Future<void> _bootstrap() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-    await FirebaseAppCheck.instance
-        // ignore: deprecated_member_use
-        .activate(androidProvider: AndroidProvider.debug);
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: kDebugMode
+          ? const AndroidDebugProvider()
+          : const AndroidPlayIntegrityProvider(),
+    );
     if (kDebugMode) debugPrint("Firebase initialized");
   } catch (e) {
     debugPrint("Firebase init error: $e");

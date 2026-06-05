@@ -378,7 +378,7 @@ class _ContentPanel extends ConsumerWidget {
                   '/category-items/${selectedCategory.docId}',
                   extra: {
                     'categoryName': sub.name,
-                    'subcategoryId': sub.id,
+                    'subcategoryId': sub.docId,
                   },
                 ),
               );

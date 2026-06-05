@@ -32,8 +32,9 @@ class BuyAgainSliver extends ConsumerWidget {
       );
     }
 
-    if (items.isEmpty)
+    if (items.isEmpty) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
 
     return SliverMainAxisGroup(
       slivers: [
@@ -62,8 +63,6 @@ class BuyAgainSliver extends ConsumerWidget {
   }
 }
 
-
- 
 class BuyAgainCard extends StatelessWidget {
   final BuyAgainItem item;
   const BuyAgainCard({required this.item});

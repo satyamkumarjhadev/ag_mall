@@ -39,7 +39,6 @@ class _CategoryItemsState extends ConsumerState<CategoryItems> {
 
   @override
   Widget build(BuildContext context) {
-
     if (kDebugMode) {
       debugPrint(
           'CategoryItems → brandId: ${widget.brandId}, categoryId: ${widget.categoryId}');

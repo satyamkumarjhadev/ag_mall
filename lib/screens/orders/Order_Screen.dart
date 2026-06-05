@@ -204,26 +204,18 @@ class _OrderCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(28.r),
-      onTap: () =>
-          context.pushNamed(RouteNames.orderDetailScreen, extra: order),
-      child: Container(
-        margin: EdgeInsets.only(bottom: 16.h),
-        decoration: BoxDecoration(
-          color: scheme.surface,
-          borderRadius: BorderRadius.circular(28.r),
-          border: Border.all(
-            color: scheme.outlineVariant.withOpacity(0.15),
-          ),
-          boxShadow: [
-            BoxShadow(
-              blurRadius: 18,
-              offset: const Offset(0, 10),
-              color: Colors.black.withOpacity(0.03),
-            ),
-          ],
+    return Container(
+      margin: EdgeInsets.only(bottom: 16.h),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(28.r),
+        border: Border.all(
+          color: scheme.outlineVariant.withOpacity(0.15),
         ),
+      ),
+      child: GestureDetector(
+        onTap: () =>
+            context.pushNamed(RouteNames.orderDetailScreen, extra: order),
         child: Column(
           children: [
             _buildHeader(theme),

@@ -332,7 +332,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
     final hasAddress = order.deliveryAddress.fullAddress().trim().isNotEmpty;
     final hasUser = order.user.userName.trim().isNotEmpty;
-  
+
     final isSubscriptionOrder = order.isSubscriptionOrder;
 
     return Scaffold(
@@ -611,7 +611,6 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                         ? AppColors.success
                         : scheme.onSurfaceVariant,
                   ),
-                 
                 ],
               ),
             ),

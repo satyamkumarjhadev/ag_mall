@@ -62,22 +62,22 @@ class LocationManager {
     return getCurrentLocationWithAddress(settings: settings);
   }
 
-  /// Geocode an address to coordinates
-  Stream<LocationData?> geocodeAddress(String address) {
-    return _geocodingService.watchAddressToCoordinates(address).map((result) {
-      if (!result.success || result.coordinates == null) return null;
+  // /// Geocode an address to coordinates
+  // Stream<LocationData?> geocodeAddress(String address) {
+  //   return _geocodingService.watchAddressToCoordinates(address).map((result) {
+  //     if (!result.success || result.coordinates == null) return null;
 
-      return LocationData(
-        latitude: result.coordinates!.latitude,
-        longitude: result.coordinates!.longitude,
-        address: result.address ?? address,
-      );
-    });
-  }
+  //     return LocationData(
+  //       latitude: result.coordinates!.latitude,
+  //       longitude: result.coordinates!.longitude,
+  //       address: result.address ?? address,
+  //     );
+  //   });
+  // }
 
-  Stream<LocationData?> watchGeocodeAddress(String address) {
-    return geocodeAddress(address);
-  }
+  // Stream<LocationData?> watchGeocodeAddress(String address) {
+  //   return geocodeAddress(address);
+  // }
 
   /// Reverse geocode coordinates to address
   Stream<String?> reverseGeocode(LatLng coordinates) {
@@ -89,8 +89,6 @@ class LocationManager {
   Stream<String?> watchReverseGeocode(LatLng coordinates) {
     return reverseGeocode(coordinates);
   }
-
-  
 
   /// Check if a location is within radius of another
   Stream<bool> isWithinRadius(

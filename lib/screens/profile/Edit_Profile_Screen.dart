@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 import 'package:sure_wholesaler/models/UserModel.dart';
@@ -20,10 +24,13 @@ class _EditProfileFormWidgetState extends ConsumerState<EditProfileFormWidget> {
 
   final _userNameController = TextEditingController();
   final _emailController = TextEditingController();
+  File? _pickedImage;
   final _mobileController = TextEditingController();
 
   bool _isLoading = false;
+  final ImagePicker _picker = ImagePicker();
 
+  String userImgUrl = "";
   UserModel? currentUser;
 
   @override
@@ -49,31 +56,59 @@ class _EditProfileFormWidgetState extends ConsumerState<EditProfileFormWidget> {
     }
   }
 
+  Future<void> _pickImage() async {
+    final file = await _picker.pickImage(source: ImageSource.gallery);
+    if (file == null) return;
+    setState(() => _pickedImage = File(file.path));
+  }
+
+  Future<void> _uploadImage(String userId) async {
+    if (_pickedImage == null) return;
+    final result = await ref.read(userProvider.notifier).uploadProfilePicture(
+          _pickedImage!,
+        );
+    if (result != null) {
+      userImgUrl = result;
+    } else {
+      throw Exception(
+          'Image upload returned no URL. Check Firebase Storage rules.');
+    }
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
 
-    final notifier = ref.read(userProvider.notifier);
+    try {
+      await _uploadImage(currentUser!.userId);
 
-    await notifier.updateUser(
-      userName: _userNameController.text.trim(),
-      email: _emailController.text.trim(),
-      mobileNo: _mobileController.text.trim(),
-    );
+      await ref.read(userProvider.notifier).updateUser(
+            userImgUrl: userImgUrl.isNotEmpty ? userImgUrl : null,
+            userName: _userNameController.text.trim(),
+            email: _emailController.text.trim(),
+            mobileNo: _mobileController.text.trim(),
+          );
 
-    if (mounted) {
-      setState(() => _isLoading = false);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: const Text("Profile updated successfully"),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18.r),
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: const Text("Profile updated successfully"),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18.r),
+            ),
           ),
-        ),
-      );
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -131,48 +166,46 @@ class _EditProfileFormWidgetState extends ConsumerState<EditProfileFormWidget> {
                         SizedBox(height: 10.h),
 
                         /// Icon
-                        Container(
-                          height: 78.w,
-                          width: 78.w,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: scheme.primary.withOpacity(0.12),
-                            border: Border.all(
-                              color: scheme.primary.withOpacity(0.15),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.person_rounded,
-                            color: scheme.primary,
-                            size: 40.sp,
-                          ),
-                        ),
-
-                        SizedBox(height: 18.h),
-
-                        /// Title
-                        Text(
-                          "Edit Profile",
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.3,
-                          ),
-                        ),
-
-                        SizedBox(height: 6.h),
-
-                        /// Subtitle
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 18.w),
-                          child: Text(
-                            "Update your personal information and account details",
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              height: 1.4,
-                            ),
+                        Center(
+                          child: GestureDetector(
+                            onTap: _pickImage,
+                            child: Stack(
+                              children: [
+                                CircleAvatar(
+                                  radius: 70.r,
+                                  backgroundColor:
+                                      scheme.primary.withValues(alpha: 0.1),
+                                  backgroundImage: _pickedImage != null
+                                      ? FileImage(_pickedImage!)
+                                          as ImageProvider
+                                      : (currentUser?.userImg != null &&
+                                              currentUser!.userImg.isNotEmpty
+                                          ? NetworkImage(currentUser!.userImg)
+                                              as ImageProvider
+                                          : null),
+                                  child: (_pickedImage == null &&
+                                          (currentUser?.userImg == null ||
+                                              currentUser!.userImg.isEmpty))
+                                      ? const Icon(Icons.person_outline,
+                                          size: 48)
+                                      : null,
+                                ),
+                                Positioned(
+                                  bottom: 10,
+                                  right: 10,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: scheme.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(Icons.camera_alt,
+                                        size: 14.sp, color: scheme.onPrimary),
+                                  ),
+                                ),
+                              ],
+                            ).animate().scale(
+                                delay: 200.ms, curve: Curves.easeOutBack),
                           ),
                         ),
 

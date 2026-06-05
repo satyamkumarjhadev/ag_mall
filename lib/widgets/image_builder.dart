@@ -142,4 +142,3 @@ class ImageBuilder extends StatelessWidget {
     );
   }
 }
-

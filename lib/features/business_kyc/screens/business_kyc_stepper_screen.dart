@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:sure_wholesaler/core/routing/app_routes.dart';
@@ -13,6 +14,8 @@ import 'package:sure_wholesaler/features/business_kyc/models/business_kyc_model.
 import 'package:sure_wholesaler/features/business_kyc/providers/business_kyc_providers.dart';
 import 'package:sure_wholesaler/features/business_kyc/screens/kyc_status_screen.dart';
 import 'package:sure_wholesaler/features/business_kyc/widgets/kyc_text_field.dart';
+import 'package:sure_wholesaler/utils/location_base_classes/location_service.dart';
+import 'package:sure_wholesaler/widgets/app_loader.dart';
 import 'package:sure_wholesaler/widgets/select_address_on_map.dart';
 
 class BusinessKycStepperScreen extends ConsumerStatefulWidget {
@@ -39,6 +42,7 @@ class UpperCaseTextFormatter extends TextInputFormatter {
 
 class _BusinessKycStepperScreenState
     extends ConsumerState<BusinessKycStepperScreen> {
+  bool _isFetchingLocation = false;
   int _currentStep = 0;
   bool _isLoading = false;
   bool _initialized = false;
@@ -48,6 +52,11 @@ class _BusinessKycStepperScreenState
   bool _showPanRequiredWarning = false;
   bool _showShopRequiredWarning = false;
   bool _showOwnerRequiredWarning = false;
+
+  // Location state for display in step 3
+  double? _latitude;
+  double? _longitude;
+  bool _isFromCurrentLocation = false;
 
   // Step 1 – Business Info
   final _step1Key = GlobalKey<FormState>();
@@ -87,7 +96,6 @@ class _BusinessKycStepperScreenState
     _ownerNameCtrl.dispose();
     _gstCtrl.dispose();
     _panCtrl.dispose();
-
     _addr1Ctrl.dispose();
     _addr2Ctrl.dispose();
     _cityCtrl.dispose();
@@ -97,6 +105,55 @@ class _BusinessKycStepperScreenState
     _whatsappCtrl.dispose();
     _emailCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _fetchCurrentLocation() async {
+    if (_isFetchingLocation) return;
+    setState(() => _isFetchingLocation = true);
+
+    try {
+      final locationData = await LocationService.getCurrentLocation();
+      final placemark = await LocationService.getFullAddress(
+        locationData.latitude!,
+        locationData.longitude!,
+      );
+
+      setState(() {
+        _latitude = locationData.latitude;
+        _longitude = locationData.longitude;
+        _isFromCurrentLocation = true;
+        _addressLat = locationData.latitude;
+        _addressLng = locationData.longitude;
+        _fullAddress = [
+          placemark.street ?? '',
+          placemark.locality ?? '',
+          placemark.administrativeArea ?? '',
+          placemark.postalCode ?? '',
+        ].where((s) => s.isNotEmpty).join(', ');
+
+        if (_addr1Ctrl.text.trim().isEmpty) {
+          _addr1Ctrl.text = placemark.street ?? placemark.name ?? '';
+        }
+        if (_cityCtrl.text.trim().isEmpty) {
+          _cityCtrl.text =
+              placemark.locality ?? placemark.subAdministrativeArea ?? '';
+        }
+        if (_stateCtrl.text.trim().isEmpty) {
+          _stateCtrl.text = placemark.administrativeArea ?? '';
+        }
+        if (_pincodeCtrl.text.trim().isEmpty) {
+          _pincodeCtrl.text = placemark.postalCode ?? '';
+        }
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to get location: ${e.toString()}')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isFetchingLocation = false);
+    }
   }
 
   void _prefillFromExisting(BusinessKycModel kyc) {
@@ -119,6 +176,11 @@ class _BusinessKycStepperScreenState
     _fullAddress = kyc.address.fullAddress;
     _addressLat = kyc.address.latitude;
     _addressLng = kyc.address.longitude;
+    if (_addressLat != null && _addressLng != null) {
+      _latitude = _addressLat;
+      _longitude = _addressLng;
+      _isFromCurrentLocation = false;
+    }
     _phoneCtrl.text = kyc.contact.businessPhone;
     _whatsappCtrl.text = kyc.contact.whatsappNumber;
     _emailCtrl.text = kyc.contact.email ?? '';
@@ -335,7 +397,7 @@ class _BusinessKycStepperScreenState
         await controller.setKyc(kyc);
       } else {
         final kyc = BusinessKycModel(
-          id: '',
+          id: uid,
           userId: uid,
           identity: identity,
           legalDocuments: legal,
@@ -387,7 +449,10 @@ class _BusinessKycStepperScreenState
             kyc.verification.kycStatus != KycStatus.draft) {
           return Scaffold(
             appBar: AppBar(title: const Text('KYC Status'), centerTitle: true),
-            body: KycStatusScreenContent(kyc: kyc),
+            body: KycStatusScreenContent(
+              kyc: kyc,
+              user: null,
+            ),
           );
         }
         if (kyc != null) {
@@ -715,6 +780,9 @@ class _BusinessKycStepperScreenState
       _addressLat = result['latitude'] as double?;
       _addressLng = result['longitude'] as double?;
       _fullAddress = result['address'] as String?;
+      _latitude = _addressLat;
+      _longitude = _addressLng;
+      _isFromCurrentLocation = false;
       if (_fullAddress != null && _addr1Ctrl.text.trim().isEmpty) {
         _addr1Ctrl.text = _fullAddress!;
       }
@@ -723,22 +791,100 @@ class _BusinessKycStepperScreenState
 
   Widget _buildStep3() {
     final hasPinned = _addressLat != null && _addressLng != null;
+
+    final theme = Theme.of(context);
     return Form(
       key: _step3Key,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Map picker button
-          OutlinedButton.icon(
-            onPressed: _openMapPicker,
-            icon:
-                Icon(hasPinned ? Icons.edit_location_alt : Icons.map_outlined),
-            label: Text(hasPinned
-                ? 'Change location on map'
-                : 'Select location on map'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 48),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: _isFetchingLocation ? null : _fetchCurrentLocation,
+                icon: _isFetchingLocation
+                    ? SizedBox(
+                        height: 16,
+                        child: AppLoader(
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Icon(Icons.my_location),
+                label: Text(
+                  _isFetchingLocation
+                      ? 'Fetching location...'
+                      : 'Use current location',
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(25.r),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          if (_latitude != null &&
+                              _longitude != null &&
+                              _isFromCurrentLocation) ...[
+                            Padding(
+                              padding: const EdgeInsets.all(3.0),
+                              child: Text(
+                                "Lat: ${_latitude!}",
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(3.0),
+                              child: Text(
+                                "Long: ${_longitude!}",
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ] else ...[
+                            Padding(
+                              padding: const EdgeInsets.all(3.0),
+                              child: Text(
+                                "Lat: N/A",
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(3.0),
+                              child: Text(
+                                "Long: N/A",
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            ],
           ),
           if (hasPinned) ...[
             const SizedBox(height: 8),
@@ -828,8 +974,9 @@ class _BusinessKycStepperScreenState
               LengthLimitingTextInputFormatter(10),
             ],
             validator: (v) {
-              if (v == null || v.trim().isEmpty)
+              if (v == null || v.trim().isEmpty) {
                 return 'Business phone is required';
+              }
               if (!RegExp(r'^[0-9]{10}$').hasMatch(v.trim())) {
                 return 'Enter valid 10-digit phone number';
               }
@@ -847,8 +994,9 @@ class _BusinessKycStepperScreenState
               LengthLimitingTextInputFormatter(10),
             ],
             validator: (v) {
-              if (v == null || v.trim().isEmpty)
+              if (v == null || v.trim().isEmpty) {
                 return 'WhatsApp number is required';
+              }
               if (!RegExp(r'^[0-9]{10}$').hasMatch(v.trim())) {
                 return 'Enter valid 10-digit number';
               }

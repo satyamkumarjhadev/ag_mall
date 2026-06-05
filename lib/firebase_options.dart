@@ -75,5 +75,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'surewholesaler-ab295.firebasestorage.app',
     measurementId: 'G-S6NM20E7PL',
   );
-
 }

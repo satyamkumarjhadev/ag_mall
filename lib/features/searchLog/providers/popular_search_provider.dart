@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sure_wholesaler/core/constants/app_constants.dart';
 import 'package:sure_wholesaler/features/searchLog/models/popular_searches_model.dart';
-import 'package:sure_wholesaler/features/searchLog/models/search_log_model.dart'; 
+import 'package:sure_wholesaler/features/searchLog/models/search_log_model.dart';
 import 'package:sure_wholesaler/generics/generic_firestore.dart';
 import 'package:sure_wholesaler/notifiers/user_notifier.dart';
 

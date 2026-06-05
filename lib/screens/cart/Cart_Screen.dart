@@ -544,38 +544,56 @@ class _CheckoutBar extends ConsumerWidget {
     }
 
     final kycAsync = ref.read(businessKycByUserIdProvider(uid));
+
+    // Handle provider states synchronously in this callback.
+    if (kycAsync.isLoading) {
+      print(
+          "KYC status is still loading for user $uid. Please wait before checking out.");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Checking KYC status...')),
+      );
+      return;
+    }
+
+    if (kycAsync.hasError) {
+      print("Error loading KYC status for user $uid: ${kycAsync.error}");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading KYC status: ${kycAsync.error}')),
+      );
+      return;
+    }
+
     final kyc = kycAsync.asData?.value;
     final status = kyc?.verification.kycStatus;
-
-    // if (status != KycStatus.approved) {
-    //   showDialog(
-    //     context: context,
-    //     builder: (ctx) => AlertDialog(
-    //       title: const Text('KYC Verification Required'),
-    //       content: Text(
-    //         status == KycStatus.pending
-    //             ? 'Your KYC is under review. You can place orders once it is approved.'
-    //             : status == KycStatus.rejected
-    //                 ? 'Your KYC was rejected. Please resubmit your documents to continue.'
-    //                 : 'Please complete your KYC verification before placing an order.',
-    //       ),
-    //       actions: [
-    //         TextButton(
-    //           onPressed: () => Navigator.of(ctx).pop(),
-    //           child: const Text('Cancel'),
-    //         ),
-    //         TextButton(
-    //           onPressed: () {
-    //             Navigator.of(ctx).pop();
-    //             context.pushNamed(RouteNames.kycStatus);
-    //           },
-    //           child: const Text('Go to KYC'),
-    //         ),
-    //       ],
-    //     ),
-    //   );
-    //   return;
-    // }
+    if (status != KycStatus.approved) {
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('KYC Verification Required'),
+          content: Text(
+            status == KycStatus.pending
+                ? 'Your KYC is under review. You can place orders once it is approved.'
+                : status == KycStatus.rejected
+                    ? 'Your KYC was rejected. Please resubmit your documents to continue.'
+                    : 'Please complete your KYC verification before placing an order.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                context.pushNamed(RouteNames.kycStatus);
+              },
+              child: const Text('Go to KYC'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
 
     context.pushNamed(
       RouteNames.checkoutScreen,
@@ -592,6 +610,10 @@ class _CheckoutBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
+
+    // Pre-subscribe so the stream is loaded before the user taps checkout.
+    final uid = ref.watch(currentUserIdProvider);
+    if (uid != null) ref.watch(businessKycByUserIdProvider(uid));
 
     return SafeArea(
       top: false,

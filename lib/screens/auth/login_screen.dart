@@ -47,105 +47,22 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: scheme.surface,
       appBar: _buildAppBar(scheme),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 20.h),
-          child: Center(
-            child: SingleChildScrollView(
-              child: Form(
-                key: _formKey,
-                child: Container(
-                  constraints: BoxConstraints(maxWidth: 420.w),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 24.w,
-                    vertical: 28.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(24.r),
-                    border: Border.all(
-                      color: scheme.outlineVariant.withValues(alpha: 0.45),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: scheme.shadow.withValues(alpha: 0.08),
-                        blurRadius: 24,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        AssetConstants.illuOnlineOrdering,
-                        height: 160.h,
-                        fit: BoxFit.contain,
-                      ).animate().fadeIn(duration: 600.ms).slideY(begin: -0.1),
-                      SizedBox(height: 8.h),
-                      Column(
-                        children: [
-                          Text(
-                            AppConfig.appName,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              color: scheme.primary,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                          Text(
-                            AppConfig.tagline,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      )
-                          .animate()
-                          .slideY(begin: 0.3, curve: Curves.easeOutQuad)
-                          .fade(),
-                      SizedBox(height: 28.h),
-                      AnimatedContainer(
-                        duration: 300.ms,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(25.r),
-                          boxShadow: _isFocused
-                              ? [
-                                  BoxShadow(
-                                    color: scheme.primary.withValues(
-                                      alpha: 0.1,
-                                    ),
-                                    blurRadius: 12,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ]
-                              : [],
-                        ),
-                        child: TextFormField(
-                          controller: _mobileController,
-                          focusNode: _focusNode,
-                          keyboardType: TextInputType.phone,
-                          maxLength: 10,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            _FirstDigitAllowedFormatter(),
-                          ],
-                          decoration: _buildInputDecoration(scheme, theme),
-                          validator: (value) => (value?.length != 10)
-                              ? 'Enter a valid 10-digit number'
-                              : null,
-                        ),
-                      ).animate().fadeIn(delay: 400.ms).slideX(begin: -0.1),
-                      SizedBox(height: 32.h),
-                      _buildSubmitButton(scheme),
-                    ],
-                  ),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+            child: Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    _buildHero(scheme),
+                    SizedBox(height: 24.h),
+                    _buildPhoneInput(scheme, theme),
+                    SizedBox(height: 24.h),
+                    _buildSubmitButton(scheme),
+                    SizedBox(height: 20.h),
+                    _buildFooter(scheme),
+                  ],
                 ),
               ),
             ),
@@ -200,6 +117,85 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Widget _buildHero(ColorScheme scheme) {
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(25.r),
+          child: Image.asset(
+            AssetConstants.loginScreenAppLogo,
+            width: 150.w,
+            height: 150.w,
+            fit: BoxFit.cover,
+          ),
+        ),
+        SizedBox(height: 24.h),
+        Text(
+          'Login to continue buying and selling wholesale products',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 14.sp,
+            color: Colors.grey,
+          ),
+        ),
+      ],
+    ).animate().fadeIn(duration: 500.ms).slideY(begin: -0.1);
+  }
+
+  Widget _benefit(IconData icon, String title) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 8.h),
+      child: Row(
+        children: [
+          Icon(icon),
+          SizedBox(width: 12.w),
+          Text(title),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPhoneInput(ColorScheme scheme, ThemeData theme) {
+    return AnimatedContainer(
+      duration: 300.ms,
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24.r),
+        color: scheme.surfaceContainerHighest,
+        border: Border.all(
+          color: _isFocused ? scheme.primary : Colors.transparent,
+          width: 2,
+        ),
+        boxShadow: _isFocused
+            ? [
+                BoxShadow(
+                  color: scheme.primary.withValues(alpha: 0.1),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : [],
+      ),
+      child: TextFormField(
+        controller: _mobileController,
+        focusNode: _focusNode,
+        keyboardType: TextInputType.phone,
+        maxLength: 10,
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 18,
+        ),
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          _FirstDigitAllowedFormatter(),
+        ],
+        decoration: _buildInputDecoration(scheme, theme),
+        validator: (value) =>
+            (value?.length != 10) ? 'Enter a valid 10-digit number' : null,
+      ),
+    ).animate().fadeIn(delay: 400.ms).slideX(begin: -0.1);
+  }
+
   InputDecoration _buildInputDecoration(ColorScheme scheme, ThemeData theme) {
     return InputDecoration(
       hintText: 'Mobile Number',
@@ -221,40 +217,40 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         ),
       ),
-      filled: true,
-      fillColor: _isFocused
-          ? scheme.surface
-          : scheme.surfaceContainerHighest.withValues(alpha: 0.3),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(25.r),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(25.r),
-        borderSide: BorderSide(
-          color: scheme.outlineVariant.withValues(alpha: 0.5),
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(25.r),
-        borderSide: BorderSide(color: scheme.primary, width: 2),
-      ),
+      filled: false,
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      errorBorder: InputBorder.none,
+      focusedErrorBorder: InputBorder.none,
     );
   }
 
   Widget _buildSubmitButton(ColorScheme scheme) {
-    return SizedBox(
+    return Container(
+      height: 58.h,
       width: double.infinity,
-      height: 56.h,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28.r),
+        gradient: LinearGradient(
+          colors: [scheme.primary, scheme.primaryContainer],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: scheme.primary.withValues(alpha: 0.4),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: scheme.primary,
+          backgroundColor: Colors.transparent,
           foregroundColor: scheme.onPrimary,
+          shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(25.r),
+            borderRadius: BorderRadius.circular(28.r),
           ),
-          elevation: 4,
-          shadowColor: scheme.primary.withValues(alpha: 0.4),
         ),
         onPressed: _isLoading ? null : _handleLogin,
         child: _isLoading
@@ -266,10 +262,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: scheme.onPrimary,
                 ),
               )
-            : const Text(
-                'Get OTP',
+            : Text(
+                'Continue',
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1,
                 ),
@@ -279,6 +275,33 @@ class _LoginScreenState extends State<LoginScreen> {
           duration: 2.seconds,
           color: scheme.onPrimary.withValues(alpha: 0.24),
         );
+  }
+
+  Widget _buildFooter(ColorScheme scheme) {
+    return Text.rich(
+      TextSpan(
+        text: 'By continuing, you agree to our ',
+        style: TextStyle(fontSize: 12.sp, color: Colors.grey),
+        children: [
+          TextSpan(
+            text: 'Terms',
+            style: TextStyle(
+              color: scheme.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const TextSpan(text: ' and '),
+          TextSpan(
+            text: 'Privacy Policy',
+            style: TextStyle(
+              color: scheme.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+      textAlign: TextAlign.center,
+    ).animate().fadeIn(delay: 600.ms);
   }
 
   Future<void> _handleLogin() async {

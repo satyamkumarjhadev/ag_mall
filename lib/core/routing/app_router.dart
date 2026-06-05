@@ -6,7 +6,8 @@ import 'package:sure_wholesaler/IntroductionScreen/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart'; 
+import 'package:sure_wholesaler/core/constants/collections.dart';
+import 'package:sure_wholesaler/models/UserModel.dart';
 import 'package:sure_wholesaler/models/order_model.dart';
 import 'package:sure_wholesaler/models/product_model.dart';
 import 'package:sure_wholesaler/models/delivery_model.dart';
@@ -286,7 +287,11 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.kycStatus,
         name: RouteNames.kycStatus,
-        builder: (context, state) => const KycStatusScreen(),
+        builder: (context, state) {
+          final user = state.extra as UserModel?;
+
+          return KycStatusScreen(user: user!);
+        },
       ),
       GoRoute(
         path: AppRoutes.kycStepper,
@@ -480,8 +485,6 @@ class AppRouter {
         name: RouteNames.address,
         builder: (context, state) => const AddressScreen(),
       ),
-
-      
     ],
   );
 

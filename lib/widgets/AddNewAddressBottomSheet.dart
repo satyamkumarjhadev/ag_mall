@@ -82,7 +82,6 @@ class _AddNewAddressBottomSheetState
     }
   }
 
- 
   Future<void> _fetchCurrentLocation() async {
     if (_isFetchingLocation) return;
 
@@ -237,12 +236,12 @@ class _AddNewAddressBottomSheetState
                   ),
                   Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.map_outlined),
-                        onPressed: _onPickLocation,
-                        tooltip: 'Pick on Map',
-                        color: theme.colorScheme.primary,
-                      ),
+                      // IconButton(
+                      //   icon: const Icon(Icons.map_outlined),
+                      //   onPressed: _onPickLocation,
+                      //   tooltip: 'Pick on Map',
+                      //   color: theme.colorScheme.primary,
+                      // ),
                       IconButton(
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.pop(context),
@@ -263,7 +262,6 @@ class _AddNewAddressBottomSheetState
                         _isFetchingLocation ? null : _fetchCurrentLocation,
                     icon: _isFetchingLocation
                         ? SizedBox(
-                            width: 16,
                             height: 16,
                             child: AppLoader(
                               strokeWidth: 2,
@@ -276,18 +274,17 @@ class _AddNewAddressBottomSheetState
                           : 'Use current location',
                     ),
                   ),
-
-// buildCordinates Widget
-
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                          color:
+                              theme.colorScheme.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(25.r),
                           border: Border.all(
-                            color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                            color: theme.colorScheme.primary
+                                .withValues(alpha: 0.2),
                           ),
                         ),
                         child: Center(
@@ -493,4 +490,3 @@ class _StateDropdown extends StatelessWidget {
     );
   }
 }
-

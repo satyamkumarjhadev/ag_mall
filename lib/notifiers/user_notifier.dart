@@ -100,6 +100,7 @@ class UserNotifier extends StateNotifier<AsyncValue<UserModel?>> {
     required String userName,
     required String mobileNo,
     required String email,
+    String? userImgUrl,
   }) async {
     if (_userId == null) return false;
 
@@ -107,6 +108,7 @@ class UserNotifier extends StateNotifier<AsyncValue<UserModel?>> {
       return await _repository.updateUser(
         _userId!,
         userName: userName,
+        userImg: userImgUrl,
         mobileNo: mobileNo,
         email: email,
       );
@@ -125,16 +127,8 @@ class UserNotifier extends StateNotifier<AsyncValue<UserModel?>> {
 
   Future<String?> uploadProfilePicture(File imageFile) async {
     if (_userId == null) return null;
-
-    try {
-      return await _repository.uploadProfilePicture(_userId!, imageFile);
-    } catch (e) {
-      return null;
-    }
+    return await _repository.uploadProfilePicture(_userId!, imageFile);
   }
-
- 
- 
 
   Future<UserModel?> getUserById(String userId) async {
     return await _repository.getUserById(userId);

@@ -45,9 +45,9 @@ class GeocodingService {
   factory GeocodingService() => _instance;
   GeocodingService._internal();
 
-  Stream<GeocodingResult> watchAddressToCoordinates(String address) {
-    return Stream.fromFuture(RoadDistanceService.addressToCoordinates(address));
-  }
+  // Stream<GeocodingResult> watchAddressToCoordinates(String address) {
+  //   return Stream.fromFuture(RoadDistanceService.addressToCoordinates(address));
+  // }
 
   Stream<GeocodingResult> watchCoordinatesToAddress(LatLng coordinates) {
     return Stream.fromFuture(coordinatesToAddress(coordinates));
@@ -126,20 +126,20 @@ class GeocodingService {
     }
   }
 
-  /// Batch geocode multiple addresses
-  Future<List<GeocodingResult>> batchGeocode(List<String> addresses) async {
-    final results = <GeocodingResult>[];
+  // /// Batch geocode multiple addresses
+  // Future<List<GeocodingResult>> batchGeocode(List<String> addresses) async {
+  //   final results = <GeocodingResult>[];
 
-    for (final address in addresses) {
-      final result = await RoadDistanceService.addressToCoordinates(address);
-      results.add(result);
+  //   for (final address in addresses) {
+  //     final result = await RoadDistanceService.addressToCoordinates(address);
+  //     results.add(result);
 
-      // Add small delay to avoid rate limiting
-      await Future.delayed(const Duration(milliseconds: 100));
-    }
+  //     // Add small delay to avoid rate limiting
+  //     await Future.delayed(const Duration(milliseconds: 100));
+  //   }
 
-    return results;
-  }
+  //   return results;
+  // }
 
   /// Format address from placemark
   String _formatAddressFromPlacemark(geocoding.Placemark place) {

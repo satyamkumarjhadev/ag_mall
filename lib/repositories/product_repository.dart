@@ -124,10 +124,16 @@ class ProductRepositoryImpl implements ProductRepository {
     List<String>? warehouseIds,
   ) {
     if (warehouseIds == null || warehouseIds.isEmpty) return products;
-    return products
+    // Keep products that have at least one variant with an inventory record
+    // for the resolved warehouse(s). Stock level is shown on the card;
+    // filtering by stock > 0 here was hiding valid catalog entries entirely.
+    final filtered = products
         .where((product) =>
-            product.packVariants.any((variant) => variant.stock > 0))
+            product.packVariants.any((variant) => variant.inventory != null))
         .toList();
+    // If warehouse IDs don't match any inventory (data mismatch / dev setup),
+    // fall back to the full list so the catalog is never empty.
+    return filtered.isEmpty ? products : filtered;
   }
 
   @override
@@ -285,9 +291,10 @@ class ProductRepositoryImpl implements ProductRepository {
             : await _attachVariants(rawProducts);
 
     if (warehouseIds != null && warehouseIds.isNotEmpty) {
-      products = products
-          .where((p) => p.packVariants.any((v) => v.stock > 0))
+      final warehouseFiltered = products
+          .where((p) => p.packVariants.any((v) => v.inventory != null))
           .toList();
+      if (warehouseFiltered.isNotEmpty) products = warehouseFiltered;
     }
 
     if (deliveryType != null) {
@@ -385,6 +392,10 @@ class ProductRepositoryImpl implements ProductRepository {
   @override
   Stream<List<ProductModel>> watchProductsByBrand(String brandId,
       {List<String>? warehouseIds}) {
+
+
+
+        
     return _firestoreDs.watchProductsByBrand(brandId).asyncMap(
           (dataList) => _attachVariantsForWarehouses(
             dataList.map(_mapToModel).toList(),

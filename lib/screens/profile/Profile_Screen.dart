@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -9,7 +11,6 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:sure_wholesaler/core/constants/app_colors.dart';
 import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/data_push/pushandcleardata.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:sure_wholesaler/core/routing/app_router.dart';
@@ -115,13 +116,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ),
                               ),
                               child: CircleAvatar(
-                                radius: 42.r,
+                                radius: 70.r,
                                 backgroundColor:
                                     scheme.primary.withOpacity(0.12),
-                                child: Icon(
-                                  Icons.person_rounded,
-                                  size: 42.sp,
-                                  color: scheme.primary,
+                                child: ImageBuilder(
+                                  borderRadius: 70,
+                                  imageProvider: user.userImg.isNotEmpty
+                                      ? NetworkImage(user.userImg)
+                                      : null,
+                                  fit: BoxFit.cover,
+                                  errorWidget: const Icon(Icons.person_outline),
                                 ),
                               ),
                             ),
@@ -242,7 +246,9 @@ class _ProfileContent extends StatelessWidget {
               children: [
                 QuickActions(),
                 SizedBox(height: 10.h),
-                const _MenuOptions(),
+                _MenuOptions(
+                  user: user,
+                ),
               ],
             ),
           ),
@@ -319,7 +325,8 @@ class MenuSection extends StatelessWidget {
 }
 
 class _MenuOptions extends StatelessWidget {
-  const _MenuOptions();
+  final UserModel user;
+  const _MenuOptions({super.key, required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -338,7 +345,8 @@ class _MenuOptions extends StatelessWidget {
               icon: Icons.home_work_outlined,
               title: 'Business KYC',
               subtitle: 'Complete or track your business verification',
-              onTap: () => context.push(AppRoutes.kycStatus),
+              onTap: () => context.push(AppRoutes.kycStatus,
+                  extra: user), // Pass user object as
             ),
             _MenuTile(
               icon: Icons.add_box_outlined,
@@ -397,12 +405,6 @@ class _MenuOptions extends StatelessWidget {
               title: 'Log Out',
               subtitle: 'Sign out of your account',
             ),
-            // _MenuTile(
-            //   onTap: () => Pushandcleardata().pushandcleardata(),
-            //   icon: Icons.logout,
-            //   title: ' push dta',
-            //   subtitle: 'Sign out of your account',
-            // ),
           ],
         ),
       ],

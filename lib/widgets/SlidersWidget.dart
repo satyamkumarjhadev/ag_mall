@@ -27,7 +27,7 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
   int _currentPage = 0;
   Timer? _timer;
 
-  final double sliderHeight = 150.h;  
+  final double sliderHeight = 150.h;
 
   @override
   void initState() {
@@ -64,7 +64,9 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
-      margin: EdgeInsets.symmetric(horizontal: 4.w),
+      margin: EdgeInsets.symmetric(
+        horizontal: 4.w,
+      ),
       height: 8.h,
       width: isActive ? 24.w : 8.w,
       decoration: BoxDecoration(
@@ -145,8 +147,7 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
     FirebaseFirestore.instance
         .collection(Collections.sliders)
         .doc(sliderId)
-        .update({'clicks': FieldValue.increment(1)})
-        .catchError((_) {});
+        .update({'clicks': FieldValue.increment(1)}).catchError((_) {});
   }
 
   Future<void> _launchUrl(String raw) async {
@@ -164,12 +165,11 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20.r)),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
         title: Row(
           children: [
-            Icon(Icons.schedule_rounded,
-                color: scheme.primary, size: 22.sp),
+            Icon(Icons.schedule_rounded, color: scheme.primary, size: 22.sp),
             SizedBox(width: 8.w),
             Text('Coming Soon', style: theme.textTheme.titleLarge),
           ],
@@ -180,8 +180,7 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
           children: [
             Text(item.title, style: theme.textTheme.titleMedium),
             SizedBox(height: 8.h),
-            Text('This offer goes live on',
-                style: theme.textTheme.bodyMedium),
+            Text('This offer goes live on', style: theme.textTheme.bodyMedium),
             SizedBox(height: 4.h),
             Text(start,
                 style: theme.textTheme.bodyMedium?.copyWith(

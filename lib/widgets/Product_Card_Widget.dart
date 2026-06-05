@@ -85,7 +85,8 @@ class _GridProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final hasQuick = product.packVariants.any((v) => v.isQuickAvailable);
-    final hasScheduled = product.packVariants.any((v) => v.isScheduledAvailable);
+    final hasScheduled =
+        product.packVariants.any((v) => v.isScheduledAvailable);
     final discountPercent = product.discountPercent;
 
     return LayoutBuilder(
@@ -178,61 +179,61 @@ class _GridProductCard extends StatelessWidget {
                           ],
                         ),
                         SizedBox(height: 6.h),
-                        if (showDeliveryChips) ...[
-                          if (hasQuick || hasScheduled) ...[
-                            Wrap(
-                              spacing: 10.w,
-                              runSpacing: 2.h,
-                              children: [
-                                if (hasQuick)
-                                  const _DeliveryChip(type: DeliveryType.quick),
-                                if (hasScheduled)
-                                  const _DeliveryChip(
-                                    type: DeliveryType.scheduled,
-                                  ),
-                              ],
-                            ),
-                          ] else ...[
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 5.w,
-                                vertical: 2.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: scheme.errorContainer,
-                                borderRadius: BorderRadius.circular(25.r),
-                              ),
-                              child: Text(
-                                'Out of Reach',
-                                style: TextStyle(
-                                  fontSize: 9.sp,
-                                  color: scheme.onErrorContainer,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                          SizedBox(height: 6.h),
-                        ],
+                        // if (showDeliveryChips) ...[
+                        //   if (hasQuick || hasScheduled) ...[
+                        //     Wrap(
+                        //       spacing: 10.w,
+                        //       runSpacing: 2.h,
+                        //       children: [
+                        //         if (hasQuick)
+                        //           const _DeliveryChip(type: DeliveryType.quick),
+                        //         if (hasScheduled)
+                        //           const _DeliveryChip(
+                        //             type: DeliveryType.scheduled,
+                        //           ),
+                        //       ],
+                        //     ),
+                        //   ] else ...[
+                        //     Container(
+                        //       padding: EdgeInsets.symmetric(
+                        //         horizontal: 5.w,
+                        //         vertical: 2.h,
+                        //       ),
+                        //       decoration: BoxDecoration(
+                        //         color: scheme.errorContainer,
+                        //         borderRadius: BorderRadius.circular(25.r),
+                        //       ),
+                        //       child: Text(
+                        //         'Out of Reach',
+                        //         style: TextStyle(
+                        //           fontSize: 9.sp,
+                        //           color: scheme.onErrorContainer,
+                        //           fontWeight: FontWeight.w600,
+                        //         ),
+                        //       ),
+                        //     ),
+                        //   ],
+                        //   SizedBox(height: 6.h),
+                        // ],
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            if (product.mrp != null && product.mrp! > product.price)
-                              ...[
-                                Flexible(
-                                  child: Text(
-                                    product.formattedMRP,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 10.sp,
-                                      color: scheme.onSurfaceVariant,
-                                      decoration: TextDecoration.lineThrough,
-                                    ),
+                            if (product.mrp != null &&
+                                product.mrp! > product.price) ...[
+                              Flexible(
+                                child: Text(
+                                  product.formattedMRP,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10.sp,
+                                    color: scheme.onSurfaceVariant,
+                                    decoration: TextDecoration.lineThrough,
                                   ),
                                 ),
-                                SizedBox(width: 6.w),
-                              ],
+                              ),
+                              SizedBox(width: 6.w),
+                            ],
                             Expanded(
                               child: Text(
                                 product.formattedPrice,
@@ -297,7 +298,8 @@ class _ListProductCard extends StatelessWidget {
         variant != null ? 'Pack of ${variant!.packSize}' : product.unit;
     final lineTotal = quantity != null ? price * quantity! : null;
     final hasQuick = product.packVariants.any((v) => v.isQuickAvailable);
-    final hasScheduled = product.packVariants.any((v) => v.isScheduledAvailable);
+    final hasScheduled =
+        product.packVariants.any((v) => v.isScheduledAvailable);
 
     return InkWell(
       borderRadius: BorderRadius.circular(24.r),

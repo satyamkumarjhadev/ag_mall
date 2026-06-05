@@ -4,11 +4,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class UserModel {
   final String userId;
+  final String userImg;
 
   /* ------------------ BASIC ------------------ */
   final String userName;
   final String email;
-  final String mobileNo;  
+  final String mobileNo;
 
   /* ------------------ TOKENS ------------------ */
   final List<String> fcmTokens;
@@ -26,8 +27,8 @@ class UserModel {
     required this.userId,
     required this.userName,
     required this.email,
-    required this.mobileNo, 
-    
+    required this.mobileNo,
+    required this.userImg,
     required this.fcmTokens,
     required this.usedCoupons,
     required this.createdAt,
@@ -45,8 +46,7 @@ class UserModel {
       userName: m['userName'] ?? m['name'] ?? '',
       email: m['email'] ?? '',
       mobileNo: m['mobileNo'] ?? '',
-     
-      
+      userImg: m['userImg'] ?? '',
       isProfileCreated: m['isProfileCreated'] ?? false,
       fcmTokens: List<String>.from(m['fcmTokens'] ?? []),
       usedCoupons: Map<String, int>.from(
@@ -77,8 +77,7 @@ class UserModel {
       'userName': userName,
       'email': email,
       'mobileNo': mobileNo,
-      
-   
+      'userImg': userImg,
       'fcmTokens': fcmTokens,
       'usedCoupons': usedCoupons,
 
@@ -102,11 +101,10 @@ class UserModel {
   factory UserModel.empty() {
     return UserModel(
       userId: '',
+      userImg: '',
       userName: '',
       email: '',
       mobileNo: '',
-      
-       
       fcmTokens: const [],
       usedCoupons: const {},
       createdAt: DateTime.now(),
@@ -121,7 +119,7 @@ class UserModel {
 
   UserModel copyWith({
     String? userName,
-    
+    String? userImg,
     String? city,
     List<String>? fcmTokens,
     Map<String, int>? usedCoupons,
@@ -132,9 +130,8 @@ class UserModel {
       userId: userId,
       userName: userName ?? this.userName,
       email: email,
+      userImg: userImg ?? this.userImg,
       mobileNo: mobileNo,
-      
-    
       fcmTokens: fcmTokens ?? this.fcmTokens,
       usedCoupons: usedCoupons ?? this.usedCoupons,
       createdAt: createdAt,

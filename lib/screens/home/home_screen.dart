@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -257,7 +258,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   // const WarehouseSliver(),
 
 // for testing
-                  if (!nearestWarehouseAsync.hasValue &&
+                  if (nearestWarehouseAsync.hasValue &&
                       nearestWarehouseAsync.value == null)
                     const SliverFillRemaining(
                       hasScrollBody: false,
@@ -266,6 +267,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   else ...[
                     // ── Hero banner slider ──────────────────────────
                     SliverToBoxAdapter(child: SliderWidget()),
+
+                    // ── Story strip ─────────────────────────────────
+                    const StoryStripSliver(),
 
                     // ── Quick Actions ───────────────────────────────
                     SliverToBoxAdapter(
@@ -286,9 +290,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                     // ── Flash Sale ───────────────────────────────────
                     FlashSaleSliver(warehouseIds: selectedWarehouses),
-
-                    // ── Story strip ─────────────────────────────────
-                    const StoryStripSliver(),
 
                     // ── Buy Again ────────────────────────────────────
                     const BuyAgainSliver(),
@@ -545,8 +546,11 @@ class _CategoryTile extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(14.r),
       onTap: () => context.push(
-        AppRoutes.categoryItemsPath(category.docId),
-        extra: {'categoryName': category.name},
+        '/category-items/${category.parentId ?? category.docId}',
+        extra: {
+          'categoryName': category.name,
+          'subcategoryId': category.docId,
+        },
       ),
       child: Column(
         children: [
@@ -1054,10 +1058,10 @@ class _AppBarContent extends ConsumerWidget {
           .asData
           ?.value;
 
-      if (roadDistance != null) {
-        final km = roadDistance / 1000;
-        etaText = '${(km * 5).toStringAsFixed(0)} min';
-      }
+      // if (roadDistance != null) {
+      //   final km = roadDistance / 1000;
+      //   etaText = '${(km * 5).toStringAsFixed(0)} min';
+      // }
     }
 
     return Column(
@@ -1655,166 +1659,179 @@ class OffersSliver extends ConsumerWidget {
 
                   return SizedBox(
                     width: _cardWidth,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14.r),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          // ── Background gradient ───────────────────
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  bg,
-                                  bg.withValues(alpha: 0.75),
-                                ],
-                              ),
-                            ),
+                    child: GestureDetector(
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: coupon.code));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Code "${coupon.code}" copied!'),
+                            duration: const Duration(seconds: 2),
+                            behavior: SnackBarBehavior.floating,
                           ),
-
-                          // ── Decorative circle ─────────────────────
-                          Positioned(
-                            right: -20,
-                            top: -20,
-                            child: Container(
-                              width: 90,
-                              height: 90,
+                        );
+                      },
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14.r),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // ── Background gradient ───────────────────
+                            DecoratedBox(
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color:
-                                    AppColors.onBrand.withValues(alpha: 0.08),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    bg,
+                                    bg.withValues(alpha: 0.75),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          Positioned(
-                            right: 30,
-                            bottom: -30,
-                            child: Container(
-                              width: 70,
-                              height: 70,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color:
-                                    AppColors.onBrand.withValues(alpha: 0.06),
-                              ),
-                            ),
-                          ),
 
-                          // ── Left: coupon code + min order ─────────
-                          Positioned(
-                            left: 0,
-                            top: 0,
-                            bottom: 0,
-                            width: _cardWidth * 0.6,
-                            child: Padding(
-                              padding: EdgeInsets.all(10.w),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 6.w, vertical: 2.h),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.onBrand
-                                          .withValues(alpha: 0.2),
-                                      borderRadius: BorderRadius.circular(4.r),
-                                    ),
-                                    child: Text(
-                                      _typeLabel(coupon.type),
-                                      style: TextStyle(
-                                        fontSize: 8.sp,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.onBrand,
-                                        letterSpacing: 1,
+                            // ── Decorative circle ─────────────────────
+                            Positioned(
+                              right: -20,
+                              top: -20,
+                              child: Container(
+                                width: 90,
+                                height: 90,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color:
+                                      AppColors.onBrand.withValues(alpha: 0.08),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              right: 30,
+                              bottom: -30,
+                              child: Container(
+                                width: 70,
+                                height: 70,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color:
+                                      AppColors.onBrand.withValues(alpha: 0.06),
+                                ),
+                              ),
+                            ),
+
+                            // ── Left: coupon code + min order ─────────
+                            Positioned(
+                              left: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: _cardWidth * 0.6,
+                              child: Padding(
+                                padding: EdgeInsets.all(10.w),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 6.w, vertical: 2.h),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.onBrand
+                                            .withValues(alpha: 0.2),
+                                        borderRadius:
+                                            BorderRadius.circular(4.r),
                                       ),
-                                    ),
-                                  ),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        coupon.code,
+                                      child: Text(
+                                        _typeLabel(coupon.type),
                                         style: TextStyle(
-                                          fontSize: 15.sp,
+                                          fontSize: 8.sp,
                                           fontWeight: FontWeight.w800,
                                           color: AppColors.onBrand,
-                                          letterSpacing: 1.5,
+                                          letterSpacing: 1,
                                         ),
                                       ),
-                                      SizedBox(height: 2.h),
-                                      Text(
-                                        coupon.minOrder > 0
-                                            ? 'Min order ₹${coupon.minOrder.toStringAsFixed(0)}'
-                                            : 'No min order',
-                                        style: TextStyle(
-                                          fontSize: 9.sp,
-                                          color: AppColors.onBrand
-                                              .withValues(alpha: 0.85),
+                                    ),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          coupon.code,
+                                          style: TextStyle(
+                                            fontSize: 15.sp,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.onBrand,
+                                            letterSpacing: 1.5,
+                                          ),
                                         ),
+                                        SizedBox(height: 2.h),
+                                        Text(
+                                          coupon.minOrder > 0
+                                              ? 'Min order ₹${coupon.minOrder.toStringAsFixed(0)}'
+                                              : 'No min order',
+                                          style: TextStyle(
+                                            fontSize: 9.sp,
+                                            color: AppColors.onBrand
+                                                .withValues(alpha: 0.85),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            // ── Dashed divider ────────────────────────
+                            Positioned(
+                              left: _cardWidth * 0.6,
+                              top: 8,
+                              bottom: 8,
+                              child: CustomPaint(
+                                painter: _DashedLinePainter(),
+                                size: const Size(1, double.infinity),
+                              ),
+                            ),
+
+                            // ── Right: discount value + expiry ────────
+                            Positioned(
+                              right: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: _cardWidth * 0.4,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 8.w, vertical: 8.h),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      _discountLabel(coupon),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11.sp,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.onBrand,
+                                        height: 1.2,
                                       ),
-                                    ],
-                                  ),
-                                ],
+                                    ),
+                                    SizedBox(height: 4.h),
+                                    Text(
+                                      'Expires\n${_formatDate(coupon.expiryDate)}',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 8.sp,
+                                        color: AppColors.onBrand
+                                            .withValues(alpha: 0.8),
+                                        height: 1.3,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-
-                          // ── Dashed divider ────────────────────────
-                          Positioned(
-                            left: _cardWidth * 0.6,
-                            top: 8,
-                            bottom: 8,
-                            child: CustomPaint(
-                              painter: _DashedLinePainter(),
-                              size: const Size(1, double.infinity),
-                            ),
-                          ),
-
-                          // ── Right: discount value + expiry ────────
-                          Positioned(
-                            right: 0,
-                            top: 0,
-                            bottom: 0,
-                            width: _cardWidth * 0.4,
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 8.w, vertical: 8.h),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    _discountLabel(coupon),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 11.sp,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.onBrand,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                  SizedBox(height: 4.h),
-                                  Text(
-                                    'Expires\n${_formatDate(coupon.expiryDate)}',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 8.sp,
-                                      color: AppColors.onBrand
-                                          .withValues(alpha: 0.8),
-                                      height: 1.3,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -1868,14 +1885,15 @@ class StoryStripSliver extends ConsumerWidget {
           byCategory.putIfAbsent(s.categoryId, () => s);
         }
         final groups = byCategory.values.toList();
-        if (groups.isEmpty)
+        if (groups.isEmpty) {
           return const SliverToBoxAdapter(child: SizedBox.shrink());
+        }
 
         return SliverPadding(
           padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 4.h),
           sliver: SliverToBoxAdapter(
             child: SizedBox(
-              height: 110.h,
+              height: 90.h,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
@@ -1912,7 +1930,8 @@ class _StoryBubble extends StatelessWidget {
         pathParameters: {'docId': story.categoryId},
       ),
       child: SizedBox(
-        width: 68.w,
+        width: 78.w,
+        height: 20.w,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2436,7 +2455,7 @@ class FeaturedBrandsSliver extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(16.w, 0, 0, 8.h),
         sliver: SliverToBoxAdapter(
           child: SizedBox(
-            height: 90.h,
+            height: 100.h,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.only(right: 16.w),
@@ -2457,11 +2476,10 @@ class FeaturedBrandsSliver extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16.w, 0, 0, 8.h),
           sliver: SliverToBoxAdapter(
             child: SizedBox(
-              height: 90.h,
+              height: 100.h,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.only(right: 16.w),
                 itemCount: active.length,
                 separatorBuilder: (_, __) => SizedBox(width: 10.w),
                 itemBuilder: (context, i) => _BrandLogoChip(brand: active[i]),
@@ -2482,54 +2500,39 @@ class _BrandLogoChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => context.push(AppRoutes.brandScreen),
-      child: Container(
-        width: 90.w,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: AppColors.border, width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14.r),
+            child: SizedBox(
+              width: 60.w,
+              height: 60.w,
+              child: brand.logoUrl != null
+                  ? ImageBuilder(
+                      url: brand.logoUrl!,
+                      fit: BoxFit.cover,
+                      errorWidget: _BrandInitial(name: brand.name),
+                    )
+                  : _BrandInitial(name: brand.name),
             ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8.r),
-              child: SizedBox(
-                width: 48.w,
-                height: 48.w,
-                child: brand.logoUrl != null
-                    ? ImageBuilder(
-                        url: brand.logoUrl!,
-                        fit: BoxFit.contain,
-                        errorWidget: _BrandInitial(name: brand.name),
-                      )
-                    : _BrandInitial(name: brand.name),
+          ),
+          SizedBox(height: 5.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4.w),
+            child: Text(
+              brand.name,
+              style: TextStyle(
+                fontSize: 9.5.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
             ),
-            SizedBox(height: 5.h),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4.w),
-              child: Text(
-                brand.name,
-                style: TextStyle(
-                  fontSize: 9.5.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -2562,6 +2565,7 @@ class _BrandLogoShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 90.w,
+      height: 100.h,
       decoration: BoxDecoration(
         color: AppColors.shimmerBase,
         borderRadius: BorderRadius.circular(14.r),

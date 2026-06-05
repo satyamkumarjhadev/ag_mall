@@ -2,11 +2,9 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animated_button/flutter_animated_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:riverpod/src/framework.dart';
 import 'package:sure_wholesaler/core/constants/app_colors.dart';
 import 'package:sure_wholesaler/core/routing/app_routes.dart';
@@ -14,7 +12,6 @@ import 'package:sure_wholesaler/services/warehouse_service.dart';
 import 'package:sure_wholesaler/utils/location_base_classes/location_models.dart';
 import 'package:sure_wholesaler/utils/location_base_classes/location_service.dart';
 
-import 'package:sure_wholesaler/firebase/order_firestore_ds.dart';
 import 'package:sure_wholesaler/models/UserModel.dart';
 import 'package:sure_wholesaler/models/address_model.dart';
 import 'package:sure_wholesaler/models/delivery_model.dart';
@@ -22,11 +19,9 @@ import 'package:sure_wholesaler/models/product_model.dart';
 import 'package:sure_wholesaler/notifiers/address_notifier.dart';
 import 'package:sure_wholesaler/notifiers/user_notifier.dart';
 import 'package:sure_wholesaler/models/order_summary_args.dart';
-import 'package:sure_wholesaler/repositories/order_repository.dart';
 import 'package:sure_wholesaler/utils/location_base_classes/location_utils.dart';
 import 'package:sure_wholesaler/widgets/AddNewAddressBottomSheet.dart';
 import 'package:sure_wholesaler/screens/cart/repeat_schdule_model.dart';
-import 'package:sure_wholesaler/core/theme/app_theme.dart';
 import 'package:sure_wholesaler/widgets/app_loader.dart';
 import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
 
@@ -82,6 +77,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       address.latitude,
       address.longitude,
     );
+    print(
+        ' this is the distance in km $distanceKm and allowed radius is $allowedRadiusKm');
 
     return (distanceKm ?? double.infinity) <= allowedRadiusKm;
   }

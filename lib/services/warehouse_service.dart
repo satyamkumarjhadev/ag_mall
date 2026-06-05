@@ -14,8 +14,8 @@ class WarehouseService {
 
   Stream<List<Warehouse>> streamAllWarehouses() => _repo.streamAll();
 
-  Stream<List<Warehouse>> streamActiveWarehouses() => _repo
-      .streamQuery((q) => q.where('serviceConfig.isActive', isEqualTo: true));
+  Stream<List<Warehouse>> streamActiveWarehouses() =>
+      _repo.streamQuery((q) => q.where('isActive', isEqualTo: true));
 
   Stream<Warehouse?> streamWarehouseById(String id) => _repo.streamById(id);
 
@@ -30,6 +30,8 @@ class WarehouseService {
           warehouse.latitude,
           warehouse.longitude,
         );
+
+        print("this is the distance $distance");
         if (distance != null && distance <= warehouse.scheduledDeliveryRadius) {
           inRange.add(
               WarehouseDistance(warehouse: warehouse, distanceKm: distance));
