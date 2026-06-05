@@ -406,112 +406,115 @@ class _CartItemTile extends ConsumerWidget {
     final variant = warehouseVariant;
 
     final stock = variant?.stock ?? 0;
-    return ProductCardWidget(
-      product: product,
-      layout: ProductCardLayout.list,
-      variant: variant,
-      quantity: item.quantity,
-      heroTag: product.id,
-      showDeliveryChips: false,
-      footer: item.isSubscription
-          ? Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: ProductCardWidget(
+        product: product,
+        layout: ProductCardLayout.list,
+        variant: variant,
+        quantity: item.quantity,
+        heroTag: product.id,
+        showDeliveryChips: false,
+        footer: item.isSubscription
+            ? Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(999.r),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.autorenew_rounded,
+                      size: 14.sp,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                    SizedBox(width: 5.w),
+                    Text(
+                      'Subscription Item',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : null,
+        trailing: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(999.r),
+              onTap: onRemove,
+              child: Container(
+                padding: EdgeInsets.all(6.w),
+                decoration: BoxDecoration(
+                  color: scheme.errorContainer.withOpacity(0.6),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 18.sp,
+                  color: scheme.error,
+                ),
+              ),
+            ),
+            SizedBox(height: 20.h),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
               decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(999.r),
+                color: scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(16.r),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.autorenew_rounded,
-                    size: 14.sp,
-                    color: scheme.onPrimaryContainer,
+                  InkWell(
+                    borderRadius: BorderRadius.circular(999.r),
+                    onTap: item.quantity == 1
+                        ? null
+                        : () => cartNotifier.decrementQuantity(item),
+                    child: Icon(
+                      Icons.remove_circle_outline_rounded,
+                      size: 22.sp,
+                      color: item.quantity == 1 ? scheme.outline : scheme.primary,
+                    ),
                   ),
-                  SizedBox(width: 5.w),
+                  SizedBox(width: 10.w),
                   Text(
-                    'Subscription Item',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w700,
+                    item.quantity.toString(),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(width: 10.w),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(999.r),
+                    onTap: () {
+                      if (item.quantity < stock) {
+                        cartNotifier.incrementQuantity(item);
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            behavior: SnackBarBehavior.floating,
+                            content: Text('Only available stock can be added'),
+                          ),
+                        );
+                      }
+                    },
+                    child: Icon(
+                      Icons.add_circle_rounded,
+                      size: 22.sp,
+                      color: scheme.primary,
                     ),
                   ),
                 ],
               ),
-            )
-          : null,
-      trailing: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(999.r),
-            onTap: onRemove,
-            child: Container(
-              padding: EdgeInsets.all(6.w),
-              decoration: BoxDecoration(
-                color: scheme.errorContainer.withOpacity(0.6),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.close_rounded,
-                size: 18.sp,
-                color: scheme.error,
-              ),
             ),
-          ),
-          SizedBox(height: 20.h),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InkWell(
-                  borderRadius: BorderRadius.circular(999.r),
-                  onTap: item.quantity == 1
-                      ? null
-                      : () => cartNotifier.decrementQuantity(item),
-                  child: Icon(
-                    Icons.remove_circle_outline_rounded,
-                    size: 22.sp,
-                    color: item.quantity == 1 ? scheme.outline : scheme.primary,
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                Text(
-                  item.quantity.toString(),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                InkWell(
-                  borderRadius: BorderRadius.circular(999.r),
-                  onTap: () {
-                    if (item.quantity < stock) {
-                      cartNotifier.incrementQuantity(item);
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          behavior: SnackBarBehavior.floating,
-                          content: Text('Only available stock can be added'),
-                        ),
-                      );
-                    }
-                  },
-                  child: Icon(
-                    Icons.add_circle_rounded,
-                    size: 22.sp,
-                    color: scheme.primary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -617,43 +620,47 @@ class _CheckoutBar extends ConsumerWidget {
 
     return SafeArea(
       top: false,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-        decoration: BoxDecoration(
-          color: scheme.surface,
-          border: embedded
-              ? Border(top: BorderSide(color: scheme.outlineVariant))
-              : null,
-        ),
-        child: Row(
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Total', style: theme.textTheme.bodySmall),
-                Text(
-                  '₹${total.toStringAsFixed(2)}',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            SizedBox(width: 16.w),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => _onCheckoutPressed(context, ref),
-                style: ElevatedButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25.r)),
-                  backgroundColor: scheme.primary,
-                  foregroundColor: scheme.onPrimary,
-                  minimumSize: Size(double.infinity, 44.h),
-                ),
-                child: const Text('Checkout'),
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            borderRadius: BorderRadius.circular(16.r),
+            border: embedded
+                ? Border(top: BorderSide(color: scheme.outlineVariant))
+                : null,
+          ),
+          child: Row(
+            children: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Total', style: theme.textTheme.bodySmall),
+                  Text(
+                    '₹${total.toStringAsFixed(2)}',
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                ],
               ),
-            ),
-          ],
+              SizedBox(width: 16.w),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () => _onCheckoutPressed(context, ref),
+                  style: ElevatedButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25.r)),
+                    backgroundColor: scheme.primary,
+                    foregroundColor: scheme.onPrimary,
+                    minimumSize: Size(double.infinity, 44.h),
+                  ),
+                  child: const Text('Checkout'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

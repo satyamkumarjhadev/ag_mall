@@ -569,7 +569,7 @@ class KycStatusScreenContent extends StatelessWidget {
             }
           },
           child: Text(
-              status == KycStatus.rejected ? 'Resubmit KYC' : 'Back to Home'),
+              status == KycStatus.rejected ? 'Resubmit KYC' : 'Back to Profile'),
         ),
       ),
     );

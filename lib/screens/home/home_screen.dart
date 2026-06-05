@@ -1893,7 +1893,7 @@ class StoryStripSliver extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(12.w, 8.h, 12.w, 4.h),
           sliver: SliverToBoxAdapter(
             child: SizedBox(
-              height: 90,
+              height: 95,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
@@ -1973,7 +1973,7 @@ class _StoryBubble extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
               ),
-              maxLines: 1,
+              // maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
             ),

@@ -18,17 +18,22 @@ class BrandsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: scheme.surface,
-        foregroundColor: scheme.onSurface,
-        title: Text(
-          'Brands',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
+          centerTitle: true,
+          elevation: 0,
+          backgroundColor: scheme.surface,
+          foregroundColor: scheme.onSurface,
+          title: Text(
+            'Brands',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
-        ),
-      ),
+          actions: [
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.search),
+            )
+          ]),
       body: brands.when(
         loading: () => const Center(child: AppLoader()),
         error: (error, stackTrace) {
