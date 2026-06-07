@@ -19,9 +19,11 @@ class ProductModel implements FirestoreModel {
   final String? brandName;
 
   // Content
-  final String? supplier;
+  final String? supplierId;
   final String? description;
   final List<String> imageUrls;
+  final String? hsnCode;
+  final String gstRate;
 
   // IDs of variant docs in the top-level `variants` collection
   final List<String> variantIds;
@@ -41,6 +43,9 @@ class ProductModel implements FirestoreModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
+  final List<String> tags;
+  final Map<String, dynamic> specifications;
+
   const ProductModel({
     this.id,
     required this.name,
@@ -48,18 +53,22 @@ class ProductModel implements FirestoreModel {
     required this.categoryId,
     required this.subCategoryId,
     required this.unit,
-    this.variantIds = const [],
-    this.packVariants = const [],
+    required this.variantIds,
+    required this.packVariants,
     required this.isActive,
-    this.brandId,
-    this.brandName,
-    this.supplier,
-    this.description,
-    this.imageUrls = const [],
+    required this.brandId,
+    required this.brandName,
+    required this.supplierId,
+    required this.description,
+    required this.imageUrls,
     this.createdAt,
     this.updatedAt,
-    this.isStoryItem = false,
-    this.selectableOptions = const {},
+    required this.isStoryItem,
+    required this.hsnCode,
+    required this.gstRate,
+    required this.tags,
+    required this.specifications,
+    required this.selectableOptions,
   });
 
   /* -------------------------------------------------------------------------- */
@@ -150,6 +159,16 @@ class ProductModel implements FirestoreModel {
           : 1;
       variants = [
         PackVariant(
+
+
+          sku: data['sku'] ?? '',
+          attributes: const {},
+          imageUrls: List<String>.from(data['imageUrls'] ?? []),
+          pricingTiers: const [],
+          moq: 1,
+          weightUnit: 'g',
+          inventory: null,
+          
           id: '${productId}_pack_$packSize',
           productId: productId,
           packSize: packSize,
@@ -171,15 +190,22 @@ class ProductModel implements FirestoreModel {
       subCategoryId: data['subCategoryId'] ?? '',
       unit: data['unit'] ?? '',
       brandId: data['brandId'],
+      hsnCode: data['hsnCode'],
+      gstRate: data['gstRate'] ?? '0%',
+      tags: List<String>.from(data['tags'] ?? []),
+      specifications: data['specifications'] != null
+          ? Map<String, dynamic>.from(data['specifications'] as Map)
+          : const {},
       brandName: data['brandName'],
-      supplier: data['supplier'],
+      supplierId: data['supplierId'],
       description: data['description'],
       imageUrls: List<String>.from(data['imageUrls'] ?? []),
       isActive: data['isActive'] ?? true,
       isStoryItem: data['isStoryItem'] ?? false,
       variantIds: variantIds,
       selectableOptions: data['selectableOptions'] != null
-          ? (data['selectableOptions'] as Map).map((k, v) => MapEntry(k.toString(), List<String>.from(v)))
+          ? (data['selectableOptions'] as Map)
+              .map((k, v) => MapEntry(k.toString(), List<String>.from(v)))
           : {},
       packVariants: variants,
       createdAt: _parseTimestamp(data['createdAt']),
@@ -201,17 +227,19 @@ class ProductModel implements FirestoreModel {
       'categoryId': categoryId,
       'subCategoryId': subCategoryId,
       'unit': unit,
-      // variantIds points to top-level variants collection docs
       'variantIds': variantIds,
       'selectableOptions': selectableOptions,
       'isActive': isActive,
       'isStoryItem': isStoryItem,
       'imageUrls': imageUrls,
+      'tags': tags,
+      'specifications': specifications,
+      'gstRate': gstRate,
       'updatedAt': Timestamp.now(),
       if (brandId != null) 'brandId': brandId,
-      if (brandName != null) 'brandName': brandName,
-      if (supplier != null) 'supplier': supplier,
+      if (supplierId != null) 'supplierId': supplierId,
       if (description != null) 'description': description,
+      if (hsnCode != null) 'hsnCode': hsnCode,
     };
 
     if (id == null) {
@@ -236,9 +264,13 @@ class ProductModel implements FirestoreModel {
       isStoryItem: isStoryItem,
       brandId: brandId,
       brandName: brandName,
-      supplier: supplier,
+      supplierId: supplierId,
       description: description,
       imageUrls: imageUrls,
+      hsnCode: hsnCode,
+      gstRate: gstRate,
+      tags: tags,
+      specifications: specifications,
       createdAt: createdAt,
       selectableOptions: selectableOptions,
       updatedAt: updatedAt,
@@ -265,6 +297,6 @@ class ProductModel implements FirestoreModel {
 
   @override
   String toString() {
-    return 'ProductModel(id: $id, name: $name, sku: $sku, categoryId: $categoryId, subCategoryId: $subCategoryId, unit: $unit, brandId: $brandId, brandName: $brandName, supplier: $supplier, description: $description, imageUrls: $imageUrls, packVariants: $packVariants, isActive: $isActive, isStoryItem: $isStoryItem, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'ProductModel(id: $id, name: $name, sku: $sku, categoryId: $categoryId, subCategoryId: $subCategoryId, unit: $unit, brandId: $brandId, brandName: $brandName, supplierId: $supplierId, description: $description, imageUrls: $imageUrls, packVariants: $packVariants, isActive: $isActive, isStoryItem: $isStoryItem, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 }

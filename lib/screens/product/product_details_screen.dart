@@ -21,7 +21,6 @@ import 'package:sure_wholesaler/notifiers/stock_alert_notifier.dart';
 import 'package:sure_wholesaler/screens/favorite_products/favorite_products.dart';
 import 'package:sure_wholesaler/screens/product/product_review_widget.dart';
 import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
-import 'package:sure_wholesaler/widgets/components.dart';
 import 'package:sure_wholesaler/widgets/product_image_slider.dart';
 import 'package:sure_wholesaler/widgets/app_loader.dart';
 
@@ -97,25 +96,74 @@ class ProductDetails extends ConsumerStatefulWidget {
 
 class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   PackVariant? _selectedVariant;
+  Map<String, String> _selectedAttributes = {};
   DeliveryType? _selectedDeliveryType;
-  // Tracks the product ID we last initialized variants for
   String? _initializedForId;
 
   void _initVariants(ProductModel product) {
     final id = product.id;
-    if (id == _initializedForId) return;
-    _initializedForId = id;
     final activeVariants = product.activePackVariants;
-    if (activeVariants.isNotEmpty) {
+
+    if (id != _initializedForId && activeVariants.isNotEmpty) {
+      _initializedForId = id;
       _selectedVariant = activeVariants.first;
+      _selectedAttributes =
+          Map<String, String>.from(_selectedVariant!.attributes);
       _autoSelectDelivery(_selectedVariant!);
     }
   }
 
   void _autoSelectDelivery(PackVariant variant) {
     final types = variant.availableDeliveryTypes;
-    // Auto-select only when there's exactly one option
     _selectedDeliveryType = types.length == 1 ? types.first : null;
+  }
+
+  void _onAttributeTap(String key, String value, List<PackVariant> variants) {
+    setState(() {
+      _selectedAttributes[key] = value;
+      final match =
+          _findBestMatch(variants, requiredKey: key, requiredValue: value);
+      if (match != null) {
+        _selectedVariant = match;
+        // Sync _selectedAttributes to the matched variant so subsequent rows
+        // reflect its actual attribute keys (handles mismatched schemas).
+        _selectedAttributes = Map<String, String>.from(match.attributes);
+        _autoSelectDelivery(match);
+      }
+    });
+  }
+
+  /// Returns the variant that must have [requiredKey]==[requiredValue] and
+  /// soft-matches as many other currently selected attributes as possible.
+  /// Falls back to any in-stock candidate, then any active candidate.
+  PackVariant? _findBestMatch(
+    List<PackVariant> variants, {
+    required String requiredKey,
+    required String requiredValue,
+  }) {
+    // Hard filter: must match the tapped key.
+    var candidates = variants
+        .where((v) => v.attributes[requiredKey] == requiredValue)
+        .toList();
+    if (candidates.isEmpty) return null;
+
+    // Prefer in-stock variants.
+    final inStock = candidates.where((v) => v.stock > 0).toList();
+    if (inStock.isNotEmpty) candidates = inStock;
+
+    // Among candidates, pick the one matching the most other selected attributes.
+    PackVariant? best;
+    int bestScore = -1;
+    for (final v in candidates) {
+      final score = _selectedAttributes.entries
+          .where((e) => e.key != requiredKey && v.attributes[e.key] == e.value)
+          .length;
+      if (score > bestScore) {
+        bestScore = score;
+        best = v;
+      }
+    }
+    return best ?? candidates.first;
   }
 
   void _addSelectedVariantToCart(ProductModel product) {
@@ -134,6 +182,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
           );
         }
       }
+      debugPrint(
+        'Adding ${product.name} (Pack of ${_selectedVariant!.packSize}) to cart',
+      );
     }
 
     final types = _selectedVariant!.availableDeliveryTypes;
@@ -196,6 +247,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
       ),
       data: (product) {
         _initVariants(product);
+
         return Scaffold(
           appBar: _buildAppBar(theme),
           body: Column(
@@ -206,7 +258,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildImageSection(theme),
+                      _buildImageSection(theme, product),
                       Padding(
                         padding: EdgeInsets.all(16.w),
                         child: Column(
@@ -215,6 +267,13 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                             _buildPrimaryInfo(theme, product),
                             SizedBox(height: 16.h),
                             _buildPackVariantSelector(theme, product),
+                            if (_selectedVariant != null &&
+                                _selectedVariant!.pricingTiers.isNotEmpty) ...[
+                              SizedBox(height: 16.h),
+                              BulkPricingCard(
+                                pricingTiers: _selectedVariant!.pricingTiers,
+                              ),
+                            ],
                             SizedBox(height: 20.h),
                             _buildDetailTable(theme, isExpanded, product),
                             SizedBox(height: 10.h),
@@ -236,10 +295,24 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     );
   }
 
-  Widget _buildImageSection(ThemeData theme) {
+  Widget _buildImageSection(ThemeData theme, ProductModel product) {
+    // Use images from the loaded product instance
+    final productImages = product.imageUrls;
+    final variantImages = _selectedVariant?.imageUrls ?? [];
+
+    // Prepend variant images so they appear first in the slider
+    final allImages = {
+      ...variantImages,
+      ...productImages,
+    }.toList();
+
     return SizedBox(
       height: 320.h,
-      child: ProductImageSlider(imageUrls: widget.product.imageUrls ?? []),
+      child: ProductImageSlider(
+        // The key forces the slider to reset to index 0 when the variant changes
+        key: ValueKey(_selectedVariant?.id ?? product.id),
+        imageUrls: allImages,
+      ),
     );
   }
 
@@ -288,7 +361,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
           SizedBox(height: 6.h),
           if (_selectedVariant != null)
             Text(
-              'Pack of ${_selectedVariant!.packSize} ${product.unit}',
+              // '${_selectedVariant!.packSize} ${product.unit}',
+
+              '${_selectedVariant!.attributes.entries.first.value} ${product.unit}',
               style: theme.textTheme.bodySmall,
             )
           else
@@ -302,94 +377,118 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     final variants = product.activePackVariants;
     if (variants.isEmpty) return const SizedBox.shrink();
 
+    // Collect ordered unique attribute keys across all variants
+    final allKeys = <String>[];
+    final seenKeys = <String>{};
+    for (final v in variants) {
+      for (final k in v.attributes.keys) {
+        if (seenKeys.add(k)) allKeys.add(k);
+      }
+    }
+
     return Container(
       padding: EdgeInsets.all(16.w),
       width: double.infinity,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Choose Pack Size',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            'Choose Options',
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
           SizedBox(height: 12.h),
-          Wrap(
-            spacing: 10.w,
-            runSpacing: 10.h,
-            children: variants.map((variant) {
-              final isSelected = _selectedVariant?.id == variant.id;
-              final isOutOfStock = variant.stock <= 0;
+          if (allKeys.isEmpty)
+            _buildSimpleVariantChips(theme, variants)
+          else
+            ...allKeys.map((key) => _buildAttributeRow(theme, key, variants)),
+          if (_selectedVariant != null) ...[
+            SizedBox(height: 4.h),
+            _buildSelectedVariantSummary(theme, product),
+          ],
+          SizedBox(height: 12.h),
+          _buildStockStatus(theme, product),
+        ],
+      ),
+    );
+  }
 
-              return Opacity(
-                opacity: isOutOfStock ? 0.5 : 1,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10.r),
-                    onTap: isOutOfStock
-                        ? null
-                        : () => setState(() {
-                              _selectedVariant = variant;
-                              _autoSelectDelivery(variant);
-                            }),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 14.w,
-                        vertical: 10.h,
-                      ),
-                      decoration: BoxDecoration(
+  Widget _buildAttributeRow(
+      ThemeData theme, String key, List<PackVariant> variants) {
+    final allValues = <String>[];
+    final seenValues = <String>{};
+    for (final v in variants) {
+      final val = v.attributes[key];
+      if (val != null && seenValues.add(val)) allValues.add(val);
+    }
+    final selectedValue = _selectedAttributes[key];
+    final capitalizedKey = key[0].toUpperCase() + key.substring(1);
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            capitalizedKey,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: allValues.map((value) {
+              final isSelected = selectedValue == value;
+              final otherSelections =
+                  Map<String, String>.from(_selectedAttributes)..remove(key);
+              final isAvailable = variants.any((v) =>
+                  v.attributes[key] == value &&
+                  otherSelections.entries.every((e) {
+                    final val = v.attributes[e.key];
+                    // If this variant doesn't have the other key at all, treat
+                    // it as compatible (handles variants with different schemas).
+                    return val == null || val == e.value;
+                  }) &&
+                  v.stock > 0);
+
+              return GestureDetector(
+                onTap: isAvailable
+                    ? () => _onAttributeTap(key, value, variants)
+                    : null,
+                child: Opacity(
+                  opacity: isAvailable ? 1.0 : 0.4,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                          : theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(8.r),
+                      border: Border.all(
                         color: isSelected
-                            ? theme.colorScheme.primary.withOpacity(0.08)
-                            : theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(
-                          color: isSelected
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.outlineVariant,
-                          width: isSelected ? 2 : 1,
-                        ),
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.outlineVariant,
+                        width: isSelected ? 2 : 1,
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Pack of ${variant.packSize}',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                          SizedBox(height: 1.h),
-                          Text(
-                            '₹${variant.price.toStringAsFixed(2)}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: isSelected
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          if (isOutOfStock) ...[
-                            SizedBox(height: 4.h),
-                            Text(
-                              'Out of Stock',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                          ],
-                        ],
+                    ),
+                    child: Text(
+                      value,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -397,8 +496,128 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
               );
             }).toList(),
           ),
-          SizedBox(height: 12.h),
-          _buildStockStatus(theme, product),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSimpleVariantChips(ThemeData theme, List<PackVariant> variants) {
+    return Wrap(
+      spacing: 10.w,
+      runSpacing: 10.h,
+      children: variants.map((variant) {
+        final isSelected = _selectedVariant?.id == variant.id;
+        final isOutOfStock = variant.stock <= 0;
+        return GestureDetector(
+          onTap: isOutOfStock
+              ? null
+              : () => setState(() {
+                    _selectedVariant = variant;
+                    _autoSelectDelivery(variant);
+                  }),
+          child: Opacity(
+            opacity: isOutOfStock ? 0.5 : 1,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                    : theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(
+                  color: isSelected
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.outlineVariant,
+                  width: isSelected ? 2 : 1,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Pack of ${variant.packSize}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected ? theme.colorScheme.primary : null,
+                    ),
+                  ),
+                  if (isOutOfStock) ...[
+                    SizedBox(height: 2.h),
+                    Text(
+                      'Out of Stock',
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(color: theme.colorScheme.error),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildSelectedVariantSummary(ThemeData theme, ProductModel product) {
+    final variant = _selectedVariant!;
+    return Container(
+      padding: EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
+        borderRadius: BorderRadius.circular(10.r),
+        border:
+            Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  variant.attributeLabel,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                if (variant.weight != null)
+                  Text(
+                    '${variant.weight} ${variant.weightUnit}  •  Pack of ${variant.packSize}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                if (variant.moq > 1)
+                  Text(
+                    'Min. order: ${variant.moq} packs',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '₹${variant.price.toStringAsFixed(2)}',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              if (variant.mrp != null && variant.mrp! > variant.price)
+                Text(
+                  '₹${variant.mrp!.toStringAsFixed(2)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    decoration: TextDecoration.lineThrough,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -549,74 +768,144 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     bool isExpanded,
     ProductModel product,
   ) {
+    final variant = _selectedVariant;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.inventory_2_outlined,
-                size: 18.sp,
-                color: theme.colorScheme.primary,
-              ),
+              Icon(Icons.inventory_2_outlined,
+                  size: 18.sp, color: theme.colorScheme.primary),
               SizedBox(width: 8.w),
-              Text(
-                'Product Details',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              Text('Product Details',
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700)),
             ],
           ),
           SizedBox(height: 16.h),
-          _buildDetailRow(theme, 'SKU', product.sku),
+          // Product-level fields
+          _buildDetailRow(theme, 'Product SKU', product.sku),
+          _buildDivider(theme),
+          _buildDetailRow(theme, 'Category', product.subCategoryId),
+          _buildDivider(theme),
+          _buildDetailRow(theme, 'Brand', product.brandName),
+          _buildDivider(theme),
+          _buildDetailRow(theme, 'Supplier', product.supplierId),
           _buildDivider(theme),
           _buildDetailRow(
             theme,
-            'Category',
-            product.subCategoryId,
+            'GST Rate',
+            product.gstRate.trim().isNotEmpty ? '${product.gstRate}%' : null,
           ),
           _buildDivider(theme),
-          _buildDetailRow(
-            theme,
-            'Supplier',
-            product.supplier,
-          ),
-          if (isExpanded) ...[
-            SizedBox(height: 18.h),
-            Text(
-              'Description',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          _buildDetailRow(theme, 'HSN Code', product.hsnCode),
+
+          // Variant-level fields
+          if (variant != null) ...[
+            _buildDivider(theme),
+            _buildDetailRow(theme, 'Variant SKU', variant.sku),
+            _buildDivider(theme),
+            _buildDetailRow(theme, 'Pack Size',
+                'Pack of ${variant.packSize} ${product.unit}'),
+            if (variant.weight != null) ...[
+              _buildDivider(theme),
+              _buildDetailRow(
+                  theme, 'Weight', '${variant.weight} ${variant.weightUnit}'),
+            ],
+            _buildDivider(theme),
+            _buildDetailRow(
+              theme,
+              'Min. Order',
+              '${variant.moq} pack${variant.moq > 1 ? "s" : ""}',
             ),
+            if (variant.expiryDate != null) ...[
+              _buildDivider(theme),
+              _buildDetailRow(theme, 'Expiry', variant.expiryDate),
+            ],
+          ],
+
+          // Expanded: tags, specs, description
+          if (isExpanded) ...[
+            if (product.tags.isNotEmpty) ...[
+              _buildDivider(theme),
+              Padding(
+                padding: EdgeInsets.only(top: 12.h, bottom: 4.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Tags',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Wrap(
+                      spacing: 6.w,
+                      runSpacing: 6.h,
+                      children: product.tags
+                          .map((tag) => Chip(
+                                label: Text(tag),
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                padding: EdgeInsets.zero,
+                                labelPadding:
+                                    EdgeInsets.symmetric(horizontal: 8.w),
+                              ))
+                          .toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (product.specifications.isNotEmpty) ...[
+              _buildDivider(theme),
+              Padding(
+                padding: EdgeInsets.only(top: 12.h, bottom: 4.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Specifications',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    ...product.specifications.entries.map(
+                      (e) => _buildDetailRow(theme, e.key, e.value?.toString()),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            SizedBox(height: 8.h),
+            Text('Description',
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700)),
             SizedBox(height: 8.h),
             _buildDescriptionSection(theme, product),
           ],
+
           SizedBox(height: 6.h),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
-              onPressed: () {
-                ref.read(isExpandedProvider.notifier).state = !isExpanded;
-              },
-              icon: Icon(
-                isExpanded
-                    ? Icons.keyboard_arrow_up_rounded
-                    : Icons.keyboard_arrow_down_rounded,
-              ),
-              label: Text(
-                isExpanded ? 'View Less' : 'View More',
-              ),
+              onPressed: () =>
+                  ref.read(isExpandedProvider.notifier).state = !isExpanded,
+              icon: Icon(isExpanded
+                  ? Icons.keyboard_arrow_up_rounded
+                  : Icons.keyboard_arrow_down_rounded),
+              label: Text(isExpanded ? 'View Less' : 'View More'),
             ),
           ),
         ],
@@ -825,6 +1114,36 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                 ),
               ),
               SizedBox(width: 10.w),
+// diplay some information from the selected variant
+              if (_selectedVariant != null &&
+                  _selectedVariant!.pricingTiers.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.only(right: 12.w),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Bulk Price',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        '₹${_selectedVariant!.pricingTiers.last.price.toStringAsFixed(2)}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              const Spacer(),
+
+              // dispaly more information
+
               SizedBox(
                 height: 50.h,
                 child: ElevatedButton(
@@ -1067,6 +1386,157 @@ class _ProductRow extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class PricingTierWidget extends StatelessWidget {
+  final List<PricingTier> pricingTiers;
+
+  const PricingTierWidget({super.key, required this.pricingTiers});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: pricingTiers.asMap().entries.map((entry) {
+        final i = entry.key;
+        final tier = entry.value;
+        return Padding(
+          padding:
+              EdgeInsets.only(bottom: i < pricingTiers.length - 1 ? 8.h : 0),
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(6.r),
+                ),
+                child: Text(
+                  '${tier.minQty}+ packs',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Icon(Icons.arrow_forward,
+                  size: 14.sp, color: theme.colorScheme.onSurfaceVariant),
+              SizedBox(width: 8.w),
+              Text(
+                '₹${tier.price.toStringAsFixed(2)} / pack',
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
+class AttributesWidget extends StatelessWidget {
+  final Map<String, dynamic> attributes;
+
+  const AttributesWidget({super.key, required this.attributes});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      children: attributes.entries.map((entry) {
+        final key = entry.key;
+        final capitalized = key[0].toUpperCase() + key.substring(1);
+        return Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(6.r),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+          ),
+          child: RichText(
+            text: TextSpan(
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurface),
+              children: [
+                TextSpan(
+                  text: '$capitalized: ',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                TextSpan(text: '${entry.value}'),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
+class BulkPricingCard extends StatelessWidget {
+  const BulkPricingCard({
+    super.key,
+    required this.pricingTiers,
+  });
+
+  final List<PricingTier> pricingTiers;
+
+  @override
+  Widget build(BuildContext context) {
+    if (pricingTiers.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final theme = Theme.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.local_offer_outlined,
+                color: theme.colorScheme.primary,
+                size: 20.sp,
+              ),
+              SizedBox(width: 8.w),
+              Text(
+                'Bulk Pricing',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          Text(
+            'Buy more and save more',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          SizedBox(height: 16.h),
+          PricingTierWidget(
+            pricingTiers: pricingTiers,
+          ),
+        ],
+      ),
     );
   }
 }

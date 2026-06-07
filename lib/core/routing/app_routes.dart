@@ -59,6 +59,7 @@ abstract class AppRoutes {
   static String addressOnMap = '/address-on-map';
   static String favoriteProducts = '/favorite-products';
   static const String swiggyStyle = '/swiggy-style';
+  static const String dataPush = '/data-push';
 
   //address';
 

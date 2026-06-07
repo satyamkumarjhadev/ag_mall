@@ -37,10 +37,31 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
     }
   }
 
+  @override
+  void didUpdateWidget(ProductImageSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // If the image list changes, reset the slider to the first image
+    if (widget.imageUrls != oldWidget.imageUrls) {
+      _timer?.cancel();
+      _currentPage = 0;
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
+
+      final imageUrls = validImageUrls(widget.imageUrls);
+      if (imageUrls.length > 1) {
+        _startAutoSlide();
+      }
+      setState(() {});
+    }
+  }
+
   void _startAutoSlide() {
-    final imageUrls = validImageUrls(widget.imageUrls);
     _timer = Timer.periodic(const Duration(seconds: 3), (_) {
-      _currentPage = (_currentPage + 1) % imageUrls.length;
+      final currentUrls = validImageUrls(widget.imageUrls);
+      if (currentUrls.isEmpty) return;
+
+      _currentPage = (_currentPage + 1) % currentUrls.length;
 
       if (_pageController.hasClients) {
         _pageController.animateToPage(

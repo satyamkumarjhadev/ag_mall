@@ -48,6 +48,7 @@ import 'package:sure_wholesaler/widgets/Search_Icon_Widget.dart';
 import 'package:sure_wholesaler/widgets/select_address_on_map.dart';
 import 'package:sure_wholesaler/features/business_kyc/screens/business_kyc_stepper_screen.dart';
 import 'package:sure_wholesaler/features/business_kyc/screens/kyc_status_screen.dart';
+import 'package:sure_wholesaler/core/data_push/data_push_screen.dart';
 
 /// Global navigator key accessible for notification navigation
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -484,6 +485,10 @@ class AppRouter {
         path: AppRoutes.address,
         name: RouteNames.address,
         builder: (context, state) => const AddressScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.dataPush,
+        builder: (context, state) => const DataPushScreen(),
       ),
     ],
   );

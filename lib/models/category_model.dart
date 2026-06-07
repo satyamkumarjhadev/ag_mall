@@ -11,6 +11,78 @@ DateTime? _parseTimestamp(dynamic value) {
   return null;
 }
 
+class SpecificationField {
+  final String key;
+  final String label;
+  final String type;
+  final List<String>? options;
+  final bool required;
+
+  const SpecificationField({
+    required this.key,
+    required this.label,
+    required this.type,
+    this.options,
+    required this.required,
+  });
+
+  factory SpecificationField.fromJson(Map<String, dynamic> json) {
+    return SpecificationField(
+      key: json['key'] as String,
+      label: json['label'] as String,
+      type: json['type'] as String,
+      options:
+          json['options'] != null ? List<String>.from(json['options']) : null,
+      required: json['required'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'key': key,
+      'label': label,
+      'type': type,
+      if (options != null) 'options': options,
+      'required': required,
+    };
+  }
+}
+
+class CategorySpecification {
+  final List<SpecificationField> specificationFields;
+  final bool isActive;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  const CategorySpecification({
+    required this.specificationFields,
+    required this.isActive,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory CategorySpecification.fromJson(Map<String, dynamic> json) {
+    return CategorySpecification(
+      specificationFields: (json['specificationFields'] as List<dynamic>)
+          .map((e) => SpecificationField.fromJson(e))
+          .toList(),
+      isActive: json['isActive'] as bool? ?? true,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      updatedAt: DateTime.parse(json['updatedAt'] as String),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'specificationFields':
+          specificationFields.map((e) => e.toJson()).toList(),
+      'isActive': isActive,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
+    };
+  }
+}
+
 class CategoryModel {
   final String docId;
   final String id;
@@ -23,12 +95,17 @@ class CategoryModel {
   /// value → sub-category
   final String? parentId;
   final String? parentName;
+  final List<String>? variantAttributes;
+
+final List< SpecificationField> specificationFields;
+
 
   final String status;
   final String? imageUrl;
   final int? sortOrder;
   final int? productCount;
 
+final bool isActive;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -46,6 +123,10 @@ class CategoryModel {
     this.description,
     this.parentId,
     this.parentName,
+    this.variantAttributes,
+    this.specificationFields = const [],
+    this.isActive = true,
+    
     required this.status,
     this.imageUrl,
     this.sortOrder,
@@ -79,6 +160,16 @@ class CategoryModel {
       description: data['description']?.toString(),
       parentId: parentId,
       parentName: data['parentName']?.toString(),
+      variantAttributes: data['variantAttributes'] != null
+          ? List<String>.from(data['variantAttributes'])
+          : null,
+      specificationFields: data['specificationFields'] != null
+          ? (data['specificationFields'] as List)
+              .map((e) => SpecificationField.fromJson(e as Map<String, dynamic>))
+              .toList()
+          : const [],
+      isActive: data['isActive'] ?? true,
+      
       status: data['status'] ?? EntityStatus.active,
       imageUrl: data['imageUrl']?.toString(),
       sortOrder: (data['sortOrder'] as num?)?.toInt(),
@@ -111,6 +202,9 @@ class CategoryModel {
       'status': status,
       if (description != null) 'description': description,
       if (parentId != null) 'parentId': parentId,
+      if (variantAttributes != null) 'variantAttributes': variantAttributes,
+      if (specificationFields != null) 'specificationFields': specificationFields,
+      if (isActive != null) 'isActive': isActive,
       if (parentName != null) 'parentName': parentName,
       if (imageUrl != null) 'imageUrl': imageUrl,
       if (sortOrder != null) 'sortOrder': sortOrder,
@@ -138,6 +232,10 @@ class CategoryModel {
     String? parentId,
     bool? isStoryItem,
     String? parentName,
+    List<String>? variantAttributes,
+    List<SpecificationField>? specificationFields,
+    bool? isActive,
+    
     String? status,
     String? imageUrl,
     int? sortOrder,
@@ -156,6 +254,10 @@ class CategoryModel {
       parentName: parentName ?? this.parentName,
       status: status ?? this.status,
       isStoryItem: isStoryItem ?? this.isStoryItem,
+      variantAttributes: variantAttributes ?? this.variantAttributes,
+      specificationFields: specificationFields ?? this.specificationFields,
+      isActive: isActive ?? this.isActive,
+      
       imageUrl: imageUrl ?? this.imageUrl,
       sortOrder: sortOrder ?? this.sortOrder,
       productCount: productCount ?? this.productCount,
@@ -169,8 +271,7 @@ class CategoryModel {
   /* -------------------------------------------------------------------------- */
   /*                                 UI HELPERS                                  */
   /* -------------------------------------------------------------------------- */
-
-  bool get isActive => status == EntityStatus.active;
+ 
 
   bool get hasParent => parentId != null && parentId!.isNotEmpty;
 
@@ -186,7 +287,7 @@ class CategoryModel {
 
   @override
   String toString() {
-    return 'CategoryModel(docId: $docId, id: $id, isStoryItem: $isStoryItem, name: $name, description: $description, parentId: $parentId, parentName: $parentName, status: $status, imageUrl: $imageUrl, sortOrder: $sortOrder, productCount: $productCount, createdAt: $createdAt, updatedAt: $updatedAt, children: $children, level: $level)';
+    return 'CategoryModel(docId: $docId, id: $id, isStoryItem: $isStoryItem, name: $name, description: $description, parentId: $parentId, parentName: $parentName, status: $status, imageUrl: $imageUrl,   variantAttributes: $variantAttributes, specificationFields: $specificationFields, isActive: $isActive,  sortOrder: $sortOrder, productCount: $productCount, createdAt: $createdAt, updatedAt: $updatedAt, children: $children, level: $level)';
   }
 }
 

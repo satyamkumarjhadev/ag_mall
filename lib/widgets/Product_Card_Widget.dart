@@ -110,6 +110,7 @@ class _GridProductCard extends StatelessWidget {
                   children: [
                     ProductImageSlider(
                       imageUrls: product.imageUrls,
+                      
                       height: imageHeight,
                       borderRadius: 0,
                     ),

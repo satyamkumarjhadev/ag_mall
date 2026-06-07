@@ -7,7 +7,9 @@ class BrandModel {
   final String? logoUrl;
   final bool isActive;
   final String? description;
+  final String? country;
   final Timestamp? createdAt;
+  final Timestamp? updatedAt;
 
   BrandModel({
     required this.id,
@@ -16,6 +18,8 @@ class BrandModel {
     this.isActive = true,
     this.description,
     this.createdAt,
+    this.updatedAt,
+    this.country,
   });
 
   /// 🔹 From Firestore
@@ -29,12 +33,18 @@ class BrandModel {
     }
 
     return BrandModel(
-      id: doc.id,
+      id: doc.id, 
+
       name: data['name'] as String? ?? 'Unknown Brand',
       logoUrl: data['logoUrl'] as String?,
       isActive: data['isActive'] as bool? ?? true,
       description: data['description'] as String?,
       createdAt: _parseTimestamp(data['createdAt']),
+
+
+      updatedAt: _parseTimestamp(data['updatedAt']),
+      country: data['country'] as String?,
+      
     );
   }
 
@@ -59,11 +69,14 @@ class BrandModel {
       'isActive': isActive,
       'description': description,
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+      'country': country,
+      
     };
   }
 
   @override
   String toString() {
-    return 'BrandModel(id: $id, name: $name, logoUrl: $logoUrl, isActive: $isActive, description: $description, createdAt: $createdAt)';
+    return 'BrandModel(id: $id, name: $name, logoUrl: $logoUrl, isActive: $isActive, description: $description, createdAt: $createdAt.  updatedAt: $updatedAt, country: $country  )';
   }
 }

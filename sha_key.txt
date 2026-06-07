@@ -1,0 +1,15 @@
+91:CC:E6:AA:84:89:76:F8:69:3E:C4:1F:01:84:EE:9E:93:15:2F:DA
+
+01:7E:46:9C:EC:1B:1F:16:31:5E:D5:25:50:84:56:A6:30:8A:38:4D:B6:B3:AD:34:3C:0F:43:80:19:2B:FF:89
+
+
+keytool -genkeypair \
+-v \
+-keystore upload-keystore.jks \
+-alias upload \
+-keyalg RSA \
+-keysize 2048 \
+-validity 10000 \
+-storepass CreatorsMind@2026 \
+-keypass CreatorsMind@2026 \
+-dname "CN=Aasim Ahmad, OU=Development, O=Creators Mind, L=Noida, S=Uttar Pradesh, C=IN"

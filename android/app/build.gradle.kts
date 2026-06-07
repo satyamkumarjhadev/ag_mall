@@ -41,10 +41,14 @@ android {
 
     signingConfigs {
         create("release") {
-            keyAlias = keyProperties["keyAlias"] as String
-            keyPassword = keyProperties["keyPassword"] as String
-            storeFile = keyProperties["storeFile"]?.let { file("$it") }
-            storePassword = keyProperties["storePassword"] as String
+            keyAlias = keyProperties.getProperty("keyAlias")
+                ?: error("Missing 'keyAlias' in key.properties")
+            keyPassword = keyProperties.getProperty("keyPassword")
+                ?: error("Missing 'keyPassword' in key.properties")
+            storeFile = keyProperties.getProperty("storeFile")?.let { file(it) }
+                ?: error("Missing 'storeFile' in key.properties")
+            storePassword = keyProperties.getProperty("storePassword")
+                ?: error("Missing 'storePassword' in key.properties")
         }
     }
 
