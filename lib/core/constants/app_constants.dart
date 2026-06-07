@@ -58,8 +58,12 @@ class AppConfig {
 
   /// Format a price value with the client's currency symbol.
   /// Use this instead of hardcoding '₹' in screens.
-  static String formatPrice(double amount, {int decimals = 2}) =>
+  static String formatPrice(num amount, {int decimals = 2}) =>
       '$currencySymbol${amount.toStringAsFixed(decimals)}';
+
+  static String formatPriceWithLabel(String label, num amount,
+          {int decimals = 2}) =>
+      '$label ${formatPrice(amount, decimals: decimals)}';
 
   static String privacyPolicyUrl =
       'https://privacy.creatorsmind.co.in/surewholesaler-app-privacy-policy/';
@@ -182,6 +186,13 @@ class AppStrings {
   static const String confirm = 'Confirm';
   static const String save = 'Save';
   static const String noData = 'Nothing here yet.';
+}
+
+class FirestoreFields {
+  static const String notificationPreferences = 'notificationPreferences';
+  static const String productId = 'productId';
+  static const String addedAt = 'addedAt';
+  static const String status = 'status';
 }
 
 class IntroductionScreenConstants {

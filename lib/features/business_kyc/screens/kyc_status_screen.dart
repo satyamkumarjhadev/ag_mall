@@ -73,6 +73,20 @@ class KycStatusScreen extends ConsumerWidget {
               child: const Text('Start KYC'),
             ),
           ),
+          SizedBox(
+            height: 20.h,
+          ),
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.grey,
+              ),
+              onPressed: () => context.pop(),
+              child: const Text('Back'),
+            ),
+          ),
         ],
       ),
     );
@@ -474,7 +488,8 @@ class KycStatusScreenContent extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   width: MediaQuery.of(context).size.width,
-                                  height: MediaQuery.of(context).size.height * 0.85,
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.85,
                                   child: InteractiveViewer(
                                     transformationController: controller,
                                     panEnabled: true,
@@ -503,18 +518,26 @@ class KycStatusScreenContent extends StatelessWidget {
                                       _zoomButton(
                                         icon: Icons.remove,
                                         onTap: () {
-                                          final current = controller.value.getMaxScaleOnAxis();
-                                          final next = (current - 0.5).clamp(0.5, 4.0);
-                                          controller.value = Matrix4.diagonal3Values(next, next, 1.0);
+                                          final current = controller.value
+                                              .getMaxScaleOnAxis();
+                                          final next =
+                                              (current - 0.5).clamp(0.5, 4.0);
+                                          controller.value =
+                                              Matrix4.diagonal3Values(
+                                                  next, next, 1.0);
                                         },
                                       ),
                                       SizedBox(width: 16.w),
                                       _zoomButton(
                                         icon: Icons.add,
                                         onTap: () {
-                                          final current = controller.value.getMaxScaleOnAxis();
-                                          final next = (current + 0.5).clamp(0.5, 4.0);
-                                          controller.value = Matrix4.diagonal3Values(next, next, 1.0);
+                                          final current = controller.value
+                                              .getMaxScaleOnAxis();
+                                          final next =
+                                              (current + 0.5).clamp(0.5, 4.0);
+                                          controller.value =
+                                              Matrix4.diagonal3Values(
+                                                  next, next, 1.0);
                                         },
                                       ),
                                     ],
@@ -568,8 +591,9 @@ class KycStatusScreenContent extends StatelessWidget {
               context.go(AppRoutes.home);
             }
           },
-          child: Text(
-              status == KycStatus.rejected ? 'Resubmit KYC' : 'Back to Profile'),
+          child: Text(status == KycStatus.rejected
+              ? 'Resubmit KYC'
+              : 'Back to Profile'),
         ),
       ),
     );

@@ -33,6 +33,10 @@ class ProductModel implements FirestoreModel {
   final bool isActive;
   final bool isStoryItem;
 
+  /// Pre-computed list of available attribute options for UI filters
+  /// e.g. {'colors': ['Red', 'Blue'], 'sizes': ['S', 'M', 'L']}
+  final Map<String, List<String>> selectableOptions;
+
   // Timestamps
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -55,6 +59,7 @@ class ProductModel implements FirestoreModel {
     this.createdAt,
     this.updatedAt,
     this.isStoryItem = false,
+    this.selectableOptions = const {},
   });
 
   /* -------------------------------------------------------------------------- */
@@ -173,6 +178,9 @@ class ProductModel implements FirestoreModel {
       isActive: data['isActive'] ?? true,
       isStoryItem: data['isStoryItem'] ?? false,
       variantIds: variantIds,
+      selectableOptions: data['selectableOptions'] != null
+          ? (data['selectableOptions'] as Map).map((k, v) => MapEntry(k.toString(), List<String>.from(v)))
+          : {},
       packVariants: variants,
       createdAt: _parseTimestamp(data['createdAt']),
       updatedAt: _parseTimestamp(data['updatedAt']),
@@ -195,6 +203,7 @@ class ProductModel implements FirestoreModel {
       'unit': unit,
       // variantIds points to top-level variants collection docs
       'variantIds': variantIds,
+      'selectableOptions': selectableOptions,
       'isActive': isActive,
       'isStoryItem': isStoryItem,
       'imageUrls': imageUrls,
@@ -231,6 +240,7 @@ class ProductModel implements FirestoreModel {
       description: description,
       imageUrls: imageUrls,
       createdAt: createdAt,
+      selectableOptions: selectableOptions,
       updatedAt: updatedAt,
     );
   }

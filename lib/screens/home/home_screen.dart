@@ -1973,7 +1973,7 @@ class _StoryBubble extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
               ),
-              // maxLines: 1,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
             ),
@@ -2470,8 +2470,9 @@ class FeaturedBrandsSliver extends ConsumerWidget {
       error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
       data: (brands) {
         final active = brands.where((b) => b.isActive).toList();
-        if (active.isEmpty)
+        if (active.isEmpty) {
           return const SliverToBoxAdapter(child: SizedBox.shrink());
+        }
 
         return SliverPadding(
           padding: EdgeInsets.fromLTRB(16.w, 0, 0, 8.h),
@@ -2500,7 +2501,14 @@ class _BrandLogoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => context.push(AppRoutes.brandScreen),
+      onTap: () => context.push(
+        AppRoutes.categoryItemsPath('all'),
+        extra: {
+          'brandId': brand.id,
+          'brandName': brand.name,
+          'categoryName': brand.name,
+        },
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

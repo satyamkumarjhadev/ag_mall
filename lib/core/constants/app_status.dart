@@ -54,3 +54,17 @@ abstract final class SubscriptionStatus {
   static const String paused = 'paused';
   static const String cancelled = 'cancelled';
 }
+
+abstract final class KycStatus {
+  static const String draft = 'draft';
+  static const String pending = 'pending';
+  static const String approved = 'approved';
+  static const String rejected = 'rejected';
+}
+
+abstract final class BusinessType {
+  static const String soleProprietor = 'sole_proprietor';
+  static const String partnership = 'partnership';
+  static const String privateLimited = 'private_limited';
+  static const String llp = 'llp';
+}

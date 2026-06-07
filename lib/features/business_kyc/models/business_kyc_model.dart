@@ -1,23 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:sure_wholesaler/core/constants/app_status.dart';
 import 'package:sure_wholesaler/generics/generic_firestore.dart';
 
-/// =======================================================
-/// ENUMS
-/// =======================================================
-
-class KycStatus {
-  static const String draft = 'draft';
-  static const String pending = 'pending';
-  static const String approved = 'approved';
-  static const String rejected = 'rejected';
-}
-
-class BusinessType {
-  static const String soleProprietor = 'sole_proprietor';
-  static const String partnership = 'partnership';
-  static const String privateLimited = 'private_limited';
-  static const String llp = 'llp';
-}
+export 'package:sure_wholesaler/core/constants/app_status.dart'
+    show BusinessType, KycStatus;
 
 /// =======================================================
 /// BUSINESS IDENTITY

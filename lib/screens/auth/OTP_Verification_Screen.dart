@@ -437,7 +437,7 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
         onChanged: (value) {
           if (value.isNotEmpty) {
             HapticFeedback.lightImpact();
-            if (index < 5) {
+            if (index < _otpControllers.length - 1) {
               _focusNodes[index + 1].requestFocus();
             } else {
               _focusNodes[index].unfocus();
@@ -471,52 +471,36 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
               vertical: 16.h,
             ),
             child: Container(
-              padding: EdgeInsets.all(24.w),
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: scheme.secondary,
-                  width: 1,
-                ),
                 borderRadius: BorderRadius.circular(20.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: scheme.primary.withValues(alpha: 0.08),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
               ),
               child: SingleChildScrollView(
                 child: Column(
                   children: [
+                    SizedBox(height: 20.h),
                     _buildHero(scheme),
-                    Text(
-                      "Verification Code",
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 10.h),
                     RichText(
                       textAlign: TextAlign.center,
                       text: TextSpan(
-                        style: theme.textTheme.bodyMedium,
+                        style:
+                            theme.textTheme.bodyMedium?.copyWith(height: 1.5),
                         children: [
-                          const TextSpan(
-                            text: "Enter the code sent to\n",
-                          ),
+                          const TextSpan(text: "Enter the code sent to\n"),
                           TextSpan(
                             text:
                                 "${AppConfig.phonePrefix} ${widget.mobileNumber}",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: scheme.primary,
+                              fontSize: 15.sp,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(height: 30.h),
+                    SizedBox(height: 24.h),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: List.generate(
@@ -524,12 +508,11 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
                         (index) => _buildOTPBox(index, scheme, theme),
                       ),
                     ),
-
-                    SizedBox(height: 30.h),
+                    SizedBox(height: 24.h),
                     _buildVerifyButton(scheme),
-                    SizedBox(height: 20.h),
+                    SizedBox(height: 24.h),
                     _buildResendSection(scheme, theme),
-                    SizedBox(height: 40.h),
+                    SizedBox(height: 20.h),
                     // _buildFooter(scheme),
                   ],
                 ),
@@ -713,14 +696,13 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
           borderRadius: BorderRadius.circular(25.r),
           child: Image.asset(
             AssetConstants.appLogoCleanBg,
-            width: 150.w,
-            height: 150.w,
+            width: 140.w,
+            height: 140.w,
             fit: BoxFit.cover,
           ),
         ),
-        SizedBox(height: 24.h),
       ],
-    ).animate().fadeIn(duration: 500.ms).slideY(begin: -0.1);
+    ).animate().fadeIn(duration: 400.ms).slideY(begin: -0.1);
   }
 
 //   Future<void> _verifyOTP() async {

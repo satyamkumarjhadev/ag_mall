@@ -37,10 +37,7 @@ class ImageBuilder extends StatelessWidget {
     this.borderRadius = 0,
     this.placeholder,
     this.errorWidget,
-  }) : assert(
-          url != null || imageProvider != null || image != null,
-          'Provide url, imageProvider, or image.',
-        );
+  });
 
   // ── helpers ────────────────────────────────────────────────────────────────
 
@@ -128,7 +125,15 @@ class ImageBuilder extends StatelessWidget {
             ),
       );
     } else {
-      child = const SizedBox.shrink();
+      // ── fallback for no source ──────────────────────────────────────────
+      child = errorWidget ??
+          Container(
+            width: width,
+            height: height,
+            color: scheme.surfaceContainerHighest,
+            child: Icon(Icons.image_not_supported_outlined,
+                color: scheme.onSurfaceVariant),
+          );
     }
 
     // When no explicit dimensions are given, expand to fill the bounded parent.

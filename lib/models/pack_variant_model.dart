@@ -106,7 +106,8 @@ class PackVariant implements FirestoreModel {
     );
   }
 
-  factory PackVariant.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
+  factory PackVariant.fromFirestore(
+      DocumentSnapshot<Map<String, dynamic>> doc) {
     return PackVariant.fromMap(
       doc.data()!,
       productId: doc.data()!['productId'] as String? ?? '',

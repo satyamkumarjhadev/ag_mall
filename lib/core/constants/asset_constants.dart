@@ -8,6 +8,7 @@ class AssetConstants {
       'assets/images/login_screen_app_logo.png';
   static const String indianFlag = 'assets/images/Indian_Flag.png';
   static const String shopLogo = 'assets/images/app_logo.png';
+  static const String upiLogo = 'assets/images/upi_logo.png';
 
   // Onboarding illustrations
   static const String illuFreshGroceries =

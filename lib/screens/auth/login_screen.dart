@@ -55,15 +55,15 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Container(
                 padding: EdgeInsets.all(24.w),
                 decoration: BoxDecoration(
-                  border: Border.all(color: scheme.secondary, width: 1),
+                  // border: Border.all(color: scheme.secondary, width: 1),
                   borderRadius: BorderRadius.circular(20.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: scheme.primary.withValues(alpha: 0.1),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+                  // boxShadow: [
+                  //   BoxShadow(
+                  //     color: scheme.primary.withValues(alpha: 0.1),
+                  //     blurRadius: 20,
+                  //     offset: const Offset(0, 8),
+                  //   ),
+                  // ],
                 ),
                 child: SingleChildScrollView(
                   child: Column(
@@ -101,16 +101,6 @@ class _LoginScreenState extends State<LoginScreen> {
           Icons.privacy_tip_outlined,
           scheme,
           () => context.push(AppRoutes.privacyPolicy),
-        ),
-        _appBarAction(
-          Icons.description_outlined,
-          scheme,
-          () async {
-            final uri = Uri.parse(AppConfig.privacyPolicyUrl);
-            if (await canLaunchUrl(uri)) {
-              await launchUrl(uri, mode: LaunchMode.externalApplication);
-            }
-          },
         ),
         SizedBox(width: 8.w),
       ],
