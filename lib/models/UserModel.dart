@@ -51,7 +51,7 @@ class UserModel {
       fcmTokens: List<String>.from(m['fcmTokens'] ?? []),
       usedCoupons: Map<String, int>.from(
         (m['usedCoupons'] as Map?)?.map(
-              (k, v) => MapEntry(k as String, (v as num).toInt()),
+              (k, v) => MapEntry(k as String, (v as num? ?? 0).toInt()),
             ) ??
             {},
       ),

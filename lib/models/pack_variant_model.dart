@@ -13,8 +13,8 @@ class PricingTier {
   const PricingTier({required this.minQty, required this.price});
 
   factory PricingTier.fromMap(Map<String, dynamic> map) => PricingTier(
-        minQty: (map['minQty'] as num).toInt(),
-        price: (map['price'] as num).toDouble(),
+        minQty: (map['minQty'] as num? ?? 1).toInt(),
+        price: (map['price'] as num? ?? 0.0).toDouble(),
       );
 
   Map<String, dynamic> toMap() => {'minQty': minQty, 'price': price};
@@ -195,7 +195,7 @@ class PackVariant implements FirestoreModel {
             )
           : const {},
       imageUrls: List<String>.from(map['imageUrls'] ?? []),
-      price: (map['price'] as num).toDouble(),
+      price: (map['price'] as num? ?? 0.0).toDouble(),
       mrp: (map['mrp'] as num?)?.toDouble(),
       pricingTiers: map['pricingTiers'] != null
           ? (map['pricingTiers'] as List)

@@ -724,6 +724,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       _clearCartAndNavigate();
     } catch (e) {
       if (mounted) {
+        print(e.toString());
         if (kDebugMode) debugPrint(e.toString());
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text("Failed to place order: $e")));

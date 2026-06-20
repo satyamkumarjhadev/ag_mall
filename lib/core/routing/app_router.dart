@@ -285,20 +285,20 @@ class AppRouter {
         ],
       ),
 
-      GoRoute(
-        path: AppRoutes.kycStatus,
-        name: RouteNames.kycStatus,
-        builder: (context, state) {
-          final user = state.extra as UserModel?;
-
-          return KycStatusScreen(user: user!);
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.kycStepper,
-        name: RouteNames.kycStepper,
-        builder: (context, state) => const BusinessKycStepperScreen(),
-      ),
+      // GoRoute(
+      //   path: AppRoutes.kycStatus,
+      //   name: RouteNames.kycStatus,
+      //   builder: (context, state) {
+      //     final user = state.extra as UserModel?;
+      //
+      //     return KycStatusScreen(user: user!);
+      //   },
+      // ),
+      // GoRoute(
+      //   path: AppRoutes.kycStepper,
+      //   name: RouteNames.kycStepper,
+      //   builder: (context, state) => const BusinessKycStepperScreen(),
+      // ),
 
       GoRoute(
         path: AppRoutes.orders,

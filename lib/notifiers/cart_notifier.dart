@@ -72,7 +72,9 @@ final cartTotalProvider = Provider<double>((ref) {
     final product = products[item.productId];
     if (product != null) {
       final variant = product.getPackVariant(item.packVariantId);
-      final price = variant?.price ?? product.price;
+      final price = variant != null
+          ? variant.priceForQuantity(item.quantity)
+          : product.price;
       total += price * item.quantity;
     }
   }

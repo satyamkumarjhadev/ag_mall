@@ -165,13 +165,13 @@ class FavoriteButton extends ConsumerWidget {
           },
           child: Container(
             decoration: BoxDecoration(
-              color: isFav ? AppColors.success : AppColors.textSecondary,
+              // color: isFav ? AppColors.success : AppColors.textSecondary,
               shape: BoxShape.circle,
             ),
             padding: const EdgeInsets.all(1),
-            child: const Icon(
-              Icons.check,
-              color: Colors.white,
+            child: Icon(
+              Icons.favorite,
+              color: isFav ? AppColors.success : AppColors.textSecondary,
               size: 24,
             ),
           ),

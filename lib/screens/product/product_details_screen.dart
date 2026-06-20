@@ -99,16 +99,27 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   Map<String, String> _selectedAttributes = {};
   DeliveryType? _selectedDeliveryType;
   String? _initializedForId;
+  int _quantity = 1;
 
   void _initVariants(ProductModel product) {
     final id = product.id;
     final activeVariants = product.activePackVariants;
 
-    if (id != _initializedForId && activeVariants.isNotEmpty) {
-      _initializedForId = id;
-      _selectedVariant = activeVariants.first;
+    // Use a unique key for initialization, considering both product ID and variant availability
+    final initKey = '${id}_${activeVariants.length}';
+
+    if (id != null && initKey != _initializedForId && activeVariants.isNotEmpty) {
+      _initializedForId = initKey;
+
+      // Prefer the first in-stock variant to ensure attributes are visually active by default
+      _selectedVariant = activeVariants.firstWhere(
+        (v) => v.stock > 0,
+        orElse: () => activeVariants.first,
+      );
+
       _selectedAttributes =
           Map<String, String>.from(_selectedVariant!.attributes);
+      _quantity = _selectedVariant?.moq ?? 1;
       _autoSelectDelivery(_selectedVariant!);
     }
   }
@@ -128,6 +139,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
         // Sync _selectedAttributes to the matched variant so subsequent rows
         // reflect its actual attribute keys (handles mismatched schemas).
         _selectedAttributes = Map<String, String>.from(match.attributes);
+
+        // Ensure quantity stays above MOQ of new variant
+        if (_quantity < match.moq) {
+          _quantity = match.moq;
+        }
+
         _autoSelectDelivery(match);
       }
     });
@@ -175,15 +192,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     }
 
     if (kDebugMode) {
-      if (kDebugMode == true) {
-        if (kDebugMode == true) {
-          debugPrint(
-            'Adding ${product.name} (Pack of ${_selectedVariant!.packSize}) to cart',
-          );
-        }
-      }
       debugPrint(
-        'Adding ${product.name} (Pack of ${_selectedVariant!.packSize}) to cart',
+        'Adding ${product.name} (Pack of ${_selectedVariant!.packSize} x $_quantity) to cart',
       );
     }
 
@@ -204,6 +214,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
       variant: _selectedVariant!,
       deliveryType: deliveryType,
       warehouseId: warehouseId,
+      quantity: _quantity,
     );
 
     ref.read(cartProvider.notifier).addToCart(
@@ -213,7 +224,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${product.name} (Pack of ${_selectedVariant!.packSize}) added to cart',
+          '${product.name} (Pack of ${_selectedVariant!.packSize} x $_quantity) added to cart',
         ),
         action: SnackBarAction(
           label: 'VIEW CART',
@@ -272,6 +283,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                               SizedBox(height: 16.h),
                               BulkPricingCard(
                                 pricingTiers: _selectedVariant!.pricingTiers,
+                                currentQuantity: _quantity,
+                                onTierSelected: (tier) {
+                                  setState(() {
+                                    _quantity = tier.minQty;
+                                  });
+                                },
                               ),
                             ],
                             SizedBox(height: 20.h),
@@ -449,22 +466,26 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
               final isSelected = selectedValue == value;
               final otherSelections =
                   Map<String, String>.from(_selectedAttributes)..remove(key);
-              final isAvailable = variants.any((v) =>
+              // An attribute value is always clickable if it exists in any variant.
+              // This prevents "dead ends" where a user can't change color because
+              // the current size isn't available for that color.
+              final exists = variants.any((v) => v.attributes[key] == value);
+
+              // Check compatibility with other current selections for visual styling.
+              // (Doesn't check stock here, so user can select out-of-stock items to see status)
+              final isCompatible = variants.any((v) =>
                   v.attributes[key] == value &&
                   otherSelections.entries.every((e) {
                     final val = v.attributes[e.key];
-                    // If this variant doesn't have the other key at all, treat
-                    // it as compatible (handles variants with different schemas).
                     return val == null || val == e.value;
-                  }) &&
-                  v.stock > 0);
+                  }));
 
               return GestureDetector(
-                onTap: isAvailable
+                onTap: exists
                     ? () => _onAttributeTap(key, value, variants)
                     : null,
                 child: Opacity(
-                  opacity: isAvailable ? 1.0 : 0.4,
+                  opacity: isCompatible ? 1.0 : 0.4,
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     padding:
@@ -966,7 +987,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   }
 
   Widget _buildBottomActionPanel(ThemeData theme, ProductModel product) {
-    final displayPrice = _selectedVariant?.price ?? product.price;
+    final displayPrice = _selectedVariant != null
+        ? _selectedVariant!.priceForQuantity(_quantity)
+        : product.price;
+
     final types = _selectedVariant?.availableDeliveryTypes ?? [];
     final visibleTypes = types;
     final effectiveSelectedDeliveryType =
@@ -1001,74 +1025,76 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
           // Delivery type selector row
           if (visibleTypes.isNotEmpty) ...[
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Row(
-                  children: visibleTypes.map((type) {
-                    final isSelected = effectiveSelectedDeliveryType == type;
-                    final isOnly = visibleTypes.length == 1;
-                    return Padding(
-                      padding: EdgeInsets.only(right: 8.w),
-                      child: GestureDetector(
-                        onTap: isOnly
-                            ? null
-                            : () =>
-                                setState(() => _selectedDeliveryType = type),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 6.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? type.color.withValues(alpha: 0.12)
-                                : theme.colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(25.r),
-                            border: Border.all(
-                              color: isSelected
-                                  ? type.color
-                                  : theme.colorScheme.outlineVariant,
-                              width: isSelected ? 2 : 1,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                type.icon,
-                                size: 14.sp,
-                                color: isSelected
-                                    ? type.color
-                                    : theme.colorScheme.onSurfaceVariant,
-                              ),
-                              SizedBox(width: 5.w),
-                              Text(
-                                type.label,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: isSelected
-                                      ? type.color
-                                      : theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                              if (isOnly) ...[
-                                SizedBox(width: 4.w),
-                                Icon(
-                                  Icons.check_circle,
-                                  size: 13.sp,
-                                  color: type.color,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
+
+
+                // Row(
+                //   children: visibleTypes.map((type) {
+                //     final isSelected = effectiveSelectedDeliveryType == type;
+                //     final isOnly = visibleTypes.length == 1;
+                //     return Padding(
+                //       padding: EdgeInsets.only(right: 8.w),
+                //       child: GestureDetector(
+                //         onTap: isOnly
+                //             ? null
+                //             : () =>
+                //                 setState(() => _selectedDeliveryType = type),
+                //         child: AnimatedContainer(
+                //           duration: const Duration(milliseconds: 180),
+                //           padding: EdgeInsets.symmetric(
+                //             horizontal: 12.w,
+                //             vertical: 6.h,
+                //           ),
+                //           decoration: BoxDecoration(
+                //             color: isSelected
+                //                 ? type.color.withValues(alpha: 0.12)
+                //                 : theme.colorScheme.surfaceContainerHighest,
+                //             borderRadius: BorderRadius.circular(25.r),
+                //             border: Border.all(
+                //               color: isSelected
+                //                   ? type.color
+                //                   : theme.colorScheme.outlineVariant,
+                //               width: isSelected ? 2 : 1,
+                //             ),
+                //           ),
+                //           child: Row(
+                //             mainAxisSize: MainAxisSize.min,
+                //             children: [
+                //               Icon(
+                //                 type.icon,
+                //                 size: 14.sp,
+                //                 color: isSelected
+                //                     ? type.color
+                //                     : theme.colorScheme.onSurfaceVariant,
+                //               ),
+                //               SizedBox(width: 5.w),
+                //               Text(
+                //                 type.label,
+                //                 style: theme.textTheme.labelMedium?.copyWith(
+                //                   fontWeight: isSelected
+                //                       ? FontWeight.w700
+                //                       : FontWeight.w500,
+                //                   color: isSelected
+                //                       ? type.color
+                //                       : theme.colorScheme.onSurfaceVariant,
+                //                 ),
+                //               ),
+                //               if (isOnly) ...[
+                //                 SizedBox(width: 4.w),
+                //                 Icon(
+                //                   Icons.check_circle,
+                //                   size: 13.sp,
+                //                   color: type.color,
+                //                 ),
+                //               ],
+                //             ],
+                //           ),
+                //         ),
+                //       ),
+                //     );
+                //   }).toList(),
+                // ),
 
                 // check if the product is already in favorite list
 
@@ -1113,37 +1139,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                   ],
                 ),
               ),
-              SizedBox(width: 10.w),
-// diplay some information from the selected variant
-              if (_selectedVariant != null &&
-                  _selectedVariant!.pricingTiers.isNotEmpty)
-                Padding(
-                  padding: EdgeInsets.only(right: 12.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Bulk Price',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        '₹${_selectedVariant!.pricingTiers.last.price.toStringAsFixed(2)}',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-              const Spacer(),
-
-              // dispaly more information
-
+              if (_selectedVariant != null) ...[
+                _buildQuantitySelector(theme),
+                SizedBox(width: 16.w),
+              ],
               SizedBox(
                 height: 50.h,
                 child: ElevatedButton(
@@ -1156,6 +1155,45 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuantitySelector(ThemeData theme) {
+    final moq = _selectedVariant?.moq ?? 1;
+    final stock = _selectedVariant?.stock ?? 0;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            onPressed: _quantity <= moq
+                ? null
+                : () => setState(() => _quantity--),
+            icon: const Icon(Icons.remove),
+            color: theme.colorScheme.primary,
+            iconSize: 20.sp,
+          ),
+          Text(
+            '$_quantity',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          IconButton(
+            onPressed: _quantity >= stock
+                ? null
+                : () => setState(() => _quantity++),
+            icon: const Icon(Icons.add),
+            color: theme.colorScheme.primary,
+            iconSize: 20.sp,
           ),
         ],
       ),
@@ -1392,53 +1430,103 @@ class _ProductRow extends StatelessWidget {
 
 class PricingTierWidget extends StatelessWidget {
   final List<PricingTier> pricingTiers;
+  final int currentQuantity;
+  final void Function(PricingTier tier)? onTierSelected;
 
-  const PricingTierWidget({super.key, required this.pricingTiers});
+  const PricingTierWidget({
+    super.key,
+    required this.pricingTiers,
+    required this.currentQuantity,
+    this.onTierSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: pricingTiers.asMap().entries.map((entry) {
-        final i = entry.key;
-        final tier = entry.value;
-        return Padding(
-          padding:
-              EdgeInsets.only(bottom: i < pricingTiers.length - 1 ? 8.h : 0),
-          child: Row(
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
-                child: Text(
-                  '${tier.minQty}+ packs',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.w600,
+
+    // Find active tier
+    PricingTier? activeTier;
+    for (var tier in pricingTiers) {
+      if (currentQuantity >= tier.minQty) {
+        if (activeTier == null || tier.minQty > activeTier.minQty) {
+          activeTier = tier;
+        }
+      }
+    }
+
+    return Wrap(
+      spacing: 12.w,
+      runSpacing: 12.h,
+      children: pricingTiers.map((tier) {
+        final isSelected = activeTier == tier;
+
+        return InkWell(
+          onTap: () => onTierSelected?.call(tier),
+          borderRadius: BorderRadius.circular(12.r),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? theme.colorScheme.primaryContainer
+                  : theme.colorScheme.surfaceVariant.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(
+                color: isSelected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.outlineVariant,
+                width: isSelected ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(6.r),
+                  ),
+                  child: Text(
+                    "${tier.minQty}+",
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: isSelected
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSecondaryContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(width: 8.w),
-              Icon(Icons.arrow_forward,
-                  size: 14.sp, color: theme.colorScheme.onSurfaceVariant),
-              SizedBox(width: 8.w),
-              Text(
-                '₹${tier.price.toStringAsFixed(2)} / pack',
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ],
+                SizedBox(width: 10.w),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "₹${tier.price.toStringAsFixed(2)}",
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: isSelected ? theme.colorScheme.primary : null,
+                      ),
+                    ),
+                    Text(
+                      "/pack",
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       }).toList(),
     );
   }
 }
-
 class AttributesWidget extends StatelessWidget {
   final Map<String, dynamic> attributes;
 
@@ -1483,9 +1571,13 @@ class BulkPricingCard extends StatelessWidget {
   const BulkPricingCard({
     super.key,
     required this.pricingTiers,
+    required this.currentQuantity,
+    this.onTierSelected,
   });
 
   final List<PricingTier> pricingTiers;
+  final int currentQuantity;
+  final void Function(PricingTier tier)? onTierSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -1534,6 +1626,8 @@ class BulkPricingCard extends StatelessWidget {
           SizedBox(height: 16.h),
           PricingTierWidget(
             pricingTiers: pricingTiers,
+            currentQuantity: currentQuantity,
+            onTierSelected: onTierSelected,
           ),
         ],
       ),

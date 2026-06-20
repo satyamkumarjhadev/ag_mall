@@ -42,8 +42,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     super.initState();
   }
 
-  /// Unique key for a cart item (product + variant)
-  String _itemKey(CartItem item) => '${item.productId}_${item.packVariantId}';
+  /// Unique key for a cart item (warehouse + product + variant)
+  String _itemKey(CartItem item) =>
+      '${item.warehouseId}_${item.productId}_${item.packVariantId}';
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +160,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   void _onRemoveItem(CartItem item) {
     final key = _itemKey(item);
+    if (_itemsPendingDeletion.contains(key)) return;
+
+    debugPrint('Removing item from UI: $key');
     setState(() {
       _itemsPendingDeletion.add(key);
     });
@@ -168,10 +172,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         .showSnackBar(
           SnackBar(
             content: const Text("Item removed from your cart"),
-            duration: const Duration(seconds: 5),
+            duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: "UNDO",
               onPressed: () {
+                debugPrint('Undo removal: $key');
                 setState(() {
                   _itemsPendingDeletion.remove(key);
                 });
@@ -184,6 +189,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       if (reason != SnackBarClosedReason.action &&
           mounted &&
           _itemsPendingDeletion.contains(key)) {
+        debugPrint('Actually removing from Firestore: $key');
         ref.read(cartProvider.notifier).removeFromCart(item);
         setState(() {
           _itemsPendingDeletion.remove(key);
@@ -350,7 +356,10 @@ class _WarehouseSection extends ConsumerWidget {
                 final product = products[item.productId];
                 if (product == null) continue;
                 final variant = product.getPackVariant(item.packVariantId);
-                total += (variant?.price ?? product.price) * item.quantity;
+                final price = variant != null
+                    ? variant.priceForQuantity(item.quantity)
+                    : product.price;
+                total += price * item.quantity;
                 if (!checkoutProducts.any((p) => p.id == product.id)) {
                   checkoutProducts.add(product);
                 }
@@ -411,10 +420,30 @@ class _CartItemTile extends ConsumerWidget {
       child: ProductCardWidget(
         product: product,
         layout: ProductCardLayout.list,
+        removeButton: InkWell(
+          borderRadius: BorderRadius.circular(999.r),
+          onTap: onRemove,
+          child: Container(
+            padding: EdgeInsets.all(6.w),
+            decoration: BoxDecoration(
+              color: scheme.errorContainer.withValues(alpha: 0.6),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.close_rounded,
+              size: 18.sp,
+              color: scheme.error,
+            ),
+          ),
+        ),
         variant: variant,
         quantity: item.quantity,
         heroTag: product.id,
         showDeliveryChips: false,
+        onTierSelected: (tier) {
+          // Set quantity to the minimum required for this tier
+          cartNotifier.updateQuantity(item.copyWith(quantity: tier.minQty));
+        },
         footer: item.isSubscription
             ? Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
@@ -445,23 +474,7 @@ class _CartItemTile extends ConsumerWidget {
         trailing: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            InkWell(
-              borderRadius: BorderRadius.circular(999.r),
-              onTap: onRemove,
-              child: Container(
-                padding: EdgeInsets.all(6.w),
-                decoration: BoxDecoration(
-                  color: scheme.errorContainer.withOpacity(0.6),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.close_rounded,
-                  size: 18.sp,
-                  color: scheme.error,
-                ),
-              ),
-            ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 10.h),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
               decoration: BoxDecoration(
@@ -479,7 +492,8 @@ class _CartItemTile extends ConsumerWidget {
                     child: Icon(
                       Icons.remove_circle_outline_rounded,
                       size: 22.sp,
-                      color: item.quantity == 1 ? scheme.outline : scheme.primary,
+                      color:
+                          item.quantity == 1 ? scheme.outline : scheme.primary,
                     ),
                   ),
                   SizedBox(width: 10.w),
@@ -546,57 +560,57 @@ class _CheckoutBar extends ConsumerWidget {
       return;
     }
 
-    final kycAsync = ref.read(businessKycByUserIdProvider(uid));
+    // final kycAsync = ref.read(businessKycByUserIdProvider(uid));
 
-    // Handle provider states synchronously in this callback.
-    if (kycAsync.isLoading) {
-      print(
-          "KYC status is still loading for user $uid. Please wait before checking out.");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Checking KYC status...')),
-      );
-      return;
-    }
+    // // Handle provider states synchronously in this callback.
+    // if (kycAsync.isLoading) {
+    //   print(
+    //       "KYC status is still loading for user $uid. Please wait before checking out.");
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(content: Text('Checking KYC status...')),
+    //   );
+    //   return;
+    // }
 
-    if (kycAsync.hasError) {
-      print("Error loading KYC status for user $uid: ${kycAsync.error}");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error loading KYC status: ${kycAsync.error}')),
-      );
-      return;
-    }
+    // if (kycAsync.hasError) {
+    //   print("Error loading KYC status for user $uid: ${kycAsync.error}");
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(content: Text('Error loading KYC status: ${kycAsync.error}')),
+    //   );
+    //   return;
+    // }
 
-    final kyc = kycAsync.asData?.value;
-    final status = kyc?.verification.kycStatus;
-    if (status != KycStatus.approved) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('KYC Verification Required'),
-          content: Text(
-            status == KycStatus.pending
-                ? 'Your KYC is under review. You can place orders once it is approved.'
-                : status == KycStatus.rejected
-                    ? 'Your KYC was rejected. Please resubmit your documents to continue.'
-                    : 'Please complete your KYC verification before placing an order.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                context.pushNamed(RouteNames.kycStatus);
-              },
-              child: const Text('Go to KYC'),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
+    // final kyc = kycAsync.asData?.value;
+    // final status = kyc?.verification.kycStatus;
+    // if (status != KycStatus.approved) {
+    //   showDialog(
+    //     context: context,
+    //     builder: (ctx) => AlertDialog(
+    //       title: const Text('KYC Verification Required'),
+    //       content: Text(
+    //         status == KycStatus.pending
+    //             ? 'Your KYC is under review. You can place orders once it is approved.'
+    //             : status == KycStatus.rejected
+    //                 ? 'Your KYC was rejected. Please resubmit your documents to continue.'
+    //                 : 'Please complete your KYC verification before placing an order.',
+    //       ),
+    //       actions: [
+    //         TextButton(
+    //           onPressed: () => Navigator.of(ctx).pop(),
+    //           child: const Text('Cancel'),
+    //         ),
+    //         TextButton(
+    //           onPressed: () {
+    //             Navigator.of(ctx).pop();
+    //             context.pushNamed(RouteNames.kycStatus);
+    //           },
+    //           child: const Text('Go to KYC'),
+    //         ),
+    //       ],
+    //     ),
+    //   );
+    //   return;
+    // }
 
     context.pushNamed(
       RouteNames.checkoutScreen,
@@ -631,7 +645,7 @@ class _CheckoutBar extends ConsumerWidget {
                 ? Border(top: BorderSide(color: scheme.outlineVariant))
                 : null,
           ),
-          child: Row(
+          child: Row( mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Column(
                 mainAxisSize: MainAxisSize.min,
@@ -645,18 +659,22 @@ class _CheckoutBar extends ConsumerWidget {
                   ),
                 ],
               ),
-              SizedBox(width: 16.w),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => _onCheckoutPressed(context, ref),
-                  style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25.r)),
-                    backgroundColor: scheme.primary,
-                    foregroundColor: scheme.onPrimary,
-                    minimumSize: Size(double.infinity, 44.h),
+
+
+              SizedBox(
+                width: 150.h,
+                child: Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => _onCheckoutPressed(context, ref),
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(25.r)),
+                      backgroundColor: scheme.primary,
+                      foregroundColor: scheme.onPrimary,
+                      minimumSize: Size(double.infinity, 44.h),
+                    ),
+                    child: const Text('Checkout'),
                   ),
-                  child: const Text('Checkout'),
                 ),
               ),
             ],

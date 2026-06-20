@@ -26,16 +26,20 @@ class ProductCardWidget extends StatelessWidget {
     this.showDiscountBadge = true,
     this.showPrice = true,
     this.padding,
+    this.removeButton,
+    this.onTierSelected,
   });
 
   final ProductModel product;
   final VoidCallback? onTap;
   final VoidCallback? onAddToCart;
+  final void Function(PricingTier)? onTierSelected;
   final ProductCardLayout layout;
   final PackVariant? variant;
   final int? quantity;
   final String? subtitle;
   final Widget? footer;
+  final Widget? removeButton;
   final Widget? trailing;
   final Object? heroTag;
   final bool showDeliveryChips;
@@ -57,6 +61,7 @@ class ProductCardWidget extends StatelessWidget {
             onTap: onTap,
             variant: variant,
             quantity: quantity,
+            removeButton: removeButton,
             subtitle: subtitle,
             footer: footer,
             trailing: trailing,
@@ -64,6 +69,7 @@ class ProductCardWidget extends StatelessWidget {
             showDeliveryChips: showDeliveryChips,
             showPrice: showPrice,
             padding: padding,
+            onTierSelected: onTierSelected,
           );
   }
 }
@@ -110,7 +116,6 @@ class _GridProductCard extends StatelessWidget {
                   children: [
                     ProductImageSlider(
                       imageUrls: product.imageUrls,
-                      
                       height: imageHeight,
                       borderRadius: 0,
                     ),
@@ -263,6 +268,7 @@ class _ListProductCard extends StatelessWidget {
     required this.product,
     required this.onTap,
     required this.variant,
+    this.removeButton,
     required this.quantity,
     required this.subtitle,
     required this.footer,
@@ -271,6 +277,7 @@ class _ListProductCard extends StatelessWidget {
     required this.showDeliveryChips,
     required this.showPrice,
     required this.padding,
+    this.onTierSelected,
   });
 
   final ProductModel product;
@@ -278,18 +285,26 @@ class _ListProductCard extends StatelessWidget {
   final PackVariant? variant;
   final int? quantity;
   final String? subtitle;
+  final Widget? removeButton;
+
   final Widget? footer;
   final Widget? trailing;
   final Object? heroTag;
   final bool showDeliveryChips;
   final bool showPrice;
   final EdgeInsetsGeometry? padding;
+  final void Function(PricingTier)? onTierSelected;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final price = variant?.price ?? product.price;
+
+    // Use tier pricing if quantity is provided
+    final price = (variant != null && quantity != null)
+        ? variant!.priceForQuantity(quantity!)
+        : (variant?.price ?? product.price);
+
     final mrp = variant?.mrp ?? product.mrp ?? price;
     final packLabel =
         variant != null ? 'Pack of ${variant!.packSize}' : product.unit;
@@ -310,136 +325,259 @@ class _ListProductCard extends StatelessWidget {
             color: scheme.outlineVariant.withValues(alpha: 0.15),
           ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
           children: [
-            Hero(
-              tag: heroTag ?? product.id ?? product.name,
-              child: Container(
-                width: 90.w,
-                height: 90.w,
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: product.imageUrls.isNotEmpty
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(20.r),
-                        child: ImageBuilder(
-                          url: product.imageUrls.first,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                  Column(
+                    children: [
+                      Hero(
+                        tag: heroTag ?? product.id ?? product.name,
+                        child: Container(
                           width: 90.w,
                           height: 90.w,
-                          fit: BoxFit.cover,
+                          decoration: BoxDecoration(
+                            color: scheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(20.r),
+                          ),
+                          child: product.imageUrls.isNotEmpty
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(20.r),
+                                  child: ImageBuilder(
+                                    url: product.imageUrls.first,
+                                    width: 90.w,
+                                    height: 90.w,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.image_outlined,
+                                  color: scheme.onSurfaceVariant,
+                                ),
                         ),
-                      )
-                    : Icon(
-                        Icons.image_outlined,
-                        color: scheme.onSurfaceVariant,
                       ),
-              ),
-            ),
-            SizedBox(width: 14.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                      // if (trailing != null) ...[
+                      //   SizedBox(height: 8.w),
+                      //   trailing!,
+                      // ],
+                    ],
                   ),
-                  if (packLabel.isNotEmpty) ...[
-                    SizedBox(height: 6.h),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 5.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.primary.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(999.r),
-                      ),
-                      child: Text(
-                        packLabel,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (subtitle != null) ...[
-                    SizedBox(height: 8.h),
-                    Text(
-                      subtitle!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                  if (showDeliveryChips && (hasQuick || hasScheduled)) ...[
-                    SizedBox(height: 8.h),
-                    Wrap(
-                      spacing: 8.w,
-                      runSpacing: 4.h,
-                      children: [
-                        if (hasQuick)
-                          const _DeliveryChip(type: DeliveryType.quick),
-                        if (hasScheduled)
-                          const _DeliveryChip(type: DeliveryType.scheduled),
-                      ],
-                    ),
-                  ],
-                  if (showPrice) ...[
-                    SizedBox(height: 10.h),
-                    Row(
+                  SizedBox(width: 14.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '₹${price.toStringAsFixed(2)}',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: scheme.primary,
+                          product.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        SizedBox(width: 8.w),
-                        if (mrp > price)
-                          Text(
-                            '₹${mrp.toStringAsFixed(2)}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              decoration: TextDecoration.lineThrough,
-                              color: scheme.onSurfaceVariant,
+                        if (packLabel.isNotEmpty) ...[
+                          SizedBox(height: 6.h),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.w,
+                              vertical: 5.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.primary.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(999.r),
+                            ),
+                            child: Text(
+                              packLabel,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
+                        ],
+                        if (subtitle != null) ...[
+                          SizedBox(height: 8.h),
+                          Text(
+                            subtitle!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                        if (showDeliveryChips && (hasQuick || hasScheduled)) ...[
+                          SizedBox(height: 8.h),
+                          Wrap(
+                            spacing: 8.w,
+                            runSpacing: 4.h,
+                            children: [
+                              if (hasQuick)
+                                const _DeliveryChip(type: DeliveryType.quick),
+                              if (hasScheduled)
+                                const _DeliveryChip(type: DeliveryType.scheduled),
+                            ],
+                          ),
+                        ],
+                        if (showPrice) ...[
+                          SizedBox(height: 10.h),
+                          Row(
+                            children: [
+                              Text(
+                                '₹${price.toStringAsFixed(2)}',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: scheme.primary,
+                                ),
+                              ),
+                              SizedBox(width: 10.w),
+                              if (mrp > price)
+                                Text(
+                                  '₹${mrp.toStringAsFixed(2)}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    decoration: TextDecoration.lineThrough,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+
+                        if (lineTotal != null) ...[
+                          SizedBox(height: 6.h),
+                          Text(
+                            'Total: ₹${lineTotal.toStringAsFixed(2)}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                        // if (footer != null) ...[
+                        //   SizedBox(height: 10.h),
+                        //   footer!,
+                        // ],
+
+
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.end,
+                        //   children: <Widget>[removeButton!],
+                        // )
                       ],
                     ),
-                  ],
-                  if (lineTotal != null) ...[
-                    SizedBox(height: 6.h),
-                    Text(
-                      'Total: ₹${lineTotal.toStringAsFixed(2)}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                  if (footer != null) ...[
-                    SizedBox(height: 10.h),
-                    footer!,
-                  ],
+                  ),
+                  // if (trailing != null) ...[
+                  //   SizedBox(width: 8.w),
+                  //   trailing!,
+                  // ],
                 ],
               ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[trailing!, removeButton!],
             ),
-            if (trailing != null) ...[
-              SizedBox(width: 8.w),
-              trailing!,
-            ],
+
+            SizedBox(height: 10,),
+
+            if (variant != null && variant!.pricingTiers.isNotEmpty)
+              PricingTierList(
+                pricingTiers: variant!.pricingTiers,
+                quantity: quantity ?? 0,
+                onTierSelected: onTierSelected,
+              )
+
           ],
         ),
       ),
+    );
+  }
+
+ }
+
+
+class PricingTierList extends StatefulWidget {
+  final List<PricingTier> pricingTiers;
+  final int quantity;
+  final void Function(PricingTier tier)? onTierSelected;
+
+  const PricingTierList({
+    super.key,
+    required this.pricingTiers,
+    required this.quantity,
+    this.onTierSelected,
+  });
+
+  @override
+  State<PricingTierList> createState() => _PricingTierListState();
+}
+
+
+class _PricingTierListState extends State<PricingTierList> {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    // Find the current active tier based on quantity
+    PricingTier? activeTier;
+    for (var tier in widget.pricingTiers) {
+      if (widget.quantity >= tier.minQty) {
+        if (activeTier == null || tier.minQty > activeTier.minQty) {
+          activeTier = tier;
+        }
+      }
+    }
+
+    return Wrap(
+      spacing: 10,
+      runSpacing: 15,
+      children: widget.pricingTiers.map((tier) {
+        final isSelected = activeTier == tier;
+
+        return InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () {
+            widget.onTierSelected?.call(tier);
+          },
+          child: Container(
+            padding:  EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 5.w,
+            ),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? theme.colorScheme.primaryContainer
+                  : theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(20.w),
+              border: Border.all(
+                color: isSelected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.outlineVariant,
+                width: isSelected ? 2 : 1,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  "${tier.minQty}+",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: isSelected ? theme.colorScheme.onPrimaryContainer : null,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  "₹${tier.price}",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: isSelected ? theme.colorScheme.onPrimaryContainer : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

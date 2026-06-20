@@ -265,7 +265,8 @@ class VariantFirestoreDsImpl implements VariantFirestoreDs {
 
       final ref = inventoryQuery.docs.first.reference;
       final snap = await tx.get(ref);
-      final current = (snap.data() as Map<String, dynamic>)['stock'] as num;
+      final current =
+          (snap.data() as Map<String, dynamic>)['stock'] as num? ?? 0;
       if (current < qty) {
         throw Exception(
             'Insufficient stock. Available: $current, Requested: $qty');

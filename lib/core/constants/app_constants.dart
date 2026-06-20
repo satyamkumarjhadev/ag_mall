@@ -19,7 +19,7 @@ export 'package:sure_wholesaler/core/constants/app_colors.dart';
 // -------------------------------------------------------------
 class AppConfig {
   /// Display name shown in the app bar, splash, login, etc.
-  static const String appName = 'Sure Wholesaler';
+  static const String appName = 'AG Mall';
 
   /// Short tagline shown below the logo on auth screens
   static const String tagline = 'Big Savings. Bigger Supply.';
@@ -47,7 +47,7 @@ class AppConfig {
   /// Company / support contact
   static const String supportEmail = 'surewholesaler@gmail.com';
   static const String supportPhone = '+916205358681';
-  static const String legalCompanyName = 'Sure Wholesaler';
+  static const String legalCompanyName = 'AG Mall';
   static const String splashSubtitle = ' Big Savings. Bigger Supply.';
   static const String launcherIconResource = 'resource://mipmap/ic_launcher';
   static const String businessAddress =

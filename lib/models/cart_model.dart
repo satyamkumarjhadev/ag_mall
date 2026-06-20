@@ -91,7 +91,7 @@ class CartItem {
       productId: map['productId'] as String,
       packVariantId: map['packVariantId'] as String? ?? '',
       warehouseId: map['warehouseId'] as String? ?? '',
-      quantity: (map['quantity'] as num).toInt(),
+      quantity: (map['quantity'] as num? ?? 1).toInt(),
       selectedDeliveryType: map['selectedDeliveryType'] != null
           ? DeliveryType.values.firstWhere(
               (e) => e.name == map['selectedDeliveryType'],

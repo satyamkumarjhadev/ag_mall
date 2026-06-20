@@ -172,7 +172,7 @@ class ProductModel implements FirestoreModel {
           id: '${productId}_pack_$packSize',
           productId: productId,
           packSize: packSize,
-          price: (data['price'] as num).toDouble(),
+          price: (data['price'] as num? ?? 0.0).toDouble(),
           mrp: (data['mrp'] as num?)?.toDouble(),
           stock: (data['currentStock'] as num?)?.toInt() ?? 0,
           minStockAlert: (data['minStockAlert'] as num?)?.toInt() ?? 0,

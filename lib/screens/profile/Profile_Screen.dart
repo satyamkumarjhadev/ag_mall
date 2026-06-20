@@ -71,94 +71,86 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               }
 
               return SliverAppBar(
+
+
                 pinned: true,
                 stretch: true,
                 expandedHeight: 310.h,
                 elevation: innerScrolled ? 1 : 0,
                 backgroundColor: scheme.surface,
                 surfaceTintColor: Colors.transparent,
-                flexibleSpace: FlexibleSpaceBar(
-                  collapseMode: CollapseMode.parallax,
-                  centerTitle: true,
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          scheme.primary.withOpacity(0.08),
-                          scheme.primaryContainer.withOpacity(0.18),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(34.r),
-                        bottomRight: Radius.circular(34.r),
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 20.w,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SizedBox(height: 10.h),
 
-                            /// Profile Avatar
-                            Container(
-                              padding: EdgeInsets.all(5.w),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: scheme.primary.withOpacity(0.15),
-                                  width: 2,
-                                ),
-                              ),
-                              child: CircleAvatar(
+
+                flexibleSpace: LayoutBuilder(
+                  builder: (context, constraints) {
+
+                    final expandRatio =
+                        (constraints.maxHeight - kToolbarHeight) /
+                            (310.h - kToolbarHeight);
+
+                    final showTitle = expandRatio < 0.4;
+
+                    return FlexibleSpaceBar(
+                      centerTitle: true,
+                      collapseMode: CollapseMode.parallax,
+
+                      title: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 200),
+                        opacity: showTitle ? 1 : 0,
+
+                        child: Text(
+                          user.userName,
+                          style: TextStyle(
+                            color: theme.primaryColor,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+
+                      background: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              scheme.primary.withOpacity(0.08),
+                              scheme.primaryContainer.withOpacity(0.18),
+                            ],
+                          ),
+                        ),
+
+                        child: SafeArea(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+
+                              CircleAvatar(
                                 radius: 70.r,
-                                backgroundColor:
-                                    scheme.primary.withOpacity(0.12),
-                                child: ImageBuilder(
-                                  borderRadius: 70,
-                                  imageProvider: user.userImg.isNotEmpty
-                                      ? NetworkImage(user.userImg)
-                                      : null,
-                                  fit: BoxFit.cover,
-                                  errorWidget: const Icon(Icons.person_outline),
+                                backgroundImage: user.userImg.isNotEmpty
+                                    ? NetworkImage(user.userImg)
+                                    : null,
+                              ),
+
+                              SizedBox(height: 18.h),
+
+                              Text(
+                                user.userName,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                            ),
 
-                            SizedBox(height: 18.h),
-
-                            /// Username
-                            Text(
-                              user.userName,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: -0.3,
+                              Text(
+                                user.email ?? "",
                               ),
-                            ),
-
-                            SizedBox(height: 6.h),
-
-                            /// Email
-                            Text(
-                              user.email ?? "",
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-
-                            SizedBox(height: 24.h),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-              );
+                    );
+                  },
+                ),  );
             },
           ),
         ],
@@ -341,13 +333,13 @@ class _MenuOptions extends StatelessWidget {
               subtitle: 'Edit your name, email and photo',
               onTap: () => context.push(AppRoutes.editProfile),
             ),
-            _MenuTile(
-              icon: Icons.home_work_outlined,
-              title: 'Business KYC',
-              subtitle: 'Complete or track your business verification',
-              onTap: () => context.push(AppRoutes.kycStatus,
-                  extra: user), // Pass user object as
-            ),
+            // _MenuTile(
+            //   icon: Icons.home_work_outlined,
+            //   title: 'Business KYC',
+            //   subtitle: 'Complete or track your business verification',
+            //   onTap: () => context.push(AppRoutes.kycStatus,
+            //       extra: user), // Pass user object as
+            // ),
             _MenuTile(
               icon: Icons.add_box_outlined,
               title: 'Manage Address',
@@ -405,15 +397,15 @@ class _MenuOptions extends StatelessWidget {
               title: 'Log Out',
               subtitle: 'Sign out of your account',
             ),
-            _MenuTile(
-              onTap: () {
-// data psuh to firestore
-                context.push(AppRoutes.dataPush);
-              },
-              icon: Icons.logout,
-              title: 'Data Seed',
-              subtitle: 'Seed new updated data to firestore',
-            ),
+//             _MenuTile(
+//               onTap: () {
+// // data psuh to firestore
+//                 context.push(AppRoutes.dataPush);
+//               },
+//               icon: Icons.logout,
+//               title: 'Data Seed',
+//               subtitle: 'Seed new updated data to firestore',
+//             ),
           ],
         ),
       ],
