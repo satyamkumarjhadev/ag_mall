@@ -1,3 +1,5 @@
+import 'package:sure_wholesaler/widgets/app_shimmer.dart';
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -130,14 +132,10 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
                             ),
                             loadingBuilder: (context, child, loadingProgress) {
                               if (loadingProgress == null) return child;
-                              return Center(
-                                child: CircularProgressIndicator(
-                                  value: loadingProgress.expectedTotalBytes !=
-                                          null
-                                      ? loadingProgress.cumulativeBytesLoaded /
-                                          loadingProgress.expectedTotalBytes!
-                                      : null,
-                                ),
+                              return AppShimmer(
+                                width: double.infinity,
+                                height: widget.height.h,
+                                radius: 15.r,
                               );
                             },
                           ),

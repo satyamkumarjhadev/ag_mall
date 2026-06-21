@@ -291,9 +291,18 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                                 },
                               ),
                             ],
-                            SizedBox(height: 20.h),
-                            _buildDetailTable(theme, isExpanded, product),
-                            SizedBox(height: 10.h),
+
+
+                            Column(
+                              children: [
+                                _buildDescription(theme, product),
+
+                                _buildTagsWidget(theme, product),
+
+                                _buildSpecificationsTile(theme, product),
+                                _buildDetailTable(theme,  product)
+                              ],
+                            )
                           ],
                         ),
                       ),
@@ -783,156 +792,86 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
       );
     }
   }
+  //
+  // Widget _buildDetailTable(
+  //   ThemeData theme,
+  //
+  //   ProductModel product,
+  // ) {
+  //   final variant = _selectedVariant;
+  //   return Container(
+  //     // padding: EdgeInsets.all(16.w),
+  //     // decoration: BoxDecoration(
+  //     //   color: theme.colorScheme.surface,
+  //     //   borderRadius: BorderRadius.circular(14.r),
+  //     //   border: Border.all(color: theme.colorScheme.outlineVariant),
+  //     // ),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Row(
+  //           children: [
+  //             Icon(Icons.inventory_2_outlined,
+  //                 size: 18.sp, color: theme.colorScheme.primary),
+  //             SizedBox(width: 8.w),
+  //             Text('Product Details',
+  //                 style: theme.textTheme.titleMedium
+  //                     ?.copyWith(fontWeight: FontWeight.w700)),
+  //           ],
+  //         ),
+  //         SizedBox(height: 16.h),
+  //         // Product-level fields
+  //         _buildDetailRow(theme, 'Product SKU', product.sku),
+  //         _buildDivider(theme),
+  //         _buildDetailRow(theme, 'Category', product.subCategoryId),
+  //         _buildDivider(theme),
+  //         _buildDetailRow(theme, 'Brand', product.brandName),
+  //         _buildDivider(theme),
+  //         _buildDetailRow(theme, 'Supplier', product.supplierId),
+  //         _buildDivider(theme),
+  //         _buildDetailRow(
+  //           theme,
+  //           'GST Rate',
+  //           product.gstRate.trim().isNotEmpty ? '${product.gstRate}%' : null,
+  //         ),
+  //         _buildDivider(theme),
+  //         _buildDetailRow(theme, 'HSN Code', product.hsnCode),
+  //
+  //         // Variant-level fields
+  //         if (variant != null) ...[
+  //           _buildDivider(theme),
+  //           _buildDetailRow(theme, 'Variant SKU', variant.sku),
+  //           _buildDivider(theme),
+  //           _buildDetailRow(theme, 'Pack Size',
+  //               'Pack of ${variant.packSize} ${product.unit}'),
+  //           if (variant.weight != null) ...[
+  //             _buildDivider(theme),
+  //             _buildDetailRow(
+  //                 theme, 'Weight', '${variant.weight} ${variant.weightUnit}'),
+  //           ],
+  //           _buildDivider(theme),
+  //           _buildDetailRow(
+  //             theme,
+  //             'Min. Order',
+  //             '${variant.moq} pack${variant.moq > 1 ? "s" : ""}',
+  //           ),
+  //           if (variant.expiryDate != null) ...[
+  //             _buildDivider(theme),
+  //             _buildDetailRow(theme, 'Expiry', variant.expiryDate),
+  //           ],
+  //         ],
+  //
+  //
+  //
+  //
+  //       ],
+  //     ),
+  //   );
+  //
+  //
+  //
+  // }
 
-  Widget _buildDetailTable(
-    ThemeData theme,
-    bool isExpanded,
-    ProductModel product,
-  ) {
-    final variant = _selectedVariant;
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.inventory_2_outlined,
-                  size: 18.sp, color: theme.colorScheme.primary),
-              SizedBox(width: 8.w),
-              Text('Product Details',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700)),
-            ],
-          ),
-          SizedBox(height: 16.h),
-          // Product-level fields
-          _buildDetailRow(theme, 'Product SKU', product.sku),
-          _buildDivider(theme),
-          _buildDetailRow(theme, 'Category', product.subCategoryId),
-          _buildDivider(theme),
-          _buildDetailRow(theme, 'Brand', product.brandName),
-          _buildDivider(theme),
-          _buildDetailRow(theme, 'Supplier', product.supplierId),
-          _buildDivider(theme),
-          _buildDetailRow(
-            theme,
-            'GST Rate',
-            product.gstRate.trim().isNotEmpty ? '${product.gstRate}%' : null,
-          ),
-          _buildDivider(theme),
-          _buildDetailRow(theme, 'HSN Code', product.hsnCode),
-
-          // Variant-level fields
-          if (variant != null) ...[
-            _buildDivider(theme),
-            _buildDetailRow(theme, 'Variant SKU', variant.sku),
-            _buildDivider(theme),
-            _buildDetailRow(theme, 'Pack Size',
-                'Pack of ${variant.packSize} ${product.unit}'),
-            if (variant.weight != null) ...[
-              _buildDivider(theme),
-              _buildDetailRow(
-                  theme, 'Weight', '${variant.weight} ${variant.weightUnit}'),
-            ],
-            _buildDivider(theme),
-            _buildDetailRow(
-              theme,
-              'Min. Order',
-              '${variant.moq} pack${variant.moq > 1 ? "s" : ""}',
-            ),
-            if (variant.expiryDate != null) ...[
-              _buildDivider(theme),
-              _buildDetailRow(theme, 'Expiry', variant.expiryDate),
-            ],
-          ],
-
-          // Expanded: tags, specs, description
-          if (isExpanded) ...[
-            if (product.tags.isNotEmpty) ...[
-              _buildDivider(theme),
-              Padding(
-                padding: EdgeInsets.only(top: 12.h, bottom: 4.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Tags',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Wrap(
-                      spacing: 6.w,
-                      runSpacing: 6.h,
-                      children: product.tags
-                          .map((tag) => Chip(
-                                label: Text(tag),
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                                padding: EdgeInsets.zero,
-                                labelPadding:
-                                    EdgeInsets.symmetric(horizontal: 8.w),
-                              ))
-                          .toList(),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            if (product.specifications.isNotEmpty) ...[
-              _buildDivider(theme),
-              Padding(
-                padding: EdgeInsets.only(top: 12.h, bottom: 4.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Specifications',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    ...product.specifications.entries.map(
-                      (e) => _buildDetailRow(theme, e.key, e.value?.toString()),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            SizedBox(height: 8.h),
-            Text('Description',
-                style: theme.textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w700)),
-            SizedBox(height: 8.h),
-            _buildDescriptionSection(theme, product),
-          ],
-
-          SizedBox(height: 6.h),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () =>
-                  ref.read(isExpandedProvider.notifier).state = !isExpanded,
-              icon: Icon(isExpanded
-                  ? Icons.keyboard_arrow_up_rounded
-                  : Icons.keyboard_arrow_down_rounded),
-              label: Text(isExpanded ? 'View Less' : 'View More'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildDivider(ThemeData theme) {
     return Padding(
@@ -940,6 +879,160 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
       child: Divider(
         height: 1,
         color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
+      ),
+    );
+  }
+  Widget _buildDetailTable(
+      ThemeData theme,
+      ProductModel product,
+      ) {
+    final variant = _selectedVariant;
+
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 8.h),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant,
+        ),
+      ),
+      child: Theme(
+        data: theme.copyWith(
+          dividerColor: Colors.transparent,
+        ),
+        child: ExpansionTile(
+          initiallyExpanded: true,
+          tilePadding: EdgeInsets.symmetric(
+            horizontal: 16.w,
+          ),
+          childrenPadding: EdgeInsets.only(
+            left: 16.w,
+            right: 16.w,
+            bottom: 16.h,
+          ),
+
+          leading: Container(
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Icon(
+              Icons.inventory_2_outlined,
+              size: 20.sp,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+
+          title: Text(
+            'Product Details',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+
+          subtitle: Text(
+            "SKU, GST, Brand & variant info",
+            style: theme.textTheme.bodySmall,
+          ),
+
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+
+                _buildDetailRow(
+                  theme,
+                  'Product SKU',
+                  product.sku,
+                ),
+                _buildDivider(theme),
+
+                _buildDetailRow(
+                  theme,
+                  'Category',
+                  product.subCategoryId,
+                ),
+                _buildDivider(theme),
+
+                _buildDetailRow(
+                  theme,
+                  'Brand',
+                  product.brandName,
+                ),
+                _buildDivider(theme),
+
+                _buildDetailRow(
+                  theme,
+                  'Supplier',
+                  product.supplierId,
+                ),
+                _buildDivider(theme),
+
+                _buildDetailRow(
+                  theme,
+                  'GST Rate',
+                  product.gstRate.trim().isNotEmpty
+                      ? '${product.gstRate}%'
+                      : null,
+                ),
+                _buildDivider(theme),
+
+                _buildDetailRow(
+                  theme,
+                  'HSN Code',
+                  product.hsnCode,
+                ),
+
+
+                if (variant != null) ...[
+                  _buildDivider(theme),
+
+                  _buildDetailRow(
+                    theme,
+                    'Variant SKU',
+                    variant.sku,
+                  ),
+
+                  _buildDivider(theme),
+
+                  _buildDetailRow(
+                    theme,
+                    'Pack Size',
+                    'Pack of ${variant.packSize} ${product.unit}',
+                  ),
+
+                  if (variant.weight != null) ...[
+                    _buildDivider(theme),
+                    _buildDetailRow(
+                      theme,
+                      'Weight',
+                      '${variant.weight} ${variant.weightUnit}',
+                    ),
+                  ],
+
+                  _buildDivider(theme),
+
+                  _buildDetailRow(
+                    theme,
+                    'Min. Order',
+                    '${variant.moq} pack${variant.moq > 1 ? "s" : ""}',
+                  ),
+
+                  if (variant.expiryDate != null) ...[
+                    _buildDivider(theme),
+                    _buildDetailRow(
+                      theme,
+                      'Expiry',
+                      variant.expiryDate,
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1272,24 +1365,199 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     );
   }
 
-  Column _buildDescriptionSection(ThemeData theme, ProductModel product) {
+  Widget _buildSpecificationsTile(
+      ThemeData theme,
+      ProductModel product,
+      ) {
+    if (product.specifications.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 8.h),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant,
+        ),
+      ),
+      child: Theme(
+        data: theme.copyWith(
+          dividerColor: Colors.transparent,
+        ),
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.symmetric(horizontal: 16.w),
+          childrenPadding: EdgeInsets.only(
+            left: 16.w,
+            right: 16.w,
+            bottom: 14.h,
+          ),
+          leading: Container(
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Icon(
+              Icons.settings_suggest_rounded,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          title: Text(
+            "Specifications",
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          subtitle: Text(
+            "${product.specifications.length} details",
+          ),
+          children: [
+            _buildSpecifications(theme, product),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildSpecifications(
+      ThemeData theme,
+      ProductModel product,
+      ) {
     return Column(
       children: [
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.r),
-          ),
-          child: Text(
-            product.description ?? 'No description available.',
-            style: theme.textTheme.bodyMedium,
+        ...product.specifications.entries.map(
+              (e) => _buildDetailRow(
+            theme,
+            e.key,
+            e.value?.toString(),
           ),
         ),
-        SizedBox(height: 12.h),
-        SizedBox(height: 12.h),
       ],
     );
   }
+
+
+  Widget _buildDescription(
+      ThemeData theme,
+      ProductModel product,
+      ) {
+    if (product.description == null ||
+        product.description!.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 8.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16.r),
+   border: Border.all(
+      color: theme.colorScheme.outlineVariant,
+      ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.description_outlined,
+                size: 22.sp,
+                color: theme.colorScheme.primary,
+              ),
+              SizedBox(width: 8.w),
+              Text(
+                "Description",
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: 12.h),
+
+          Text(
+            product.description!,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  Widget _buildTagsWidget(
+      ThemeData theme,
+      ProductModel product,
+      ) {
+    if (product.tags.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 8.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          Row(
+            children: [
+              Icon(
+                Icons.sell_outlined,
+                size: 22.sp,
+                color: theme.colorScheme.primary,
+              ),
+              SizedBox(width: 8.w),
+
+              Text(
+                "Tags",
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: 12.h),
+
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: product.tags.map(
+                  (tag) {
+                return Chip(
+                  label: Text(tag),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                );
+              },
+            ).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+
+
+
 }
 
 class OfferWidget extends ConsumerWidget {

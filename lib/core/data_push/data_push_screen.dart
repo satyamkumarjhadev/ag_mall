@@ -1,3 +1,4 @@
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:sure_wholesaler/core/data_push/brand_data_push.dart';
 import 'package:sure_wholesaler/core/data_push/categoty_data_push.dart';
@@ -122,13 +123,10 @@ class _DataPushScreenState extends State<DataPushScreen> {
                 FilledButton.icon(
                   onPressed: _isRunning ? null : _pushAll,
                   icon: _isRunning
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
+                      ? FadeShimmer.round(
+                          size: 18,
+                          baseColor: Colors.white30,
+                          highlightColor: Colors.white70,
                         )
                       : const Icon(Icons.cloud_upload_rounded),
                   label: Text(

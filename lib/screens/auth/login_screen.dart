@@ -1,3 +1,4 @@
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -53,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Form(
               key: _formKey,
               child: Container(
-                padding: EdgeInsets.all(24.w),
+
                 decoration: BoxDecoration(
                   // border: Border.all(color: scheme.secondary, width: 1),
                   borderRadius: BorderRadius.circular(20.r),
@@ -68,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: SingleChildScrollView(
                   child: Column(
                     children: [
-                      SizedBox(height: 20.h),
+
                       _buildHero(scheme),
                       SizedBox(height: 10.h),
                       _buildPhoneInput(scheme, theme),
@@ -126,11 +127,11 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(25.r),
+          borderRadius: BorderRadius.circular( 100.r),
           child: Image.asset(
             AssetConstants.appLogoCleanBg,
-            width: 150.w,
-            height: 150.w,
+            width: 200.w,
+            height: 200.w,
             fit: BoxFit.cover,
           ),
         ),
@@ -250,13 +251,10 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         onPressed: _isLoading ? null : _handleLogin,
         child: _isLoading
-            ? SizedBox(
-                height: 24,
-                width: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: scheme.onPrimary,
-                ),
+            ?   FadeShimmer.round(
+                size: 24,
+                baseColor: Colors.white30,
+                highlightColor: Colors.white70,
               )
             : Text(
                 'Continue',

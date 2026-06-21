@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:sure_wholesaler/widgets/app_shimmer.dart';
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -261,7 +263,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   if (nearestWarehouseAsync.hasValue &&
                       nearestWarehouseAsync.value == null)
                     const SliverFillRemaining(
-                      hasScrollBody: false,
+                      hasScrollBody: true,
                       child: NotReachableArea(),
                     )
                   else ...[
@@ -398,11 +400,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           mainAxisSpacing: 8.h,
           childAspectRatio: 0.78,
         ),
-        itemBuilder: (_, __) => Container(
-          decoration: BoxDecoration(
-            color: AppColors.shimmerBase,
-            borderRadius: BorderRadius.circular(14.r),
-          ),
+        itemBuilder: (_, __) => AppShimmer(
+          height: 100,
+          width: 100,
+          radius: 14,
         ),
       ),
     );
@@ -660,7 +661,7 @@ class _SearchResultsSliver extends ConsumerWidget {
 
     if (query.isEmpty) {
       return SliverFillRemaining(
-        hasScrollBody: false,
+        hasScrollBody: true,
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: 18.w,
@@ -1340,9 +1341,19 @@ class WarehouseSliver extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(16.w, 0, 0, 8.h),
       sliver: SliverToBoxAdapter(
         child: warehousesAsync.when(
-          loading: () => const SizedBox(
-            height: 130,
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          loading: () => SizedBox(
+            height: 130.h,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.only(right: 16.w),
+              itemCount: 3,
+              separatorBuilder: (_, __) => SizedBox(width: 10.w),
+              itemBuilder: (_, __) => AppShimmer(
+                width: 170.w,
+                height: 130.h,
+                radius: 16,
+              ),
+            ),
           ),
           error: (_, __) => const SizedBox.shrink(),
           data: (warehouseDistances) {
@@ -1636,8 +1647,17 @@ class OffersSliver extends ConsumerWidget {
         child: couponsAsync.when(
           loading: () => SizedBox(
             height: 110.h,
-            child:
-                const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.only(right: 16.w),
+              itemCount: 3,
+              separatorBuilder: (_, __) => SizedBox(width: 10.w),
+              itemBuilder: (_, __) => AppShimmer(
+                width: _cardWidth,
+                height: 110.h,
+                radius: 14,
+              ),
+            ),
           ),
           error: (_, __) => const SizedBox.shrink(),
           data: (coupons) {
@@ -2042,10 +2062,14 @@ class _NewProductsSliverState extends ConsumerState<NewProductsSliver> {
         sliver: SliverToBoxAdapter(
           child: SizedBox(
             height: _cardHeight,
-            child: Center(
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: theme.colorScheme.primary,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.only(right: 16.w),
+              itemCount: 4,
+              separatorBuilder: (_, __) => SizedBox(width: 12.w),
+              itemBuilder: (_, __) => AppShimmer.productSkeleton(
+                width: _cardWidth,
+                height: _cardHeight,
               ),
             ),
           ),
@@ -2153,6 +2177,19 @@ class _NewProductsSliverState extends ConsumerState<NewProductsSliver> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
+                                if (product.tags.isNotEmpty) ...[
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    product.tags.join(', '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 8.sp,
+                                      color: AppColors.brandSeed,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                                 const Spacer(),
                                 if (price != null)
                                   Row(
@@ -2248,10 +2285,14 @@ class _DiscountSliverState extends ConsumerState<DiscountSliver> {
         sliver: SliverToBoxAdapter(
           child: SizedBox(
             height: _cardHeight,
-            child: Center(
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: theme.colorScheme.primary,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.only(right: 16.w),
+              itemCount: 4,
+              separatorBuilder: (_, __) => SizedBox(width: 12.w),
+              itemBuilder: (_, __) => AppShimmer.productSkeleton(
+                width: _cardWidth,
+                height: _cardHeight,
               ),
             ),
           ),
@@ -2397,6 +2438,19 @@ class _DiscountSliverState extends ConsumerState<DiscountSliver> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
+                                if (product.tags.isNotEmpty) ...[
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    product.tags.join(', '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 8.sp,
+                                      color: AppColors.brandSeed,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                                 const Spacer(),
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -2572,13 +2626,10 @@ class _BrandInitial extends StatelessWidget {
 class _BrandLogoShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppShimmer(
       width: 90.w,
       height: 100.h,
-      decoration: BoxDecoration(
-        color: AppColors.shimmerBase,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
+      radius: 14,
     );
   }
 }
@@ -2686,10 +2737,14 @@ class _FlashSaleSliverState extends ConsumerState<FlashSaleSliver> {
           SizedBox(
             height: _cardHeight,
             child: productState.isLoading && saleProducts.isEmpty
-                ? Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.discount,
+                ? ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    itemCount: 4,
+                    separatorBuilder: (_, __) => SizedBox(width: 12.w),
+                    itemBuilder: (_, __) => AppShimmer.productSkeleton(
+                      width: 140.w,
+                      height: _cardHeight,
                     ),
                   )
                 : ListView.separated(

@@ -134,14 +134,57 @@ class _NotificationTile extends ConsumerWidget {
             )
           : null,
       onTap: () {
-        if (isUnread) {
-          ref.read(notificationNotifierProvider.notifier).markAsRead(notification.id!);
+        // Mark as read
+        if (notification.id != null) {
+          ref
+              .read(notificationNotifierProvider.notifier)
+              .markAsRead(notification.id!);
         }
-        if (notification.type == NotificationType.order && notification.orderId != null) {
-          context.push(AppRoutes.orderDetailByIdPath(notification.orderId!));
-        } else if (notification.type == NotificationType.product && notification.productId != null) {
-          context.push(AppRoutes.productDetailsPath(notification.productId!));
+
+        // Priority 1: Navigation by orderId
+        final orderId = notification.orderId ??
+            notification.data?['orderId'] ??
+            notification.data?['order_id'];
+
+        if (orderId != null && orderId.toString().isNotEmpty) {
+          context.push(AppRoutes.orderDetailByIdPath(orderId.toString()));
+
+          // context.pushNamed(RouteNames.orderDetailScreen, extra: orderId!);
+
+          return;
         }
+
+        // Priority 2: Navigation by productId
+        final productId = notification.productId ??
+            notification.data?['productId'] ??
+            notification.data?['product_id'];
+
+        if (productId != null && productId.toString().isNotEmpty) {
+          context.push(extra:orderId,
+              AppRoutes.orderDetailById);
+          return;
+        }
+
+
+
+        // Priority 3: Fallback by type
+        if (notification.type == NotificationType.offer) {
+          context.push(AppRoutes.offers);
+          return;
+        }
+
+        if (notification.type == NotificationType.product) {
+          context.push(AppRoutes.category);
+          return;
+        }
+
+        // If no ID is found, just show a message if it's not a generic system notification
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Notification details not available"),
+            duration: Duration(seconds: 2),
+          ),
+        );
       },
     );
   }

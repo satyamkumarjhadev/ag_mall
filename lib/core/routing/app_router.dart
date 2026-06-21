@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sure_wholesaler/IntroductionScreen/onboarding_screen.dart';
-import 'package:sure_wholesaler/IntroductionScreen/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sure_wholesaler/core/constants/app_constants.dart';
@@ -90,14 +89,12 @@ class AppRouter {
   /// GoRouter configuration
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: AppRoutes.splash,
+    initialLocation: AppRoutes.home,
     debugLogDiagnostics: true,
 
     // Redirect logic for onboarding → authentication → profile creation
     redirect: (BuildContext context, GoRouterState state) async {
       final bool loggedIn = isAuthenticated;
-      // Splash handles its own routing — never redirect away from it
-      if (state.matchedLocation == AppRoutes.splash) return null;
 
       final bool onOnboarding = state.matchedLocation == AppRoutes.onboarding;
       final bool onAuthPage = state.matchedLocation == AppRoutes.login ||
@@ -167,12 +164,6 @@ class AppRouter {
     ),
 
     routes: [
-      // ===== SPLASH =====
-      GoRoute(
-        path: AppRoutes.splash,
-        builder: (context, state) => const SplashScreen(),
-      ),
-
       // ===== ONBOARDING =====
       GoRoute(
         path: AppRoutes.onboarding,

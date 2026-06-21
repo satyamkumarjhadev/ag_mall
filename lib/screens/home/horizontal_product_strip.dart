@@ -1,3 +1,5 @@
+import 'package:sure_wholesaler/widgets/app_shimmer.dart';
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -195,11 +197,15 @@ class HorizontalProductStripState
             // ── Product cards ────────────────────────────────────
             if (state.isLoading && products.isEmpty)
               SizedBox(
-                height: 220.h,
-                child: Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: _accentColor,
+                height: 240.h,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.symmetric(horizontal: 12.w),
+                  itemCount: 4,
+                  separatorBuilder: (_, __) => SizedBox(width: 10.w),
+                  itemBuilder: (context, index) => AppShimmer.productSkeleton(
+                    width: 155.w,
+                    height: 240.h,
                   ),
                 ),
               )

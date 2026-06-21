@@ -1,3 +1,4 @@
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
@@ -104,10 +105,10 @@ class _ImagePreviewScreenState extends State<ImagePreviewScreen> {
               setState(() => _currentIndex = index);
             },
             loadingBuilder: (_, event) => Center(
-              child: CircularProgressIndicator(
-                value: event == null || event.expectedTotalBytes == null
-                    ? null
-                    : event.cumulativeBytesLoaded / event.expectedTotalBytes!,
+              child: FadeShimmer.round(
+                size: 30,
+                baseColor: Colors.grey,
+                highlightColor: Colors.white,
               ),
             ),
           ),

@@ -441,11 +441,19 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     final selectedDeliveryType = widget.orderSummaryArgs.deliveryType;
     // Subscription checkout flow disabled.
     const selectedIsSubscription = false;
+    final theme= Theme.of(context);
 
     return Scaffold(
+
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text("Order Summary"),
+        title: Text(
+          "Order Summary",
+          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+        ),
         centerTitle: true,
+        backgroundColor: theme.appBarTheme.backgroundColor,
+        elevation: 0,
       ),
       body: cartAsync.when(
         loading: () => _loadingIndicator(scheme),
@@ -770,67 +778,67 @@ class _BillDetailsCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.3)),
         boxShadow: [
           BoxShadow(
-            color: scheme.shadow.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
           )
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(20.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // header
             Row(children: [
-              Icon(Icons.receipt_long_outlined,
-                  size: 18, color: scheme.primary),
-              const SizedBox(width: 8),
-              Text("Bill Details",
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600)),
+              Container(
+                padding: EdgeInsets.all(8.w),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.receipt_long_rounded, size: 18.sp, color: scheme.primary),
+              ),
+              SizedBox(width: 12.w),
+              Text(
+                "Bill Details",
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
             ]),
 
-            const SizedBox(height: 16),
+            SizedBox(height: 20.h),
 
-            // ══ ITEMS ══════════════════════════════════════════════════════
             _sectionLabel(context, "ITEMS"),
-            const SizedBox(height: 8),
-            _row(context, "Items Subtotal (Selling Price)",
-                _f(charges.subtotal)),
+            SizedBox(height: 10.h),
+            _row(context, "Items Subtotal", _f(charges.subtotal)),
             if (charges.mrpDiscount > 0)
               _row(context, "MRP Discount", "−${_f(charges.mrpDiscount)}",
                   color: AppColors.success),
             if (charges.couponDiscount > 0)
               _row(
                 context,
-                appliedCoupon != null
-                    ? "Coupon  (${appliedCoupon!.code})"
-                    : "Coupon Savings",
+                "Coupon (${appliedCoupon?.code ?? 'Savings'})",
                 "−${_f(charges.couponDiscount)}",
                 color: AppColors.success,
               ),
 
-            const SizedBox(height: 12),
+            SizedBox(height: 16.h),
             const Divider(height: 1, thickness: 0.5),
-            const SizedBox(height: 12),
+            SizedBox(height: 16.h),
 
-            // ══ DELIVERY ═══════════════════════════════════════════════════
             _sectionLabel(context, "DELIVERY"),
-            const SizedBox(height: 8),
+            SizedBox(height: 10.h),
             _deliverySection(context, scheme, theme),
 
-            const SizedBox(height: 12),
+            SizedBox(height: 16.h),
             const Divider(height: 1, thickness: 0.5),
-            const SizedBox(height: 12),
+            SizedBox(height: 16.h),
 
-            // ══ TAXES & CHARGES ════════════════════════════════════════════
             _sectionLabel(context, "TAXES & CHARGES"),
-            const SizedBox(height: 8),
+            SizedBox(height: 10.h),
             if (tax.platformCharge > 0)
               _row(context, "Platform Fee", _f(charges.platformFee)),
             if (tax.handlingCharge > 0)
@@ -838,69 +846,61 @@ class _BillDetailsCard extends StatelessWidget {
             if (tax.gstPercentage > 0)
               _row(
                 context,
-                "GST (${tax.gstPercentage.toStringAsFixed(1)}% on goods)",
+                "GST (${tax.gstPercentage.toStringAsFixed(1)}%)",
                 _f(charges.gstAmount),
-                hint:
-                    "Applied on ${_f((charges.subtotal - charges.couponDiscount).clamp(0, double.infinity))}",
               ),
             if (charges.gatewayFee > 0)
               _row(
                 context,
                 "Payment Gateway Fee",
                 _f(charges.gatewayFee),
-                hint: "Applies for $paymentMethod payments",
               ),
-            if (tax.platformCharge == 0 &&
-                tax.handlingCharge == 0 &&
-                tax.gstPercentage == 0 &&
-                charges.gatewayFee == 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text("No additional charges",
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: scheme.onSurfaceVariant)),
+            
+            SizedBox(height: 20.h),
+            Container(
+              padding: EdgeInsets.all(16.w),
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(12.r),
               ),
-
-            const SizedBox(height: 16),
-            Divider(color: scheme.outlineVariant, thickness: 1.5),
-            const SizedBox(height: 10),
-
-            // ── grand total ──────────────────────────────────────────────
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text("Total Payable",
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.bold)),
-                Text(_f(charges.total),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Total Payable",
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  Text(
+                    _f(charges.total),
                     style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold, color: scheme.primary)),
-              ],
+                      fontWeight: FontWeight.w900,
+                      color: scheme.primary,
+                    ),
+                  ),
+                ],
+              ),
             ),
 
-            // ── savings banner ───────────────────────────────────────────
             if (totalSavings > 0) ...[
-              const SizedBox(height: 10),
+              SizedBox(height: 12.h),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                 decoration: BoxDecoration(
                   color: AppColors.success.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                      color: AppColors.success.withValues(alpha: 0.3)),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.savings_outlined,
-                        size: 15, color: AppColors.success),
-                    const SizedBox(width: 6),
+                    const Icon(Icons.savings_rounded, size: 16, color: AppColors.success),
+                    SizedBox(width: 8.w),
                     Text(
                       "You're saving ${_f(totalSavings)} on this order!",
                       style: theme.textTheme.labelMedium?.copyWith(
-                          color: AppColors.successDark,
-                          fontWeight: FontWeight.w600),
+                        color: AppColors.successDark,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ],
                 ),
@@ -1279,64 +1279,84 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final label = switch (paymentMethod) {
-      PaymentMethod.cod => 'COD',
-      PaymentMethod.online => 'ONLINE',
-      _ => paymentMethod,
-    };
 
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
         boxShadow: [
           BoxShadow(
-              color: scheme.shadow.withValues(alpha: 0.1),
-              blurRadius: 10,
-              offset: const Offset(0, -5))
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 15,
+            offset: const Offset(0, -5),
+          )
         ],
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          couponWidget,
           Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: Row(children: [
-              SizedBox(
-                width: 20.w,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Total Payable", style: theme.textTheme.labelSmall),
-                  Text("₹${charges.total.toStringAsFixed(2)}",
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.bold)),
-                ],
-              ),
-              const Spacer(),
-              FilledButton(
-                onPressed: (isPlacingOrder || !canPlace) ? null : onPlaceOrder,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(140, 48),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            child: couponWidget,
+          ),
+          Container(
+            padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, MediaQuery.of(context).padding.bottom + 12.h),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'TOTAL PAYABLE',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: theme.colorScheme.onSurfaceVariant,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      Text(
+                        "₹${charges.total.toStringAsFixed(2)}",
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: isPlacingOrder
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: AppLoader(strokeWidth: 2, color: Colors.white))
-                    : Text(
-                        paymentMethod == PaymentMethod.cod
-                            ? 'Place Order'
-                            : 'Pay Now',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 15)),
-              ),
-              SizedBox(
-                width: 20.w,
-              ),
-            ]),
+                SizedBox(width: 16.w),
+                SizedBox(
+                  height: 54.h,
+                  width: 160.w,
+                  child: ElevatedButton(
+                    onPressed: (isPlacingOrder || !canPlace) ? null : onPlaceOrder,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: theme.colorScheme.onPrimary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16.r),
+                      ),
+                    ),
+                    child: isPlacingOrder
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: AppLoader(strokeWidth: 2, color: Colors.white))
+                        : Text(
+                            paymentMethod == PaymentMethod.cod ? 'PLACE ORDER' : 'PAY NOW',
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -92,20 +92,27 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     }
 
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       floatingActionButton: FloatingActionButton.extended(
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         onPressed: () => context.pushNamed(RouteNames.offers),
         backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
-        icon: Icon(Icons.local_offer, color: scheme.onPrimary),
-        label: Text("Offers", style: TextStyle(color: scheme.onPrimary)),
+        elevation: 4,
+        icon: const Icon(Icons.local_offer_rounded, color: Colors.white),
+        label: const Text("OFFERS", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
       ),
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
         automaticallyImplyActions: false,
-        title: Text(subscriptionOnly ? 'Subscription Cart' : 'Cart'),
+        title: Text(
+          subscriptionOnly ? 'Subscription Cart' : 'Your Cart',
+          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900,
+
+          color: Colors.white
+
+          ),
+        ),
       ),
       body: tabContent,
     );
@@ -297,57 +304,78 @@ class _WarehouseSection extends ConsumerWidget {
             : 'Store #${warehouseId.length > 6 ? warehouseId.substring(warehouseId.length - 6) : warehouseId}');
 
     return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
+      margin: EdgeInsets.only(bottom: 24.h),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12.r),
-        border:
-            Border.all(color: scheme.outlineVariant.withValues(alpha: 0.35)),
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(12.r),
-                topRight: Radius.circular(12.r),
-              ),
+              color: scheme.primary.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
             ),
             child: Row(
               children: [
-                Icon(Icons.warehouse_outlined,
-                    size: 16.sp, color: scheme.onPrimaryContainer),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w600,
-                    ),
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
                   ),
+                  child: Icon(Icons.warehouse_rounded, size: 18.sp, color: scheme.primary),
                 ),
-                Text(
-                  '${items.length} item${items.length == 1 ? '' : 's'}',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: scheme.onPrimaryContainer),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: scheme.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        '${items.length} item${items.length == 1 ? '' : 's'}',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          Column(
-            children: items.map((item) {
-              final product = products[item.productId];
-              if (product == null) return const SizedBox.shrink();
-              return _CartItemTile(
-                item: item,
-                product: product,
-                onRemove: () => onRemove(item),
-              );
-            }).toList(),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 8.h),
+            child: Column(
+              children: items.map((item) {
+                final product = products[item.productId];
+                if (product == null) return const SizedBox.shrink();
+                return _CartItemTile(
+                  item: item,
+                  product: product,
+                  onRemove: () => onRemove(item),
+                );
+              }).toList(),
+            ),
           ),
+          const Divider(height: 1, indent: 16, endIndent: 16),
           Builder(
             builder: (context) {
               double total = 0;
@@ -632,54 +660,62 @@ class _CheckoutBar extends ConsumerWidget {
     final uid = ref.watch(currentUserIdProvider);
     if (uid != null) ref.watch(businessKycByUserIdProvider(uid));
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(16.r),
-            border: embedded
-                ? Border(top: BorderSide(color: scheme.outlineVariant))
-                : null,
-          ),
-          child: Row( mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Total', style: theme.textTheme.bodySmall),
-                  Text(
-                    '₹${total.toStringAsFixed(2)}',
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-
-
-              SizedBox(
-                width: 150.h,
-                child: Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => _onCheckoutPressed(context, ref),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(25.r)),
-                      backgroundColor: scheme.primary,
-                      foregroundColor: scheme.onPrimary,
-                      minimumSize: Size(double.infinity, 44.h),
-                    ),
-                    child: const Text('Checkout'),
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(20.r),
+          bottomRight: Radius.circular(20.r),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'ORDER TOTAL',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: theme.colorScheme.onSurfaceVariant,
+                    letterSpacing: 0.5,
                   ),
                 ),
-              ),
-            ],
+                Text(
+                  '₹${total.toStringAsFixed(2)}',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          SizedBox(width: 16.w),
+          ElevatedButton(
+            onPressed: () => _onCheckoutPressed(context, ref),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+              elevation: 0,
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+            ),
+            child: Text(
+              'CHECKOUT',
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

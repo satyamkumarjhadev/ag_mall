@@ -184,6 +184,7 @@ final searchedProductsProvider =
       .where((p) =>
           p.name.toLowerCase().contains(q) ||
           (p.brandName?.toLowerCase().contains(q) ?? false) ||
+          p.tags.any((t) => t.toLowerCase().contains(q)) ||
           (p.description?.toLowerCase().contains(q) ?? false))
       .toList();
 });

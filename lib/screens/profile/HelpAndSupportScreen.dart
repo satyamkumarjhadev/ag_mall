@@ -1,3 +1,4 @@
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sure_wholesaler/core/constants/app_constants.dart';
@@ -304,13 +305,10 @@ class _HelpAndSupportState extends ConsumerState<HelpAndSupportScreen> {
                             ),
                           ),
                           child: isLoading
-                              ? const SizedBox(
-                                  height: 22,
-                                  width: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
+                              ? FadeShimmer.round(
+                                  size: 22,
+                                  baseColor: Colors.white30,
+                                  highlightColor: Colors.white70,
                                 )
                               : const Text(
                                   "Submit Request",

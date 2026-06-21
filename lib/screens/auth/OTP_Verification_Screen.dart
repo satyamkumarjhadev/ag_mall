@@ -1,4 +1,5 @@
-// import 'dart:async';
+// import 'package:fade_shimmer/fade_shimmer.dart';
+import 'dart:async';
 
 // import 'package:cloud_firestore/cloud_firestore.dart';
 // import 'package:firebase_auth/firebase_auth.dart';
@@ -328,6 +329,7 @@
 //     );
 //   }
 // }
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -624,8 +626,10 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
         ),
         onPressed: _isLoading ? null : _verifyOTP,
         child: _isLoading
-            ? CircularProgressIndicator(
-                color: scheme.onPrimary,
+            ?  FadeShimmer.round(
+                size: 24,
+                baseColor: Colors.white30,
+                highlightColor: Colors.white70,
               )
             : Text(
                 "Verify & Continue",
@@ -693,11 +697,11 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
     return Column(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(25.r),
+          borderRadius: BorderRadius.circular( 100.r),
           child: Image.asset(
             AssetConstants.appLogoCleanBg,
-            width: 140.w,
-            height: 140.w,
+            width: 200.w,
+            height: 200.w,
             fit: BoxFit.cover,
           ),
         ),

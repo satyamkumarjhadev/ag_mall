@@ -1,9 +1,6 @@
 /// Route path constants for the application
 /// Using abstract class to prevent instantiation
 abstract class AppRoutes {
-  // Splash
-  static const String splash = '/splash';
-
   // Onboarding
   static const String onboarding = '/onboarding';
 

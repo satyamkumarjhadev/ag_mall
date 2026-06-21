@@ -1,3 +1,5 @@
+import 'package:sure_wholesaler/widgets/app_shimmer.dart';
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -98,16 +100,10 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
         ),
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
-          return Container(
-            color: theme.colorScheme.surface,
-            child: Center(
-              child: CircularProgressIndicator(
-                value: loadingProgress.expectedTotalBytes != null
-                    ? loadingProgress.cumulativeBytesLoaded /
-                        loadingProgress.expectedTotalBytes!
-                    : null,
-              ),
-            ),
+          return AppShimmer(
+            width: 1.sw,
+            height: sliderHeight,
+            radius: 20.r,
           );
         },
       ),

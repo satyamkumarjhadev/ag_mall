@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:sure_wholesaler/utils/image_url_utils.dart';
 import 'package:sure_wholesaler/widgets/app_loader.dart';
@@ -105,13 +106,12 @@ class ImageBuilder extends StatelessWidget {
         loadingBuilder: (_, child, progress) {
           if (progress == null) return child;
           return placeholder ??
-              Container(
-                width: width,
-                height: height,
-                color: scheme.surfaceContainerHighest,
-                child: const Center(
-                  child: AppLoader(strokeWidth: 2),
-                ),
+              FadeShimmer(
+                height: height!,
+                width: width!,
+                radius: 4,
+                highlightColor: Color(0xffF9F9FB),
+                baseColor: Color(0xffE6E8EB),
               );
         },
         errorBuilder: (_, __, ___) =>

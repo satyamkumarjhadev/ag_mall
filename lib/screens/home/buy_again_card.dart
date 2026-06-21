@@ -1,3 +1,5 @@
+import 'package:sure_wholesaler/widgets/app_shimmer.dart';
+import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -24,8 +26,15 @@ class BuyAgainSliver extends ConsumerWidget {
         sliver: SliverToBoxAdapter(
           child: SizedBox(
             height: 190.h,
-            child: const Center(
-              child: CircularProgressIndicator(strokeWidth: 2),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.only(right: 16.w),
+              itemCount: 4,
+              separatorBuilder: (_, __) => SizedBox(width: 12.w),
+              itemBuilder: (_, __) => AppShimmer.productSkeleton(
+                width: 140.w,
+                height: 190.h,
+              ),
             ),
           ),
         ),

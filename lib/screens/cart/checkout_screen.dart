@@ -161,30 +161,58 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
 
     return Scaffold(
-      // Moved Button to bottom for better UX
+      backgroundColor: theme.scaffoldBackgroundColor,
       bottomNavigationBar: _buildBottomAction(addressesAsync),
       body: CustomScrollView(
         slivers: [
-          const SliverAppBar(
-            title: Text("Select Delivery Address"),
+          SliverAppBar(
+            title: Text(
+              "Delivery Address",
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+            ),
             centerTitle: true,
             floating: true,
+            backgroundColor: theme.appBarTheme.backgroundColor,
+            elevation: 0,
           ),
 
           // 1. Current Location Trigger
           SliverToBoxAdapter(
-            child: ListTile(
-              leading: _isFetchingLocation
-                  ? SizedBox(
-                      width: 20.w,
-                      height: 20.w,
-                      child: const AppLoader(strokeWidth: 2))
-                  : Icon(Icons.my_location_sharp,
-                      color: theme.colorScheme.primary),
-              title: Text("Use current Location",
-                  style:
-                      TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500)),
-              onTap: _isFetchingLocation ? null : _fetchUserLocation,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 8.h),
+              child: InkWell(
+                onTap: _isFetchingLocation ? null : _fetchUserLocation,
+                borderRadius: BorderRadius.circular(16.r),
+                child: Container(
+                  padding: EdgeInsets.all(16.w),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(16.r),
+                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.1)),
+                  ),
+                  child: Row(
+                    children: [
+                      _isFetchingLocation
+                          ? SizedBox(
+                              width: 20.w,
+                              height: 20.w,
+                              child: const AppLoader(strokeWidth: 2))
+                          : Icon(Icons.my_location_rounded, color: theme.colorScheme.primary),
+                      SizedBox(width: 12.w),
+                      Text(
+                        "Use Current GPS Location",
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w800,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      const Spacer(),
+                      Icon(Icons.chevron_right_rounded, color: theme.colorScheme.primary, size: 20.sp),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
 
@@ -202,17 +230,27 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           // 3. Saved Addresses Header
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+              padding: EdgeInsets.fromLTRB(20.w, 24.h, 16.w, 12.h),
               child: Row(
                 children: [
-                  Text("Saved Addresses",
-                      style: TextStyle(
-                          fontSize: 18.sp, fontWeight: FontWeight.bold)),
+                  Container(
+                    width: 4.w,
+                    height: 18.h,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary,
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
+                  ),
+                  SizedBox(width: 10.w),
+                  Text(
+                    "Saved Addresses",
+                    style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w900, letterSpacing: -0.2),
+                  ),
                   const Spacer(),
                   TextButton.icon(
                     onPressed: () => _openAddAddressSheet(context),
-                    icon: const Icon(Icons.add),
-                    label: const Text("Add New"),
+                    icon: const Icon(Icons.add_circle_outline_rounded),
+                    label: const Text("ADD NEW", style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.5)),
                   ),
                 ],
               ),
@@ -262,27 +300,41 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Widget _buildBottomAction(AsyncValue<List<UserAddressModel>> addressesAsync) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final canProceed = _hasValidAddress(addressesAsync);
     final user = ref.watch(userProvider).value;
 
     return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(color: Colors.transparent),
-      child: ElevatedButton(
-        onPressed:
-            canProceed ? () => _handleCheckout(addressesAsync, user!) : null,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
-          minimumSize: Size(double.infinity, 50.h),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(25.r),
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, MediaQuery.of(context).padding.bottom + 12.h),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 15,
+            offset: const Offset(0, -5),
           ),
-        ),
-        child: Text(
-          "Continue to Summary",
-          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
+        ],
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: 54.h,
+        child: ElevatedButton(
+          onPressed: canProceed ? () => _handleCheckout(addressesAsync, user!) : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: scheme.primary,
+            foregroundColor: scheme.onPrimary,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+          ),
+          child: Text(
+            "CONTINUE TO SUMMARY",
+            style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+          ),
         ),
       ),
     );
@@ -454,39 +506,53 @@ class _AddressTile extends StatelessWidget {
     final isSelected = index == selectedIndex;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+      duration: const Duration(milliseconds: 250),
+      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: isSelected ? scheme.surface : scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(15.r),
+        color: isSelected ? scheme.primary.withValues(alpha: 0.04) : scheme.surface,
+        borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
-          color: isSelected ? scheme.primary : AppColors.transparentColor,
-          width: 2,
+          color: isSelected ? scheme.primary : scheme.outlineVariant.withValues(alpha: 0.5),
+          width: isSelected ? 2 : 1,
         ),
         boxShadow: isSelected
             ? [
                 BoxShadow(
-                  color: scheme.primary.withOpacity(0.15),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+                  color: scheme.primary.withValues(alpha: 0.1),
+                  blurRadius: 15,
+                  offset: const Offset(0, 8),
                 )
               ]
-            : [],
+            : null,
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(15.r),
+        borderRadius: BorderRadius.circular(20.r),
         child: Padding(
-          padding: EdgeInsets.all(8.w),
+          padding: EdgeInsets.all(16.w),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-                color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
-                size: 22.sp,
+              Container(
+                margin: EdgeInsets.only(top: 2.h),
+                padding: EdgeInsets.all(2.w),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isSelected ? scheme.primary : scheme.outlineVariant,
+                    width: 2,
+                  ),
+                ),
+                child: Container(
+                  width: 12.w,
+                  height: 12.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isSelected ? scheme.primary : Colors.transparent,
+                  ),
+                ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 16.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,32 +561,40 @@ class _AddressTile extends StatelessWidget {
                       children: [
                         Text(
                           address.name,
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w900,
+                            color: isSelected ? scheme.primary : scheme.onSurface,
+                          ),
                         ),
                         const Spacer(),
                         _buildBadge(
                           context,
-                          index == -1 ? "GPS" : "Saved",
+                          index == -1 ? "GPS" : "SAVED",
                         ),
                       ],
                     ),
                     SizedBox(height: 8.h),
                     Text(
-                      "${address.address}, ${address.locality}, ${address.city}, ${address.state} - ${address.pinCode}",
-                      style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
+                      address.fullAddress(),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        height: 1.5,
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     if (address.phone.isNotEmpty) ...[
-                      SizedBox(height: 8.h),
+                      SizedBox(height: 12.h),
                       Row(
                         children: [
-                          Icon(Icons.phone,
-                              size: 14.sp, color: scheme.onSurfaceVariant),
-                          SizedBox(width: 4.w),
+                          Icon(Icons.phone_in_talk_rounded,
+                              size: 14.sp, color: isSelected ? scheme.primary : scheme.onSurfaceVariant),
+                          SizedBox(width: 6.w),
                           Text(
                             address.phone,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(fontWeight: FontWeight.w500),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
