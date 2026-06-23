@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:geocoding/geocoding.dart' hide Location;
 import 'package:geolocator/geolocator.dart';
 import 'package:location/location.dart' as loc;
-import 'package:sure_wholesaler/utils/location_base_classes/road_distance_service.dart';
+import 'package:ag_mall/utils/location_base_classes/road_distance_service.dart';
 import 'location_permissions.dart';
 import 'location_utils.dart';
 

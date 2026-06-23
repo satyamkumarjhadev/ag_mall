@@ -1,28 +1,28 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
 
-import 'package:sure_wholesaler/firebase/variant_firestore_ds.dart';
-import 'package:sure_wholesaler/models/cart_model.dart';
-import 'package:sure_wholesaler/models/coupon_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/cart_notifier.dart';
-import 'package:sure_wholesaler/notifiers/coupon_notifier.dart';
-import 'package:sure_wholesaler/notifiers/favorites_notifier.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/notifiers/stock_alert_notifier.dart';
-import 'package:sure_wholesaler/screens/favorite_products/favorite_products.dart';
-import 'package:sure_wholesaler/screens/product/product_review_widget.dart';
-import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
-import 'package:sure_wholesaler/widgets/product_image_slider.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/firebase/variant_firestore_ds.dart';
+import 'package:ag_mall/models/cart_model.dart';
+import 'package:ag_mall/models/coupon_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/cart_notifier.dart';
+import 'package:ag_mall/notifiers/coupon_notifier.dart';
+import 'package:ag_mall/notifiers/favorites_notifier.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/notifiers/stock_alert_notifier.dart';
+import 'package:ag_mall/screens/favorite_products/favorite_products.dart';
+import 'package:ag_mall/screens/product/product_review_widget.dart';
+import 'package:ag_mall/widgets/Product_Card_Widget.dart';
+import 'package:ag_mall/widgets/product_image_slider.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 final isExpandedProvider = StateProvider<bool>((ref) => false);
 
@@ -108,7 +108,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     // Use a unique key for initialization, considering both product ID and variant availability
     final initKey = '${id}_${activeVariants.length}';
 
-    if (id != null && initKey != _initializedForId && activeVariants.isNotEmpty) {
+    if (id != null &&
+        initKey != _initializedForId &&
+        activeVariants.isNotEmpty) {
       _initializedForId = initKey;
 
       // Prefer the first in-stock variant to ensure attributes are visually active by default
@@ -119,7 +121,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
 
       _selectedAttributes =
           Map<String, String>.from(_selectedVariant!.attributes);
-      _quantity = _selectedVariant?.moq ?? 1;
+      _quantity = 1;
       _autoSelectDelivery(_selectedVariant!);
     }
   }
@@ -139,11 +141,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
         // Sync _selectedAttributes to the matched variant so subsequent rows
         // reflect its actual attribute keys (handles mismatched schemas).
         _selectedAttributes = Map<String, String>.from(match.attributes);
-
-        // Ensure quantity stays above MOQ of new variant
-        if (_quantity < match.moq) {
-          _quantity = match.moq;
-        }
 
         _autoSelectDelivery(match);
       }
@@ -187,6 +184,24 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     if (_selectedVariant == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please select a pack size')),
+      );
+      return;
+    }
+
+    if (_selectedVariant!.stock <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This item is currently out of stock')),
+      );
+      return;
+    }
+
+    if (_quantity < _selectedVariant!.moq) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Minimum order quantity for this item is ${_selectedVariant!.moq} packs',
+          ),
+        ),
       );
       return;
     }
@@ -291,16 +306,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                                 },
                               ),
                             ],
-
-
                             Column(
                               children: [
                                 _buildDescription(theme, product),
-
                                 _buildTagsWidget(theme, product),
-
                                 _buildSpecificationsTile(theme, product),
-                                _buildDetailTable(theme,  product)
+                                _buildDetailTable(theme, product)
                               ],
                             )
                           ],
@@ -490,9 +501,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                   }));
 
               return GestureDetector(
-                onTap: exists
-                    ? () => _onAttributeTap(key, value, variants)
-                    : null,
+                onTap:
+                    exists ? () => _onAttributeTap(key, value, variants) : null,
                 child: Opacity(
                   opacity: isCompatible ? 1.0 : 0.4,
                   child: AnimatedContainer(
@@ -872,7 +882,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   //
   // }
 
-
   Widget _buildDivider(ThemeData theme) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 4.h),
@@ -882,10 +891,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
       ),
     );
   }
+
   Widget _buildDetailTable(
-      ThemeData theme,
-      ProductModel product,
-      ) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
     final variant = _selectedVariant;
 
     return Container(
@@ -911,7 +921,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
             right: 16.w,
             bottom: 16.h,
           ),
-
           leading: Container(
             padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
@@ -924,52 +933,44 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
               color: theme.colorScheme.primary,
             ),
           ),
-
           title: Text(
             'Product Details',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
-
           subtitle: Text(
             "SKU, GST, Brand & variant info",
             style: theme.textTheme.bodySmall,
           ),
-
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 _buildDetailRow(
                   theme,
                   'Product SKU',
                   product.sku,
                 ),
                 _buildDivider(theme),
-
                 _buildDetailRow(
                   theme,
                   'Category',
                   product.subCategoryId,
                 ),
                 _buildDivider(theme),
-
                 _buildDetailRow(
                   theme,
                   'Brand',
                   product.brandName,
                 ),
                 _buildDivider(theme),
-
                 _buildDetailRow(
                   theme,
                   'Supplier',
                   product.supplierId,
                 ),
                 _buildDivider(theme),
-
                 _buildDetailRow(
                   theme,
                   'GST Rate',
@@ -978,31 +979,24 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                       : null,
                 ),
                 _buildDivider(theme),
-
                 _buildDetailRow(
                   theme,
                   'HSN Code',
                   product.hsnCode,
                 ),
-
-
                 if (variant != null) ...[
                   _buildDivider(theme),
-
                   _buildDetailRow(
                     theme,
                     'Variant SKU',
                     variant.sku,
                   ),
-
                   _buildDivider(theme),
-
                   _buildDetailRow(
                     theme,
                     'Pack Size',
                     'Pack of ${variant.packSize} ${product.unit}',
                   ),
-
                   if (variant.weight != null) ...[
                     _buildDivider(theme),
                     _buildDetailRow(
@@ -1011,15 +1005,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                       '${variant.weight} ${variant.weightUnit}',
                     ),
                   ],
-
                   _buildDivider(theme),
-
                   _buildDetailRow(
                     theme,
                     'Min. Order',
                     '${variant.moq} pack${variant.moq > 1 ? "s" : ""}',
                   ),
-
                   if (variant.expiryDate != null) ...[
                     _buildDivider(theme),
                     _buildDetailRow(
@@ -1120,8 +1111,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-
-
                 // Row(
                 //   children: visibleTypes.map((type) {
                 //     final isSelected = effectiveSelectedDeliveryType == type;
@@ -1267,9 +1256,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            onPressed: _quantity <= moq
-                ? null
-                : () => setState(() => _quantity--),
+            onPressed:
+                _quantity <= 1 ? null : () => setState(() => _quantity--),
             icon: const Icon(Icons.remove),
             color: theme.colorScheme.primary,
             iconSize: 20.sp,
@@ -1281,9 +1269,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
             ),
           ),
           IconButton(
-            onPressed: _quantity >= stock
-                ? null
-                : () => setState(() => _quantity++),
+            onPressed:
+                _quantity >= stock ? null : () => setState(() => _quantity++),
             icon: const Icon(Icons.add),
             color: theme.colorScheme.primary,
             iconSize: 20.sp,
@@ -1366,9 +1353,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   }
 
   Widget _buildSpecificationsTile(
-      ThemeData theme,
-      ProductModel product,
-      ) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
     if (product.specifications.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -1421,15 +1408,14 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     );
   }
 
-
   Widget _buildSpecifications(
-      ThemeData theme,
-      ProductModel product,
-      ) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
     return Column(
       children: [
         ...product.specifications.entries.map(
-              (e) => _buildDetailRow(
+          (e) => _buildDetailRow(
             theme,
             e.key,
             e.value?.toString(),
@@ -1439,13 +1425,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     );
   }
 
-
   Widget _buildDescription(
-      ThemeData theme,
-      ProductModel product,
-      ) {
-    if (product.description == null ||
-        product.description!.isEmpty) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
+    if (product.description == null || product.description!.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -1455,9 +1439,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16.r),
-   border: Border.all(
-      color: theme.colorScheme.outlineVariant,
-      ),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1478,9 +1462,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
               ),
             ],
           ),
-
           SizedBox(height: 12.h),
-
           Text(
             product.description!,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -1492,11 +1474,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     );
   }
 
-
   Widget _buildTagsWidget(
-      ThemeData theme,
-      ProductModel product,
-      ) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
     if (product.tags.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -1514,7 +1495,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Row(
             children: [
               Icon(
@@ -1523,7 +1503,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                 color: theme.colorScheme.primary,
               ),
               SizedBox(width: 8.w),
-
               Text(
                 "Tags",
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -1532,14 +1511,12 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
               ),
             ],
           ),
-
           SizedBox(height: 12.h),
-
           Wrap(
             spacing: 8.w,
             runSpacing: 8.h,
             children: product.tags.map(
-                  (tag) {
+              (tag) {
                 return Chip(
                   label: Text(tag),
                   shape: RoundedRectangleBorder(
@@ -1553,11 +1530,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
       ),
     );
   }
-
-
-
-
-
 }
 
 class OfferWidget extends ConsumerWidget {
@@ -1795,6 +1767,7 @@ class PricingTierWidget extends StatelessWidget {
     );
   }
 }
+
 class AttributesWidget extends StatelessWidget {
   final Map<String, dynamic> attributes;
 

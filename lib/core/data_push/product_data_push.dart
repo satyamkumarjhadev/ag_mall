@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/core/data_push/catalog_seed_data.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/core/data_push/catalog_seed_data.dart';
 
 class ProductDataPush {
   final FirebaseFirestore _firestore;

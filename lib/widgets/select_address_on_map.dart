@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart' as geocoding;
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 class SelectAddressOnMapScreen extends StatefulWidget {
   final double? initialLatitude;

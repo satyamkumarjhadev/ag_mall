@@ -1,5 +1,5 @@
-import 'package:sure_wholesaler/firebase/coupen_firestore_ds.dart';
-import 'package:sure_wholesaler/models/coupon_model.dart';
+import 'package:ag_mall/firebase/coupen_firestore_ds.dart';
+import 'package:ag_mall/models/coupon_model.dart';
 
 abstract class CouponRepository {
   Stream<List<CouponModel>> watchCoupons();

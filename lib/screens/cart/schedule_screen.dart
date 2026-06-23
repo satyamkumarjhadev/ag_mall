@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/screens/cart/repeat_schdule_model.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
 
 class ScheduleScreen extends ConsumerStatefulWidget {
   final RepeatSchedule? initial;

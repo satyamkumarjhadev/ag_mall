@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/firebase/slider_firestore_ds.dart';
-import 'package:sure_wholesaler/models/slider_model.dart';
+import 'package:ag_mall/firebase/slider_firestore_ds.dart';
+import 'package:ag_mall/models/slider_model.dart';
 
 abstract class SliderRepository {
   Stream<List<SliderModel>> getSliders();

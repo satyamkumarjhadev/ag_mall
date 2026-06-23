@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:ag_mall/widgets/select_address_on_map.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,14 +10,13 @@ import 'package:geocoding/geocoding.dart' as geocoding;
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
 
-import 'package:sure_wholesaler/utils/location_base_classes/location_service.dart';
-import 'package:sure_wholesaler/models/address_model.dart';
-import 'package:sure_wholesaler/notifiers/address_notifier.dart';
-import 'package:sure_wholesaler/widgets/select_address_on_map.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import '../models/address_model.dart';
+import '../notifiers/address_notifier.dart';
+import '../utils/location_base_classes/location_service.dart';
+import 'app_loader.dart';
+
+
 
 class AddNewAddressBottomSheet extends ConsumerStatefulWidget {
   const AddNewAddressBottomSheet({super.key});

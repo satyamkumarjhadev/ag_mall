@@ -10,13 +10,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/constants/asset_constants.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/core/services/notification_service.dart';
-import 'package:sure_wholesaler/models/UserModel.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/asset_constants.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/core/services/notification_service.dart';
+import 'package:ag_mall/models/UserModel.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
 
 class UserScreen extends ConsumerStatefulWidget {
   final String mobileNumber;

@@ -1,5 +1,5 @@
-import 'package:sure_wholesaler/firebase/cart_firestore_ds.dart';
-import 'package:sure_wholesaler/models/cart_model.dart';
+import 'package:ag_mall/firebase/cart_firestore_ds.dart';
+import 'package:ag_mall/models/cart_model.dart';
 
 abstract class CartRepository {
   Future<void> addToCart(CartItem cartItem);

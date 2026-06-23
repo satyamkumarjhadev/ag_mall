@@ -1,27 +1,25 @@
-
-
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/models/category_model.dart';
-import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/utils/locationProviders.dart' as loc;
-import 'package:sure_wholesaler/widgets/SlidersWidget.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
-import 'package:sure_wholesaler/notifiers/coupon_notifier.dart';
-import 'package:sure_wholesaler/models/coupon_model.dart';
-import 'package:sure_wholesaler/notifiers/story_notifier.dart';
-import 'package:sure_wholesaler/models/story_item_model.dart';
-import 'package:sure_wholesaler/notifiers/brand_notifier.dart';
-import 'package:sure_wholesaler/models/brand_model.dart';
-import 'package:sure_wholesaler/notifiers/flash_sale_notifier.dart';
-import 'package:sure_wholesaler/notifiers/buy_again_notifier.dart';
-import 'package:sure_wholesaler/notifiers/order_notifier.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart'; 
-import 'package:sure_wholesaler/widgets/image_builder.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/models/category_model.dart';
+import 'package:ag_mall/widgets/Product_Card_Widget.dart';
+import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/utils/locationProviders.dart' as loc;
+import 'package:ag_mall/widgets/SlidersWidget.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/notifiers/coupon_notifier.dart';
+import 'package:ag_mall/models/coupon_model.dart';
+import 'package:ag_mall/notifiers/story_notifier.dart';
+import 'package:ag_mall/models/story_item_model.dart';
+import 'package:ag_mall/notifiers/brand_notifier.dart';
+import 'package:ag_mall/models/brand_model.dart';
+import 'package:ag_mall/notifiers/flash_sale_notifier.dart';
+import 'package:ag_mall/notifiers/buy_again_notifier.dart';
+import 'package:ag_mall/notifiers/order_notifier.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
+import 'package:ag_mall/widgets/image_builder.dart';
 
 class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
   final List<CategoryModel> rootCategories;
@@ -150,9 +148,6 @@ class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
     return '${name.substring(0, maxLen - 1)}…';
   }
 }
-
-
-
 
 class _AllTabIcon extends StatelessWidget {
   final bool isSelected;

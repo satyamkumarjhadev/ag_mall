@@ -1,6 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/app_status.dart';
+import 'package:ag_mall/core/constants/app_status.dart';
 
 /// Action types for slider tap navigation.
 abstract final class SliderActionType {
@@ -98,4 +98,3 @@ class SliderModel {
     return 'SliderModel(id: $id, title: $title, imageUrl: $imageUrl, category: $category, clicks: $clicks, status: $status, startDate: $startDate, endDate: $endDate, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 }
-

@@ -3,9 +3,9 @@ import 'dart:core';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/firebase/category_firestore_ds.dart';
-import 'package:sure_wholesaler/models/category_model.dart';
-import 'package:sure_wholesaler/repositories/category_repository.dart';
+import 'package:ag_mall/firebase/category_firestore_ds.dart';
+import 'package:ag_mall/models/category_model.dart';
+import 'package:ag_mall/repositories/category_repository.dart';
 
 /// Repository provider
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
@@ -83,7 +83,8 @@ final categoryTreeProvider = Provider<List<CategoryModel>>((ref) {
       .toList()
     ..sort((a, b) => (a.sortOrder ?? 0).compareTo(b.sortOrder ?? 0));
 
-  final hasEmbeddedChildren = roots.any((c) => c.children != null && c.children!.isNotEmpty);
+  final hasEmbeddedChildren =
+      roots.any((c) => c.children != null && c.children!.isNotEmpty);
 
   if (hasEmbeddedChildren) {
     return roots
@@ -108,7 +109,9 @@ final categoryTreeProvider = Provider<List<CategoryModel>>((ref) {
   }
 
   final tree = buildTree(roots, 0);
-  return tree.where((r) => r.children != null && r.children!.isNotEmpty).toList();
+  return tree
+      .where((r) => r.children != null && r.children!.isNotEmpty)
+      .toList();
 });
 
 /// Get category by ID
@@ -170,10 +173,12 @@ class CategoryNotifier extends StateNotifier<AsyncValue<List<CategoryModel>>> {
   }
 
   Future<List<CategoryModel>> getSubcategories(String parentId) async {
-    return await _repository.getCategoriesWhere(
-      field: 'parentId',
-      value: parentId,
-    ).first;
+    return await _repository
+        .getCategoriesWhere(
+          field: 'parentId',
+          value: parentId,
+        )
+        .first;
   }
 
   @override

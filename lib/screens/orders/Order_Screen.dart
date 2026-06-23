@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/core/constants/app_status.dart';
-import 'package:sure_wholesaler/core/constants/asset_constants.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/models/order_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/notifiers/order_notifier.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
-import 'package:sure_wholesaler/widgets/image_builder.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_status.dart';
+import 'package:ag_mall/core/constants/asset_constants.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/notifiers/order_notifier.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/image_builder.dart';
 
 final selectedTabProvider =
     StateProvider.autoDispose.family<int, String>((ref, key) => 0);
@@ -94,7 +94,11 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
       ),
       body: ordersAsync.when(
         loading: () => const Center(child: AppLoader()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, stack) {
+          print(e);
+          print(stack);
+          return Center(child: Text('Error: $e'));
+        },
         data: (_) => TabBarView(
           controller: _tabController,
           children: [

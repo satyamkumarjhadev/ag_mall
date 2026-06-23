@@ -1,18 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
-import 'package:sure_wholesaler/models/favorite_item_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
+import 'package:ag_mall/models/favorite_item_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 List<List<T>> _chunks<T>(List<T> list, int size) {
   final result = <List<T>>[];
   for (var i = 0; i < list.length; i += size) {
-    result.add(list.sublist(i, (i + size) > list.length ? list.length : i + size));
+    result.add(
+        list.sublist(i, (i + size) > list.length ? list.length : i + size));
   }
   return result;
 }

@@ -9,15 +9,15 @@
 // import 'package:flutter_screenutil/flutter_screenutil.dart';
 // import 'package:go_router/go_router.dart';
 // import 'package:path/path.dart' as p;
-// import 'package:sure_wholesaler/core/routing/app_routes.dart';
-// import 'package:sure_wholesaler/core/services/app_file_uploader.dart';
-// import 'package:sure_wholesaler/features/business_kyc/models/business_kyc_model.dart';
-// import 'package:sure_wholesaler/features/business_kyc/providers/business_kyc_providers.dart';
-// import 'package:sure_wholesaler/features/business_kyc/screens/kyc_status_screen.dart';
-// import 'package:sure_wholesaler/features/business_kyc/widgets/kyc_text_field.dart';
-// import 'package:sure_wholesaler/utils/location_base_classes/location_service.dart';
-// import 'package:sure_wholesaler/widgets/app_loader.dart';
-// import 'package:sure_wholesaler/widgets/select_address_on_map.dart';
+// import 'package:ag_mall/core/routing/app_routes.dart';
+// import 'package:ag_mall/core/services/app_file_uploader.dart';
+// import 'package:ag_mall/features/business_kyc/models/business_kyc_model.dart';
+// import 'package:ag_mall/features/business_kyc/providers/business_kyc_providers.dart';
+// import 'package:ag_mall/features/business_kyc/screens/kyc_status_screen.dart';
+// import 'package:ag_mall/features/business_kyc/widgets/kyc_text_field.dart';
+// import 'package:ag_mall/utils/location_base_classes/location_service.dart';
+// import 'package:ag_mall/widgets/app_loader.dart';
+// import 'package:ag_mall/widgets/select_address_on_map.dart';
 //
 // class BusinessKycStepperScreen extends ConsumerStatefulWidget {
 //   const BusinessKycStepperScreen({super.key});

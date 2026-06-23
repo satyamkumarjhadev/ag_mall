@@ -1,9 +1,9 @@
-export 'package:sure_wholesaler/models/delivery_model.dart';
+export 'package:ag_mall/models/delivery_model.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
-import 'package:sure_wholesaler/models/inventory_model.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
+import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/models/inventory_model.dart';
 
 /// One tier in wholesale pricing: buy >= [minQty] packs → pay [price] each.
 class PricingTier {

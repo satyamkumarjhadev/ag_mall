@@ -8,12 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/core/services/inapp_messaging_service.dart';
-import 'package:sure_wholesaler/core/services/notification_service.dart';
-import 'package:sure_wholesaler/core/theme/app_theme.dart';
-import 'package:sure_wholesaler/firebase_options.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/core/services/inapp_messaging_service.dart';
+import 'package:ag_mall/core/services/notification_service.dart';
+import 'package:ag_mall/core/theme/app_theme.dart';
+import 'package:ag_mall/firebase_options.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
@@ -60,11 +60,7 @@ Future<void> _bootstrap() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-    await FirebaseAppCheck.instance.activate(
-      providerAndroid: kDebugMode
-          ? const AndroidDebugProvider()
-          : const AndroidPlayIntegrityProvider(),
-    );
+
     if (kDebugMode) debugPrint("Firebase initialized");
   } catch (e) {
     debugPrint("Firebase init error: $e");

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/screens/product/Products_Grid.dart';
-import 'package:sure_wholesaler/widgets/components.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/screens/product/Products_Grid.dart';
+import 'package:ag_mall/widgets/components.dart';
 
 class QuickdeliveryScreen extends ConsumerStatefulWidget {
   const QuickdeliveryScreen({super.key});

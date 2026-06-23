@@ -1,7 +1,7 @@
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HelpAndSupportScreen extends ConsumerStatefulWidget {
@@ -129,8 +129,7 @@ class _HelpAndSupportState extends ConsumerState<HelpAndSupportScreen> {
                     icon: Icons.email,
                     title: "Email",
                     subtitle: AppConfig.supportEmail,
-                    onTap: () =>
-                        _launch('mailto:${AppConfig.supportEmail}'),
+                    onTap: () => _launch('mailto:${AppConfig.supportEmail}'),
                   ),
                 ),
               ],
@@ -215,8 +214,7 @@ class _HelpAndSupportState extends ConsumerState<HelpAndSupportScreen> {
                     icon: Icons.email_outlined,
                     title: AppConfig.supportEmail,
                     subtitle: "Email",
-                    onTap: () =>
-                        _launch('mailto:${AppConfig.supportEmail}'),
+                    onTap: () => _launch('mailto:${AppConfig.supportEmail}'),
                   ),
                   _divider(),
                   _contactTile(
@@ -449,13 +447,14 @@ class _HelpAndSupportState extends ConsumerState<HelpAndSupportScreen> {
             children: [
               CircleAvatar(
                 radius: 24,
-                backgroundColor: theme.colorScheme.primary.withValues(alpha: .1),
+                backgroundColor:
+                    theme.colorScheme.primary.withValues(alpha: .1),
                 child: Icon(icon, color: theme.colorScheme.primary),
               ),
               const SizedBox(height: 12),
               Text(title,
-                  style:
-                      textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  style: textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
               Text(subtitle,
                   textAlign: TextAlign.center,
@@ -476,8 +475,7 @@ class _HelpAndSupportState extends ConsumerState<HelpAndSupportScreen> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ExpansionTile(
         shape: const RoundedRectangleBorder(side: BorderSide.none),
-        title: Text(title,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [Text(body)],
       ),

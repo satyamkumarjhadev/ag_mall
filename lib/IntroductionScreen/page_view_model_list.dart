@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:introduction_screen/introduction_screen.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/constants/asset_constants.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/asset_constants.dart';
 
 List<PageViewModel> pageViewModelList(BuildContext context) {
   final titleStyle = TextStyle(

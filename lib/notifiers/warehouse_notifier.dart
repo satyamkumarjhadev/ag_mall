@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/firebase/warehouse_firestore_ds.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
-import 'package:sure_wholesaler/repositories/warehouse_repository.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_manager.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_utils.dart';
+import 'package:ag_mall/firebase/warehouse_firestore_ds.dart';
+import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
+import 'package:ag_mall/repositories/warehouse_repository.dart';
+import 'package:ag_mall/utils/location_base_classes/location_manager.dart';
+import 'package:ag_mall/utils/location_base_classes/location_utils.dart';
 
 final warehouseRepositoryProvider = Provider<WarehouseRepository>((ref) {
   return WarehouseRepositoryImpl(WarehouseFirestoreDsImpl());

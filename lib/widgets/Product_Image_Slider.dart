@@ -1,11 +1,11 @@
-import 'package:sure_wholesaler/widgets/app_shimmer.dart';
+import 'package:ag_mall/widgets/app_shimmer.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/utils/image_url_utils.dart';
-import 'package:sure_wholesaler/widgets/Image_Preview_Screen.dart';
+import 'package:ag_mall/utils/image_url_utils.dart';
+import 'package:ag_mall/widgets/Image_Preview_Screen.dart';
 
 class ProductImageSlider extends StatefulWidget {
   final List<String> imageUrls;

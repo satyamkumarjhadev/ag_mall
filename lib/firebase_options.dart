@@ -4,10 +4,23 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
+/// Default [FirebaseOptions] for use with your Firebase apps.
+///
+/// Example:
+/// ```dart
+/// import 'firebase_options.dart';
+/// // ...
+/// await Firebase.initializeApp(
+///   options: DefaultFirebaseOptions.currentPlatform,
+/// );
+/// ```
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return web;
+      throw UnsupportedError(
+        'DefaultFirebaseOptions have not been configured for web - '
+        'you can reconfigure this by running the FlutterFire CLI again.',
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -15,9 +28,15 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        return macos;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for macos - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.windows:
-        return windows;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for windows - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -30,49 +49,20 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDff_RvViCOeTeIMbfqYmxXAOm6krxirV8',
-    appId: '1:764908518185:web:6fb723fb35d87ae82dd538',
-    messagingSenderId: '764908518185',
-    projectId: 'surewholesaler-ab295',
-    authDomain: 'surewholesaler-ab295.firebaseapp.com',
-    storageBucket: 'surewholesaler-ab295.firebasestorage.app',
-    measurementId: 'G-SDZVH51SN2',
-  );
-
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyB7iapu7i4rVSS1FmQatKhw41dSkpP5njg',
-    appId: '1:764908518185:android:9aa949f03ef25a612dd538',
-    messagingSenderId: '764908518185',
-    projectId: 'surewholesaler-ab295',
-    storageBucket: 'surewholesaler-ab295.firebasestorage.app',
+    apiKey: 'AIzaSyCapy2_tqDgwcJvPFrTcG8YcycA6O_j5Vg',
+    appId: '1:299553984998:android:cd2c086e03adc9574f4627',
+    messagingSenderId: '299553984998',
+    projectId: 'agarwal-store-6bb9d',
+    storageBucket: 'agarwal-store-6bb9d.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBZayUUYot5sU_aFBOa5cT1MjcNJV4B7ZE',
-    appId: '1:764908518185:ios:090e171f121cbe902dd538',
-    messagingSenderId: '764908518185',
-    projectId: 'surewholesaler-ab295',
-    storageBucket: 'surewholesaler-ab295.firebasestorage.app',
-    iosBundleId: 'com.example.sureWholesaller2',
-  );
-
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBZayUUYot5sU_aFBOa5cT1MjcNJV4B7ZE',
-    appId: '1:764908518185:ios:090e171f121cbe902dd538',
-    messagingSenderId: '764908518185',
-    projectId: 'surewholesaler-ab295',
-    storageBucket: 'surewholesaler-ab295.firebasestorage.app',
-    iosBundleId: 'com.example.sureWholesaller2',
-  );
-
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDff_RvViCOeTeIMbfqYmxXAOm6krxirV8',
-    appId: '1:764908518185:web:44444789776f1ae92dd538',
-    messagingSenderId: '764908518185',
-    projectId: 'surewholesaler-ab295',
-    authDomain: 'surewholesaler-ab295.firebaseapp.com',
-    storageBucket: 'surewholesaler-ab295.firebasestorage.app',
-    measurementId: 'G-S6NM20E7PL',
+    apiKey: 'AIzaSyDZtV7pSmg6Ud0M7cGjBoo17jKATYsJy9g',
+    appId: '1:299553984998:ios:4bab8a63324cc0934f4627',
+    messagingSenderId: '299553984998',
+    projectId: 'agarwal-store-6bb9d',
+    storageBucket: 'agarwal-store-6bb9d.firebasestorage.app',
+    iosBundleId: 'com.agarwal.store',
   );
 }

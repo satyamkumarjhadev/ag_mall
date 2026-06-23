@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:sure_wholesaler/models/address_model.dart';
+import 'package:ag_mall/models/address_model.dart';
 
 /// Represents a location with coordinates and address information
 class LocationData {

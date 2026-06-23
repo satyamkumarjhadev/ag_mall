@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/core/theme/theme_extension.dart';
-import 'package:sure_wholesaler/notifiers/brand_notifier.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
-import 'package:sure_wholesaler/widgets/components.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/core/theme/theme_extension.dart';
+import 'package:ag_mall/notifiers/brand_notifier.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/components.dart';
 
 class BrandsScreen extends ConsumerStatefulWidget {
   const BrandsScreen({super.key});

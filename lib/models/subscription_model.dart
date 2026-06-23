@@ -1,11 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/app_status.dart';
-import 'package:sure_wholesaler/models/UserModel.dart';
-import 'package:sure_wholesaler/models/address_model.dart';
-import 'package:sure_wholesaler/models/order_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
-import 'package:sure_wholesaler/screens/cart/repeat_schdule_model.dart';
+import 'package:ag_mall/core/constants/app_status.dart';
+import 'package:ag_mall/models/UserModel.dart';
+import 'package:ag_mall/models/address_model.dart';
+import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
+import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
 
 /// A subscription document stored in eco_subscriptions.
 ///
@@ -72,7 +72,6 @@ class SubscriptionModel {
     this.lastOrderCreatedAt,
     required this.subtotal,
     this.discount = 0,
-  
     this.deliveryCharge = 0,
     required this.total,
     this.appliedCouponCode,

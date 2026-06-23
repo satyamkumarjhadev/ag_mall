@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:sure_wholesaler/notifiers/order_notifier.dart';
-import 'package:sure_wholesaler/screens/orders/order_detail_screen.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/notifiers/order_notifier.dart';
+import 'package:ag_mall/screens/orders/order_detail_screen.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 /// Wrapper screen that loads an order by ID and displays [OrderDetailScreen].
 /// Used for notification tap navigation where only the orderId is available.
@@ -68,4 +68,3 @@ class OrderDetailByIdScreen extends ConsumerWidget {
     );
   }
 }
-

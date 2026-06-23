@@ -1,7 +1,7 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
 
 class FavoriteProductsModel implements FirestoreModel {
   @override

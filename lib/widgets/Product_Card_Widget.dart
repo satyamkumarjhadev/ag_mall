@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/widgets/Product_Image_Slider.dart';
-import 'package:sure_wholesaler/widgets/image_builder.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/widgets/Product_Image_Slider.dart';
+import 'package:ag_mall/widgets/image_builder.dart';
 
 enum ProductCardLayout { grid, list }
 
@@ -184,22 +184,28 @@ class _GridProductCard extends StatelessWidget {
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Row(
-                                children: product.tags.take(2).map((tag) => Container(
-                                  margin: EdgeInsets.only(right: 4.w),
-                                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
-                                  decoration: BoxDecoration(
-                                    color: scheme.primary.withValues(alpha: 0.08),
-                                    borderRadius: BorderRadius.circular(4.r),
-                                  ),
-                                  child: Text(
-                                    tag,
-                                    style: TextStyle(
-                                      fontSize: 8.sp,
-                                      color: scheme.primary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                )).toList(),
+                                children: product.tags
+                                    .take(2)
+                                    .map((tag) => Container(
+                                          margin: EdgeInsets.only(right: 4.w),
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 4.w, vertical: 1.h),
+                                          decoration: BoxDecoration(
+                                            color: scheme.primary
+                                                .withValues(alpha: 0.08),
+                                            borderRadius:
+                                                BorderRadius.circular(4.r),
+                                          ),
+                                          child: Text(
+                                            tag,
+                                            style: TextStyle(
+                                              fontSize: 8.sp,
+                                              color: scheme.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ))
+                                    .toList(),
                               ),
                             ),
                           ],
@@ -368,7 +374,8 @@ class _ListProductCard extends StatelessWidget {
                     width: 85.w,
                     height: 85.w,
                     decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                      color:
+                          scheme.surfaceContainerHighest.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(16.r),
                     ),
                     child: product.imageUrls.isNotEmpty
@@ -411,7 +418,8 @@ class _ListProductCard extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w, vertical: 4.h),
                               decoration: BoxDecoration(
                                 color: scheme.primary.withValues(alpha: 0.06),
                                 borderRadius: BorderRadius.circular(6.r),
@@ -427,21 +435,25 @@ class _ListProductCard extends StatelessWidget {
                               ),
                             ),
                             ...product.tags.take(3).map((tag) => Container(
-                              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
-                              decoration: BoxDecoration(
-                                color: scheme.secondaryContainer.withValues(alpha: 0.4),
-                                borderRadius: BorderRadius.circular(6.r),
-                                border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.3)),
-                              ),
-                              child: Text(
-                                tag,
-                                style: TextStyle(
-                                  fontSize: 8.sp,
-                                  color: scheme.onSecondaryContainer,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            )),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 6.w, vertical: 3.h),
+                                  decoration: BoxDecoration(
+                                    color: scheme.secondaryContainer
+                                        .withValues(alpha: 0.4),
+                                    borderRadius: BorderRadius.circular(6.r),
+                                    border: Border.all(
+                                        color: scheme.outlineVariant
+                                            .withValues(alpha: 0.3)),
+                                  ),
+                                  child: Text(
+                                    tag,
+                                    style: TextStyle(
+                                      fontSize: 8.sp,
+                                      color: scheme.onSecondaryContainer,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                )),
                           ],
                         ),
                       ],
@@ -472,7 +484,8 @@ class _ListProductCard extends StatelessWidget {
                                 '₹${mrp.toStringAsFixed(2)}',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   decoration: TextDecoration.lineThrough,
-                                  color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
+                                  color: scheme.onSurfaceVariant
+                                      .withValues(alpha: 0.5),
                                 ),
                               ),
                           ],
@@ -498,7 +511,8 @@ class _ListProductCard extends StatelessWidget {
                 ],
               ],
             ),
-            if (trailing != null || (variant != null && variant!.pricingTiers.isNotEmpty))
+            if (trailing != null ||
+                (variant != null && variant!.pricingTiers.isNotEmpty))
               Padding(
                 padding: EdgeInsets.only(top: 12.h),
                 child: Row(
@@ -506,13 +520,14 @@ class _ListProductCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Expanded(
-                      child: (variant != null && variant!.pricingTiers.isNotEmpty)
-                          ? PricingTierList(
-                              pricingTiers: variant!.pricingTiers,
-                              quantity: quantity ?? 0,
-                              onTierSelected: onTierSelected,
-                            )
-                          : const SizedBox.shrink(),
+                      child:
+                          (variant != null && variant!.pricingTiers.isNotEmpty)
+                              ? PricingTierList(
+                                  pricingTiers: variant!.pricingTiers,
+                                  quantity: quantity ?? 0,
+                                  onTierSelected: onTierSelected,
+                                )
+                              : const SizedBox.shrink(),
                     ),
                     if (trailing != null) ...[
                       SizedBox(width: 12.w),
@@ -526,9 +541,7 @@ class _ListProductCard extends StatelessWidget {
       ),
     );
   }
-
- }
-
+}
 
 class PricingTierList extends StatefulWidget {
   final List<PricingTier> pricingTiers;
@@ -545,7 +558,6 @@ class PricingTierList extends StatefulWidget {
   @override
   State<PricingTierList> createState() => _PricingTierListState();
 }
-
 
 class _PricingTierListState extends State<PricingTierList> {
   @override
@@ -577,15 +589,18 @@ class _PricingTierListState extends State<PricingTierList> {
             decoration: BoxDecoration(
               color: isSelected
                   ? theme.colorScheme.primary
-                  : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                  : theme.colorScheme.surfaceContainerHighest
+                      .withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(8.r),
-              boxShadow: isSelected ? [
-                BoxShadow(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                )
-              ] : null,
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      )
+                    ]
+                  : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -594,7 +609,9 @@ class _PricingTierListState extends State<PricingTierList> {
                   "${tier.minQty}+",
                   style: theme.textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.w900,
-                    color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.primary,
+                    color: isSelected
+                        ? theme.colorScheme.onPrimary
+                        : theme.colorScheme.primary,
                   ),
                 ),
                 SizedBox(width: 6.w),
@@ -602,7 +619,9 @@ class _PricingTierListState extends State<PricingTierList> {
                   "₹${tier.price.toStringAsFixed(0)}",
                   style: theme.textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.w900,
-                    color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                    color: isSelected
+                        ? theme.colorScheme.onPrimary
+                        : theme.colorScheme.onSurface,
                   ),
                 ),
               ],

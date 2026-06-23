@@ -6,24 +6,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/src/framework.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/services/warehouse_service.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_models.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_service.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/services/warehouse_service.dart';
+import 'package:ag_mall/utils/location_base_classes/location_models.dart';
+import 'package:ag_mall/utils/location_base_classes/location_service.dart';
 
-import 'package:sure_wholesaler/models/UserModel.dart';
-import 'package:sure_wholesaler/models/address_model.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/address_notifier.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
-import 'package:sure_wholesaler/models/order_summary_args.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_utils.dart';
-import 'package:sure_wholesaler/widgets/AddNewAddressBottomSheet.dart';
-import 'package:sure_wholesaler/screens/cart/repeat_schdule_model.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
-import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
+import 'package:ag_mall/models/UserModel.dart';
+import 'package:ag_mall/models/address_model.dart';
+import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/address_notifier.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
+import 'package:ag_mall/models/order_summary_args.dart';
+import 'package:ag_mall/utils/location_base_classes/location_utils.dart';
+import 'package:ag_mall/widgets/AddNewAddressBottomSheet.dart';
+import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 
 // ... imports stay the same
 
@@ -168,7 +168,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           SliverAppBar(
             title: Text(
               "Delivery Address",
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+              style: theme.textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w900,
+                color: AppColors.onBrand
+              ),
             ),
             centerTitle: true,
             floating: true,
@@ -188,7 +191,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.1)),
+                    border: Border.all(
+                        color:
+                            theme.colorScheme.primary.withValues(alpha: 0.1)),
                   ),
                   child: Row(
                     children: [
@@ -197,7 +202,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               width: 20.w,
                               height: 20.w,
                               child: const AppLoader(strokeWidth: 2))
-                          : Icon(Icons.my_location_rounded, color: theme.colorScheme.primary),
+                          : Icon(Icons.my_location_rounded,
+                              color: theme.colorScheme.primary),
                       SizedBox(width: 12.w),
                       Text(
                         "Use Current GPS Location",
@@ -208,7 +214,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         ),
                       ),
                       const Spacer(),
-                      Icon(Icons.chevron_right_rounded, color: theme.colorScheme.primary, size: 20.sp),
+                      Icon(Icons.chevron_right_rounded,
+                          color: theme.colorScheme.primary, size: 20.sp),
                     ],
                   ),
                 ),
@@ -244,13 +251,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   SizedBox(width: 10.w),
                   Text(
                     "Saved Addresses",
-                    style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w900, letterSpacing: -0.2),
+                    style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.2),
                   ),
                   const Spacer(),
                   TextButton.icon(
                     onPressed: () => _openAddAddressSheet(context),
                     icon: const Icon(Icons.add_circle_outline_rounded),
-                    label: const Text("ADD NEW", style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                    label: const Text("ADD NEW",
+                        style: TextStyle(
+                            fontWeight: FontWeight.w900, letterSpacing: 0.5)),
                   ),
                 ],
               ),
@@ -306,7 +318,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final user = ref.watch(userProvider).value;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, MediaQuery.of(context).padding.bottom + 12.h),
+      padding: EdgeInsets.fromLTRB(
+          16.w, 12.h, 16.w, MediaQuery.of(context).padding.bottom + 12.h),
       decoration: BoxDecoration(
         color: scheme.surface,
         boxShadow: [
@@ -322,7 +335,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         width: double.infinity,
         height: 54.h,
         child: ElevatedButton(
-          onPressed: canProceed ? () => _handleCheckout(addressesAsync, user!) : null,
+          onPressed:
+              canProceed ? () => _handleCheckout(addressesAsync, user!) : null,
           style: ElevatedButton.styleFrom(
             backgroundColor: scheme.primary,
             foregroundColor: scheme.onPrimary,
@@ -333,7 +347,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           ),
           child: Text(
             "CONTINUE TO SUMMARY",
-            style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+            style: TextStyle(
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.5),
           ),
         ),
       ),
@@ -509,10 +526,14 @@ class _AddressTile extends StatelessWidget {
       duration: const Duration(milliseconds: 250),
       margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: isSelected ? scheme.primary.withValues(alpha: 0.04) : scheme.surface,
+        color: isSelected
+            ? scheme.primary.withValues(alpha: 0.04)
+            : scheme.surface,
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
-          color: isSelected ? scheme.primary : scheme.outlineVariant.withValues(alpha: 0.5),
+          color: isSelected
+              ? scheme.primary
+              : scheme.outlineVariant.withValues(alpha: 0.5),
           width: isSelected ? 2 : 1,
         ),
         boxShadow: isSelected
@@ -563,7 +584,8 @@ class _AddressTile extends StatelessWidget {
                           address.name,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w900,
-                            color: isSelected ? scheme.primary : scheme.onSurface,
+                            color:
+                                isSelected ? scheme.primary : scheme.onSurface,
                           ),
                         ),
                         const Spacer(),
@@ -587,13 +609,18 @@ class _AddressTile extends StatelessWidget {
                       Row(
                         children: [
                           Icon(Icons.phone_in_talk_rounded,
-                              size: 14.sp, color: isSelected ? scheme.primary : scheme.onSurfaceVariant),
+                              size: 14.sp,
+                              color: isSelected
+                                  ? scheme.primary
+                                  : scheme.onSurfaceVariant),
                           SizedBox(width: 6.w),
                           Text(
                             address.phone,
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
+                              color: isSelected
+                                  ? scheme.primary
+                                  : scheme.onSurfaceVariant,
                             ),
                           ),
                         ],

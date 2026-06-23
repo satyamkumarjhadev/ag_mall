@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/firebase/subscription_firestore_ds.dart';
-import 'package:sure_wholesaler/models/subscription_model.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/firebase/subscription_firestore_ds.dart';
+import 'package:ag_mall/models/subscription_model.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 class SubscriptionDetail extends ConsumerWidget {
   final String subscriptionId;
@@ -118,8 +118,8 @@ class SubscriptionDetail extends ConsumerWidget {
                       _BillRow("Subtotal", subscription.subtotal),
                       _BillRow("Discount", -subscription.discount),
                       _BillRow("Delivery", subscription.deliveryCharge),
-                      _BillRow(
-                          "Platform Fee", subscription.taxConfig.platformCharge),
+                      _BillRow("Platform Fee",
+                          subscription.taxConfig.platformCharge),
                       _BillRow(
                           "Handling", subscription.taxConfig.handlingCharge),
                       const Divider(),

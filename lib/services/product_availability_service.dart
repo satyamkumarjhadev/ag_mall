@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/repositories/product_repository.dart';
-import 'package:sure_wholesaler/services/warehouse_service.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_manager.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/repositories/product_repository.dart';
+import 'package:ag_mall/services/warehouse_service.dart';
+import 'package:ag_mall/utils/location_base_classes/location_manager.dart';
 
 /// Service for filtering product availability based on warehouse location and delivery constraints
 class ProductAvailabilityService {
@@ -22,9 +22,7 @@ class ProductAvailabilityService {
   }) async {
     // Find nearest warehouse
     final nearestWarehouse = userLat != null && userLng != null
-        ? await _warehouseService
-            .streamNearestWarehouse(userLat, userLng)
-            .first
+        ? await _warehouseService.streamNearestWarehouse(userLat, userLng).first
         : null;
 
     if (nearestWarehouse == null) {
@@ -71,9 +69,8 @@ class ProductAvailabilityService {
     if (userLat == null || userLng == null) return [];
 
     // Get all warehouses in range
-    final warehousesInRange = await _warehouseService
-        .streamWarehousesInRange(userLat, userLng)
-        .first;
+    final warehousesInRange =
+        await _warehouseService.streamWarehousesInRange(userLat, userLng).first;
 
     // Filter warehouses that have the product available for the delivery type
     final availableWarehouses = <WarehouseDistance>[];
@@ -106,9 +103,8 @@ class ProductAvailabilityService {
     if (userLat == null || userLng == null) return false;
 
     // Find nearest warehouse
-    final nearestWarehouse = await _warehouseService
-        .streamNearestWarehouse(userLat, userLng)
-        .first;
+    final nearestWarehouse =
+        await _warehouseService.streamNearestWarehouse(userLat, userLng).first;
 
     if (nearestWarehouse == null) return false;
 

@@ -6,10 +6,10 @@
 // import 'package:flutter_screenutil/flutter_screenutil.dart';
 // import 'package:go_router/go_router.dart';
 // import 'package:intl/intl.dart';
-// import 'package:sure_wholesaler/core/routing/app_routes.dart';
-// import 'package:sure_wholesaler/features/business_kyc/models/business_kyc_model.dart';
-// import 'package:sure_wholesaler/features/business_kyc/providers/business_kyc_providers.dart';
-// import 'package:sure_wholesaler/models/UserModel.dart';
+// import 'package:ag_mall/core/routing/app_routes.dart';
+// import 'package:ag_mall/features/business_kyc/models/business_kyc_model.dart';
+// import 'package:ag_mall/features/business_kyc/providers/business_kyc_providers.dart';
+// import 'package:ag_mall/models/UserModel.dart';
 //
 // class KycStatusScreen extends ConsumerWidget {
 //   final UserModel user;

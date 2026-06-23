@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/models/story_item_model.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/repositories/story_repository.dart';
+import 'package:ag_mall/models/story_item_model.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/repositories/story_repository.dart';
 
 final storyRepositoryProvider = Provider<StoryRepository>((ref) {
   return StoryRepositoryImpl(ref.read(productRepositoryProvider));

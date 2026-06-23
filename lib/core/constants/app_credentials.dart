@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
 
 class AppCredentials {
   final String googleMapApiKey;

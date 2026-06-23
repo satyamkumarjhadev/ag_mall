@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:sure_wholesaler/firebase/user_firestore_ds.dart';
-import 'package:sure_wholesaler/models/UserModel.dart';
+import 'package:ag_mall/firebase/user_firestore_ds.dart';
+import 'package:ag_mall/models/UserModel.dart';
 
 abstract class UserRepository {
   /// Get user by ID

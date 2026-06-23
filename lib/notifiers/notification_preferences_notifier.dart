@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/models/notification_preferences_model.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/models/notification_preferences_model.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
 
 final notificationPreferencesProvider = AsyncNotifierProvider<
     NotificationPreferencesNotifier, NotificationPreferencesModel>(
@@ -22,8 +22,7 @@ class NotificationPreferencesNotifier
         .get();
 
     final data = doc.data();
-    if (data == null ||
-        data[FirestoreFields.notificationPreferences] == null) {
+    if (data == null || data[FirestoreFields.notificationPreferences] == null) {
       return const NotificationPreferencesModel();
     }
 

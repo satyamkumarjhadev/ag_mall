@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
-import 'package:sure_wholesaler/core/data_push/brand_data_push.dart';
-import 'package:sure_wholesaler/core/data_push/cart_data_push.dart';
-import 'package:sure_wholesaler/core/data_push/categoty_data_push.dart';
-import 'package:sure_wholesaler/core/data_push/coupon_data_push.dart';
-import 'package:sure_wholesaler/core/data_push/inventory_data_push.dart';
-import 'package:sure_wholesaler/core/data_push/product_data_push.dart';
-import 'package:sure_wholesaler/core/data_push/slider_data_push.dart';
-import 'package:sure_wholesaler/core/data_push/stock_alert_data_push.dart'; 
-import 'package:sure_wholesaler/core/data_push/warehouse_data_push.dart';
+import 'package:ag_mall/core/data_push/brand_data_push.dart';
+import 'package:ag_mall/core/data_push/cart_data_push.dart';
+import 'package:ag_mall/core/data_push/categoty_data_push.dart';
+import 'package:ag_mall/core/data_push/coupon_data_push.dart';
+import 'package:ag_mall/core/data_push/inventory_data_push.dart';
+import 'package:ag_mall/core/data_push/product_data_push.dart';
+import 'package:ag_mall/core/data_push/slider_data_push.dart';
+import 'package:ag_mall/core/data_push/stock_alert_data_push.dart'; 
+import 'package:ag_mall/core/data_push/warehouse_data_push.dart';
 
 class Pushandcleardata {
   Future<void> pushandcleardata() async {

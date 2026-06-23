@@ -1,5 +1,5 @@
-import 'package:sure_wholesaler/firebase/address_firestore_ds.dart';
-import 'package:sure_wholesaler/models/address_model.dart';
+import 'package:ag_mall/firebase/address_firestore_ds.dart';
+import 'package:ag_mall/models/address_model.dart';
 
 abstract class AddressRepository {
   Future<String> saveAddress(UserAddressModel address);

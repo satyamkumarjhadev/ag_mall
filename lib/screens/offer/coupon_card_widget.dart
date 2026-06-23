@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/models/coupon_model.dart';
+import 'package:ag_mall/models/coupon_model.dart';
 
 class CouponCardWidget extends StatelessWidget {
   final CouponModel coupon;

@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
 
 class FavoriteItemModel implements FirestoreModel {
   @override

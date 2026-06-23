@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/screens/cart/repeat_schdule_model.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
 
 class RepeatScheduleCard extends StatelessWidget {
   final RepeatSchedule schedule;
@@ -120,7 +120,8 @@ class RepeatScheduleCard extends StatelessWidget {
                 // Time highlight
                 Row(
                   children: [
-                    const Icon(Icons.access_time, size: 14, color: AppColors.grey500),
+                    const Icon(Icons.access_time,
+                        size: 14, color: AppColors.grey500),
                     const SizedBox(width: 4),
                     Text(
                       time,

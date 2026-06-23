@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "764908518185",
-    "project_id": "surewholesaler-ab295",
-    "storage_bucket": "surewholesaler-ab295.firebasestorage.app"
+    "project_number": "299553984998",
+    "project_id": "agarwal-store-6bb9d",
+    "storage_bucket": "agarwal-store-6bb9d.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:764908518185:android:9aa949f03ef25a612dd538",
+        "mobilesdk_app_id": "1:299553984998:android:cd2c086e03adc9574f4627",
         "android_client_info": {
-          "package_name": "com.surewholesaler.app"
+          "package_name": "com.agarwal.store"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyB7iapu7i4rVSS1FmQatKhw41dSkpP5njg"
+          "current_key": "AIzaSyCapy2_tqDgwcJvPFrTcG8YcycA6O_j5Vg"
         }
       ],
       "services": {

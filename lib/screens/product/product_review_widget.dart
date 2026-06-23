@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/constants/app_debug.dart';
-import 'package:sure_wholesaler/notifiers/product_review_notifier.dart';
-import 'package:sure_wholesaler/screens/product/product_review_model.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_debug.dart';
+import 'package:ag_mall/notifiers/product_review_notifier.dart';
+import 'package:ag_mall/screens/product/product_review_model.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 class ProductReviewWidget extends ConsumerStatefulWidget {
   final String productId;
@@ -188,4 +188,3 @@ class _ProductReviewWidgetState extends ConsumerState<ProductReviewWidget> {
     );
   }
 }
-

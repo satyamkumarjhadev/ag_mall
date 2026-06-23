@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/models/stock_alert_model.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/notifiers/stock_alert_notifier.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/models/stock_alert_model.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/notifiers/stock_alert_notifier.dart';
 import 'package:intl/intl.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 class StockAlertScreen extends ConsumerStatefulWidget {
   const StockAlertScreen({super.key});
@@ -22,7 +22,7 @@ class _StockAlertScreenState extends ConsumerState<StockAlertScreen> {
     final theme = Theme.of(context);
     final alertsState = ref.watch(userStockAlertsProvider);
 
-    return Scaffold( 
+    return Scaffold(
       appBar: AppBar(
         backgroundColor: theme.primaryColor,
         title: const Text('Stock Alerts'),
@@ -241,4 +241,3 @@ class _StockAlertScreenState extends ConsumerState<StockAlertScreen> {
     }
   }
 }
-

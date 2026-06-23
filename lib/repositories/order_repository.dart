@@ -1,5 +1,5 @@
-import 'package:sure_wholesaler/firebase/order_firestore_ds.dart';
-import 'package:sure_wholesaler/models/order_model.dart';
+import 'package:ag_mall/firebase/order_firestore_ds.dart';
+import 'package:ag_mall/models/order_model.dart';
 
 abstract class OrderRepository {
   /// Create a new order and return document ID

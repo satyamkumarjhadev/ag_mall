@@ -1,5 +1,5 @@
 // import 'package:flutter/material.dart';
-// import 'package:sure_wholesaler/core/constants/app_constants.dart';
+// import 'package:ag_mall/core/constants/app_constants.dart';
 // import '../auth/login_screen.dart';
 //
 // class SplashScreen extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:sure_wholesaler/models/stock_alert_model.dart';
+import 'package:ag_mall/models/stock_alert_model.dart';
 
 abstract class StockAlertRepository {
   /// Subscribe user for stock alert
@@ -54,7 +54,7 @@ class StockAlertRepositoryImpl implements StockAlertRepository {
         }).toList();
       });
     } catch (e) {
-   if (kDebugMode == true)     debugPrint('Stream setup failed: $e');
+      if (kDebugMode == true) debugPrint('Stream setup failed: $e');
       return Stream.value([]);
     }
   }
@@ -75,7 +75,7 @@ class StockAlertRepositoryImpl implements StockAlertRepository {
             .toList();
       });
     } catch (e) {
-    if (kDebugMode == true)       debugPrint('Get user alerts failed: $e');
+      if (kDebugMode == true) debugPrint('Get user alerts failed: $e');
       return Stream.value([]);
     }
   }
@@ -97,7 +97,7 @@ class StockAlertRepositoryImpl implements StockAlertRepository {
 
       return query.docs.isNotEmpty;
     } catch (e) {
- if (kDebugMode == true)          debugPrint('Check subscription failed: $e');
+      if (kDebugMode == true) debugPrint('Check subscription failed: $e');
       return false;
     }
   }
@@ -112,7 +112,7 @@ class StockAlertRepositoryImpl implements StockAlertRepository {
 
       return true;
     } catch (e) {
-  if (kDebugMode == true)         debugPrint('Subscribe stock alert failed: $e');
+      if (kDebugMode == true) debugPrint('Subscribe stock alert failed: $e');
       return false;
     }
   }
@@ -137,7 +137,7 @@ class StockAlertRepositoryImpl implements StockAlertRepository {
 
       return true;
     } catch (e) {
-if (kDebugMode == true)           debugPrint('Unsubscribe stock alert failed: $e');
+      if (kDebugMode == true) debugPrint('Unsubscribe stock alert failed: $e');
       return false;
     }
   }
@@ -153,7 +153,8 @@ if (kDebugMode == true)           debugPrint('Unsubscribe stock alert failed: $e
 
       return true;
     } catch (e) {
-    if (kDebugMode == true)       debugPrint('Mark stock alert notified failed: $e');
+      if (kDebugMode == true)
+        debugPrint('Mark stock alert notified failed: $e');
       return false;
     }
   }

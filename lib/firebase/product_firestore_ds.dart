@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
+import 'package:ag_mall/core/constants/collections.dart';
 
 abstract class ProductFirestoreDs {
   Stream<List<Map<String, dynamic>>> getProducts();

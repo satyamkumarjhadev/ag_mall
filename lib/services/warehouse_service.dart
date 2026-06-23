@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_manager.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_utils.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
+import 'package:ag_mall/utils/location_base_classes/location_manager.dart';
+import 'package:ag_mall/utils/location_base_classes/location_utils.dart';
 
 class WarehouseService {
   final FirestoreRepository<Warehouse> _repo = FirestoreRepository(

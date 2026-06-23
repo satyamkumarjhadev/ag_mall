@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/firebase/user_firestore_ds.dart';
-import 'package:sure_wholesaler/models/UserModel.dart';
-import 'package:sure_wholesaler/repositories/user_repository.dart';
+import 'package:ag_mall/firebase/user_firestore_ds.dart';
+import 'package:ag_mall/models/UserModel.dart';
+import 'package:ag_mall/repositories/user_repository.dart';
 
 /// Repository provider
 final userRepositoryProvider = Provider<UserRepository>((ref) {

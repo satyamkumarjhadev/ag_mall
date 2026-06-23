@@ -9,10 +9,10 @@ import 'dart:async';
 // import 'package:go_router/go_router.dart';
 // import 'package:loading_animation_widget/loading_animation_widget.dart';
 
-// import 'package:sure_wholesaler/core/constants/app_constants.dart';
-// import 'package:sure_wholesaler/core/constants/asset_constants.dart';
-// import 'package:sure_wholesaler/core/services/notification_service.dart';
-// import 'package:sure_wholesaler/core/routing/app_routes.dart';
+// import 'package:ag_mall/core/constants/app_constants.dart';
+// import 'package:ag_mall/core/constants/asset_constants.dart';
+// import 'package:ag_mall/core/services/notification_service.dart';
+// import 'package:ag_mall/core/routing/app_routes.dart';
 
 // class OTPVerificationScreen extends StatefulWidget {
 //   final String mobileNumber;
@@ -339,10 +339,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:flutter_animate/flutter_animate.dart'; // Add this package
 
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/constants/asset_constants.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/core/services/notification_service.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/asset_constants.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/core/services/notification_service.dart';
 
 class OTPVerificationScreen extends StatefulWidget {
   final String mobileNumber;
@@ -626,7 +626,7 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
         ),
         onPressed: _isLoading ? null : _verifyOTP,
         child: _isLoading
-            ?  FadeShimmer.round(
+            ? FadeShimmer.round(
                 size: 24,
                 baseColor: Colors.white30,
                 highlightColor: Colors.white70,
@@ -697,7 +697,7 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
     return Column(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular( 100.r),
+          borderRadius: BorderRadius.circular(100.r),
           child: Image.asset(
             AssetConstants.appLogoCleanBg,
             width: 200.w,

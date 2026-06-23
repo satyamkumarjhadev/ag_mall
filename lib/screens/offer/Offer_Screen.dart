@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:sure_wholesaler/notifiers/coupon_notifier.dart';
-import 'package:sure_wholesaler/screens/offer/coupon_card_widget.dart';
+import 'package:ag_mall/notifiers/coupon_notifier.dart';
+import 'package:ag_mall/screens/offer/coupon_card_widget.dart';
 
 class OfferScreen extends ConsumerWidget {
   const OfferScreen({super.key});
@@ -13,7 +13,7 @@ class OfferScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final couponAsync = ref.watch(couponsStreamProvider);
 
-    return Scaffold( 
+    return Scaffold(
       appBar: AppBar(
         title: const Text('Offers & Coupons'),
         centerTitle: true,

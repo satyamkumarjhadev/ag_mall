@@ -1,5 +1,5 @@
-import 'package:sure_wholesaler/firebase/variant_firestore_ds.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
+import 'package:ag_mall/firebase/variant_firestore_ds.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
 
 abstract class VariantRepository {
   Stream<List<PackVariant>> getVariantsByProduct(String productId);

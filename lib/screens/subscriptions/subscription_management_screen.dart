@@ -4,18 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/core/constants/app_status.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/features/invoicePdfService/InvoicePdfService.dart';
-import 'package:sure_wholesaler/models/order_model.dart';
-import 'package:sure_wholesaler/models/subscription_model.dart';
-import 'package:sure_wholesaler/notifiers/order_notifier.dart';
-import 'package:sure_wholesaler/notifiers/subscription_notifier.dart';
-import 'package:sure_wholesaler/screens/cart/repeat_schedule_card.dart';
-import 'package:sure_wholesaler/screens/orders/Order_Screen.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
-import 'package:sure_wholesaler/widgets/image_builder.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_status.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/features/invoicePdfService/InvoicePdfService.dart';
+import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/models/subscription_model.dart';
+import 'package:ag_mall/notifiers/order_notifier.dart';
+import 'package:ag_mall/notifiers/subscription_notifier.dart';
+import 'package:ag_mall/screens/cart/repeat_schedule_card.dart';
+import 'package:ag_mall/screens/orders/Order_Screen.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/image_builder.dart';
 
 class SubscriptionManagementScreen extends ConsumerStatefulWidget {
   const SubscriptionManagementScreen({

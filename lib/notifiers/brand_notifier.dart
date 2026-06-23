@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/models/brand_model.dart';
-import 'package:sure_wholesaler/repositories/brand_repository.dart';
+import 'package:ag_mall/models/brand_model.dart';
+import 'package:ag_mall/repositories/brand_repository.dart';
 
 // extract providers
 final brandRepositoryProvider = Provider<BrandRepository>((ref) {

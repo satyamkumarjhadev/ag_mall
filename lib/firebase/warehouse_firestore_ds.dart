@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
 
 abstract class WarehouseFirestoreDs {
-  Stream<List<Warehouse>> watchWarehouses(); 
+  Stream<List<Warehouse>> watchWarehouses();
   Stream<List<Warehouse>> watchActiveWarehouses();
   Stream<Warehouse?> watchWarehouseById(String warehouseId);
   Future<Warehouse?> getWarehouseById(String warehouseId);
@@ -32,8 +32,6 @@ class WarehouseFirestoreDsImpl implements WarehouseFirestoreDs {
         .snapshots()
         .map((snap) => snap.docs.map(_fromDoc).toList());
   }
-
- 
 
   @override
   Stream<Warehouse?> watchWarehouseById(String warehouseId) {

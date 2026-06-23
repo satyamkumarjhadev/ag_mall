@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/models/cart_model.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/models/cart_model.dart';
 
 abstract class CartFirestoreDs {
   Future<void> addToCart(CartItem cartItem);

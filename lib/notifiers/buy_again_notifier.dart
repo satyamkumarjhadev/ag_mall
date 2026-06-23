@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/models/order_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/order_notifier.dart';
+import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/order_notifier.dart';
 
 class BuyAgainItem {
   final ProductModel product;

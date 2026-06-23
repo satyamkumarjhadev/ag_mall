@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/models/cart_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/cart_notifier.dart';
-import 'package:sure_wholesaler/notifiers/favorites_notifier.dart';
-import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/models/cart_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/cart_notifier.dart';
+import 'package:ag_mall/notifiers/favorites_notifier.dart';
+import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 class FavoriteProductsScreen extends ConsumerWidget {
   const FavoriteProductsScreen({super.key});
@@ -154,7 +154,9 @@ class FavoriteButton extends ConsumerWidget {
         final isFav = ids.contains(productId);
         return InkWell(
           onTap: () async {
-            await ref.read(favoritesNotifierProvider.notifier).toggle(productId);
+            await ref
+                .read(favoritesNotifierProvider.notifier)
+                .toggle(productId);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
@@ -186,4 +188,3 @@ class FavoriteButton extends ConsumerWidget {
     );
   }
 }
-

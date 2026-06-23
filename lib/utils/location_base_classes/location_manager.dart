@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/geocoding_service.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_models.dart';
+import 'package:ag_mall/utils/location_base_classes/geocoding_service.dart';
+import 'package:ag_mall/utils/location_base_classes/location_models.dart';
 import 'location_permissions.dart';
 import 'location_service.dart';
 import 'location_utils.dart';

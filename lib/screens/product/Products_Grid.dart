@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
 
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 
 class ProductsGrid extends ConsumerStatefulWidget {
   final ScrollController? scrollController;
@@ -36,8 +36,7 @@ class ProductsGrid extends ConsumerStatefulWidget {
 class _ProductsGridState extends ConsumerState<ProductsGrid> {
   ProductsParams get _params => ProductsParams(
         deliveryType: widget.deliveryType,
-        warehouseIds:
-            widget.warehouseIds ??
+        warehouseIds: widget.warehouseIds ??
             (widget.warehouseId != null ? [widget.warehouseId!] : null),
       );
 

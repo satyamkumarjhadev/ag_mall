@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/features/searchLog/models/search_log_model.dart'; 
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/features/searchLog/models/search_log_model.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
 
 final searchLogRepositoryProvider =
     Provider<FirestoreRepository<SearchLogModel>>(
@@ -31,7 +31,7 @@ final submitSearchLogProvider = Provider((ref) {
     required String keyword,
     required String hubId,
     required String serviceArea,
-  }) async {  
+  }) async {
     final key = keyword.trim().toLowerCase();
 
     // Guard 1 — minimum length

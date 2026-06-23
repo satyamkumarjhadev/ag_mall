@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/app_status.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
+import 'package:ag_mall/core/constants/app_status.dart';
+import 'package:ag_mall/core/constants/collections.dart';
 
 abstract class SliderFirestoreDs {
   /// Fetch all sliders

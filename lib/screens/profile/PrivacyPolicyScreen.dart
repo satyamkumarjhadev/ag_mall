@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class Privacypolicyscreen extends ConsumerStatefulWidget {

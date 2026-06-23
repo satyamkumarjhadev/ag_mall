@@ -7,9 +7,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/models/order_model.dart';
-import 'package:sure_wholesaler/models/subscription_model.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/models/subscription_model.dart';
 
 // ---------------------------------------------------------------------------
 // Brand color bridge — derives PDF colors from AppColors so every client
@@ -143,7 +143,36 @@ class OrderBillGenerator {
     final dateFormat = DateFormat('dd MMM yyyy, hh:mm a');
     String fmt(num v) => currency.format(v);
 
-    final gstAmount = order.subtotal * order.taxConfig.gstPercentage / 100;
+    // Reconstruct financial components
+    double totalMrp = 0;
+    double totalSellingPrice = 0;
+    for (var detail in order.productDetails.values) {
+      final mrp = detail.mrpPerPack ?? detail.pricePerPack;
+      totalMrp += mrp * detail.quantity;
+      totalSellingPrice += detail.pricePerPack * detail.quantity;
+    }
+
+    final mrpDiscount = (totalMrp - totalSellingPrice).clamp(0.0, double.infinity);
+    final couponDiscount = (order.discount - mrpDiscount).clamp(0.0, double.infinity);
+    final netProductAmount = (totalSellingPrice - couponDiscount).clamp(0.0, double.infinity);
+
+    final taxableAmount = netProductAmount +
+        order.deliveryCharge +
+        order.taxConfig.handlingCharge +
+        order.taxConfig.platformCharge;
+
+    final gstAmount = order.taxConfig.gstPercentage > 0
+        ? taxableAmount * order.taxConfig.gstPercentage / 100
+        : 0.0;
+
+    final subtotalWithTax = taxableAmount + gstAmount;
+
+    final gatewayFee = (order.paymentMethod != null &&
+            order.paymentMethod!.toLowerCase() != 'cod' &&
+            order.paymentMethod!.toLowerCase() != 'cash on delivery')
+        ? subtotalWithTax * order.taxConfig.paymentGatewayChargePercentage / 100
+        : 0.0;
+
     final statusColor = order.status.toLowerCase() == 'delivered'
         ? _pdfSuccess
         : order.status.toLowerCase() == 'cancelled'
@@ -316,17 +345,21 @@ class OrderBillGenerator {
             ),
             child: pw.Column(
               children: [
-                _Pdf.summaryRow('Subtotal', fmt(order.subtotal)),
-                if (order.discount > 0)
-                  _Pdf.summaryRow('Discount', '- ${fmt(order.discount)}',
+                _Pdf.summaryRow('Items Total (MRP)', fmt(totalMrp)),
+                if (mrpDiscount > 0)
+                  _Pdf.summaryRow('Product Discount', '- ${fmt(mrpDiscount)}',
                       valueColor: _pdfSuccess),
-                if (order.appliedCouponCode != null &&
-                    order.appliedCouponCode!.isNotEmpty)
+                if (couponDiscount > 0)
                   _Pdf.summaryRow(
-                    'Coupon (${order.appliedCouponCode})',
-                    'Applied',
+                    'Coupon (${order.appliedCouponCode ?? 'Savings'})',
+                    '- ${fmt(couponDiscount)}',
                     valueColor: _pdfSuccess,
                   ),
+                pw.SizedBox(height: 4),
+                _Pdf.summaryRow('Items Subtotal', fmt(totalSellingPrice - couponDiscount), isBold: true),
+                pw.SizedBox(height: 4),
+                _Pdf.divider(),
+                pw.SizedBox(height: 4),
                 _Pdf.summaryRow('Delivery Charge', fmt(order.deliveryCharge)),
                 if (order.taxConfig.platformCharge > 0)
                   _Pdf.summaryRow(
@@ -339,6 +372,8 @@ class OrderBillGenerator {
                     'GST (${order.taxConfig.gstPercentage}%)',
                     fmt(gstAmount),
                   ),
+                if (gatewayFee > 0)
+                  _Pdf.summaryRow('Payment Gateway Fee', fmt(gatewayFee)),
                 pw.SizedBox(height: 4),
                 _Pdf.divider(),
                 pw.SizedBox(height: 4),

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/models/flash_sale_model.dart';
-import 'package:sure_wholesaler/services/flash_sale_service.dart';
+import 'package:ag_mall/models/flash_sale_model.dart';
+import 'package:ag_mall/services/flash_sale_service.dart';
 
 final flashSaleServiceProvider =
     Provider<FlashSaleService>((ref) => FlashSaleService());

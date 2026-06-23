@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/screens/product/Products_Grid.dart';
-import 'package:sure_wholesaler/widgets/components.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/screens/product/Products_Grid.dart';
+import 'package:ag_mall/widgets/components.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 final subscriptionProductsProvider =
     Provider<AsyncValue<List<ProductModel>>>((ref) {

@@ -4,14 +4,14 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
+import 'package:ag_mall/models/product_model.dart';
 
-import 'package:sure_wholesaler/core/constants/app_status.dart'; 
-import 'package:sure_wholesaler/models/UserModel.dart';
-import 'package:sure_wholesaler/models/address_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
-import 'package:sure_wholesaler/screens/cart/repeat_schdule_model.dart';
+import 'package:ag_mall/core/constants/app_status.dart'; 
+import 'package:ag_mall/models/UserModel.dart';
+import 'package:ag_mall/models/address_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
+import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
 
 /// Holds per-product order info: which pack variant, how many packs, and price snapshot
 class OrderProductDetail {

@@ -1,7 +1,8 @@
+import 'package:ag_mall/core/constants/collections.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/models/brand_model.dart';
+
+import '../../models/brand_model.dart';
 
 class BrandDataPush {
   final FirebaseFirestore _firestore;

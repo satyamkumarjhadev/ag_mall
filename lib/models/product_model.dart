@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
 
 class ProductModel implements FirestoreModel {
   @override

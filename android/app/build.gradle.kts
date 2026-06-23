@@ -18,7 +18,7 @@ if (keyPropertiesFile.exists()) {
 
 android {
     
-    namespace = "com.surewholesaler.app"
+    namespace = "com.agarwal.store"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"
 
@@ -32,7 +32,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.surewholesaler.app"
+        applicationId = "com.agarwal.store"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

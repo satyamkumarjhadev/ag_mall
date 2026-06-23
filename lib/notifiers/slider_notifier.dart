@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/firebase/slider_firestore_ds.dart';
-import 'package:sure_wholesaler/models/slider_model.dart';
-import 'package:sure_wholesaler/repositories/slider_repository.dart';
+import 'package:ag_mall/firebase/slider_firestore_ds.dart';
+import 'package:ag_mall/models/slider_model.dart';
+import 'package:ag_mall/repositories/slider_repository.dart';
 
 /// Repository provider
 final sliderRepositoryProvider = Provider<SliderRepository>((ref) {

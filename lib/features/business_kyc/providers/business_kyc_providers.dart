@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/features/business_kyc/models/business_kyc_model.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/features/business_kyc/models/business_kyc_model.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
 
 final businessKycRepositoryProvider =
     Provider<FirestoreRepository<BusinessKycModel>>(

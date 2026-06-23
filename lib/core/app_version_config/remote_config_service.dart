@@ -1,9 +1,10 @@
+import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:sure_wholesaler/core/constants/asset_constants.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../constants/asset_constants.dart';
 
 class RemoteConfigService {
   final _remoteConfig = FirebaseRemoteConfig.instance;

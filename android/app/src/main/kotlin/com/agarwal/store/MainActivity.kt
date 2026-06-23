@@ -1,4 +1,4 @@
-package com.surewholesaler.app
+package com.agarwal.store
 
 import io.flutter.embedding.android.FlutterActivity
 

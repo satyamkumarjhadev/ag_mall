@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/core/constants/asset_constants.dart';
-export 'package:sure_wholesaler/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/asset_constants.dart';
+export 'package:ag_mall/core/constants/app_colors.dart';
 
 // =============================================================
 // APP CONSTANTS  —  Single source of truth for all client config
@@ -29,7 +29,7 @@ class AppConfig {
       'A premium wholesale e-commerce app for bulk supply.';
 
   /// Android package name / iOS bundle ID
-  static const String bundleId = 'com.surewholesaler.app';
+  static const String bundleId = 'com.agarwal.store';
 
   /// Semantic version shown in the About / upgrade prompt
   static const String appVersion = '1.0.0';
@@ -42,16 +42,16 @@ class AppConfig {
 
   /// Firestore collection prefix — ALL surewholesaler_* collections are composed from this.
   /// Change to e.g. 'freshmart_' and every collection name updates automatically.
-  static const String collectionPrefix = 'agMall_';
+  static const String collectionPrefix = '';
 
   /// Company / support contact
-  static const String supportEmail = 'surewholesaler@gmail.com';
+  static const String supportEmail = 'support@agmall.com';
   static const String supportPhone = '+916205358681';
   static const String legalCompanyName = 'AG Mall';
   static const String splashSubtitle = ' Big Savings. Bigger Supply.';
   static const String launcherIconResource = 'resource://mipmap/ic_launcher';
   static const String businessAddress =
-      'Bagmali Sanchi patti Hajijpur , Vaishali , Bihar 844123';
+      '';
 
   // ignore: non_constant_identifier_names
   static var RAZ_KEY = "rzp_test_ ";
@@ -66,9 +66,9 @@ class AppConfig {
       '$label ${formatPrice(amount, decimals: decimals)}';
 
   static String privacyPolicyUrl =
-      'https://privacy.creatorsmind.co.in/surewholesaler-app-privacy-policy/';
+      '';
   static String termsOfServiceUrl =
-      'https://www.termsfeed.com/live/7a456bd0-997e-41bd-b1e4-a43996a59700';
+      '';
 }
 
 // -------------------------------------------------------------

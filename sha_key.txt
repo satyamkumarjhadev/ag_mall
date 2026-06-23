@@ -13,3 +13,53 @@ keytool -genkeypair \
 -storepass CreatorsMind@2026 \
 -keypass CreatorsMind@2026 \
 -dname "CN=Aasim Ahmad, OU=Development, O=Creators Mind, L=Noida, S=Uttar Pradesh, C=IN"
+
+
+he default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+Apples-MacBook-Pro:ag_mall apple$ keytool -list -v -keystore upload-keystore.jks -alias upload
+Enter keystore password:
+Alias name: upload
+Creation date: 07-Jun-2026
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: CN=Aasim Ahmad, OU=Development, O=Creators Mind, L=Noida, ST=Uttar Pradesh, C=IN
+Issuer: CN=Aasim Ahmad, OU=Development, O=Creators Mind, L=Noida, ST=Uttar Pradesh, C=IN
+Serial number: 356af4ac95e233b
+Valid from: Sun Jun 07 11:50:19 IST 2026 until: Thu Oct 23 11:50:19 IST 2053
+Certificate fingerprints:
+         SHA1: DC:1F:39:9B:E9:D1:B8:C5:28:24:F8:2C:00:C2:6E:40:80:CB:FA:59
+         SHA256: C7:C1:EE:EA:6A:C8:B5:5D:5F:BC:17:3A:AD:EC:D8:71:50:5D:FE:A4:F7:94:35:95:66:F9:6B:63:22:FD:62:4B
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
+
+Extensions:
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: 6E CC 75 64 D1 CC 45 4E   8A 9D 6F 69 F5 9A B9 0E  n.ud..EN..oi....
+0010: 86 93 EB D1                                        ....
+]
+]
+
+Apples-MacBook-Pro:ag_mall apple$ keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+Alias name: androiddebugkey
+Creation date: 05-Jun-2026
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: C=US, O=Android, CN=Android Debug
+Issuer: C=US, O=Android, CN=Android Debug
+Serial number: 1
+Valid from: Fri Jun 05 12:47:19 IST 2026 until: Sun May 28 12:47:19 IST 2056
+Certificate fingerprints:
+         SHA1: 91:CC:E6:AA:84:89:76:F8:69:3E:C4:1F:01:84:EE:9E:93:15:2F:DA
+         SHA256: 01:7E:46:9C:EC:1B:1F:16:31:5E:D5:25:50:84:56:A6:30:8A:38:4D:B6:B3:AD:34:3C:0F:43:80:19:2B:FF:89
+Signature algorithm name: SHA256withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 1
+Apples-MacBook-Pro:ag_mall apple$

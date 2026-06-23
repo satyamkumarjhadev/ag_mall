@@ -1,16 +1,16 @@
-import 'package:sure_wholesaler/widgets/app_shimmer.dart';
+import 'package:ag_mall/widgets/app_shimmer.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
-import 'package:sure_wholesaler/notifiers/buy_again_notifier.dart';
-import 'package:sure_wholesaler/notifiers/order_notifier.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/screens/home/home_screen.dart';
-import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/notifiers/buy_again_notifier.dart';
+import 'package:ag_mall/notifiers/order_notifier.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/screens/home/home_screen.dart';
+import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 
 class BuyAgainSliver extends ConsumerWidget {
   const BuyAgainSliver({super.key});

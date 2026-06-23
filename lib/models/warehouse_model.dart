@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
+import 'package:ag_mall/models/delivery_model.dart';
 
 class DeliveryChargeProfile {
   final String deliveryTypeApplied;

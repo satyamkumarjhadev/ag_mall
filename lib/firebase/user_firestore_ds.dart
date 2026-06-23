@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
+import 'package:ag_mall/core/constants/collections.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
@@ -20,7 +20,6 @@ abstract class UserFirestoreDs {
 
   /// Upload profile picture and return download URL
   Stream<String?> uploadProfilePicture(String userId, File imageFile);
- 
 
   /// Get current authenticated user ID
   String? getCurrentUserId();
@@ -116,8 +115,6 @@ class UserFirestoreDsImpl implements UserFirestoreDs {
   }
 
   @override
- 
-
   @override
   String? getCurrentUserId() {
     return _auth.currentUser?.uid;

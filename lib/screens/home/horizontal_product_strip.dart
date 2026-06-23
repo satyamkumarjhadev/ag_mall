@@ -1,12 +1,12 @@
-import 'package:sure_wholesaler/widgets/app_shimmer.dart';
+import 'package:ag_mall/widgets/app_shimmer.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 
 class HorizontalProductStrip extends ConsumerStatefulWidget {
   final List<String>? warehouseIds;

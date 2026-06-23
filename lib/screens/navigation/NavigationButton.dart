@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/core/app_version_config/remote_config_service.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
+import 'package:ag_mall/core/app_version_config/remote_config_service.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
-import 'package:sure_wholesaler/models/cart_model.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
-import 'package:sure_wholesaler/screens/cart/Cart_Screen.dart';
-import 'package:sure_wholesaler/screens/categories/category_screen.dart';
-import 'package:sure_wholesaler/screens/home/home_screen.dart';
-import 'package:sure_wholesaler/screens/profile/Profile_Screen.dart';
-import 'package:sure_wholesaler/notifiers/cart_notifier.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
+import 'package:ag_mall/models/cart_model.dart';
+import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/screens/cart/Cart_Screen.dart';
+import 'package:ag_mall/screens/categories/category_screen.dart';
+import 'package:ag_mall/screens/home/home_screen.dart';
+import 'package:ag_mall/screens/profile/Profile_Screen.dart';
+import 'package:ag_mall/notifiers/cart_notifier.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
 
 final navIndexProvider = StateProvider<int>((ref) => 0);
 

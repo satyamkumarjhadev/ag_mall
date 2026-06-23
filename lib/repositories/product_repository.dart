@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/firebase/product_firestore_ds.dart';
-import 'package:sure_wholesaler/firebase/variant_firestore_ds.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
+import 'package:ag_mall/firebase/product_firestore_ds.dart';
+import 'package:ag_mall/firebase/variant_firestore_ds.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
 
 abstract class ProductRepository {
   Stream<List<ProductModel>> getProducts({List<String>? warehouseIds});
@@ -392,10 +392,6 @@ class ProductRepositoryImpl implements ProductRepository {
   @override
   Stream<List<ProductModel>> watchProductsByBrand(String brandId,
       {List<String>? warehouseIds}) {
-
-
-
-        
     return _firestoreDs.watchProductsByBrand(brandId).asyncMap(
           (dataList) => _attachVariantsForWarehouses(
             dataList.map(_mapToModel).toList(),

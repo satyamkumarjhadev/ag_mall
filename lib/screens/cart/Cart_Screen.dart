@@ -2,22 +2,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/features/business_kyc/models/business_kyc_model.dart';
-import 'package:sure_wholesaler/features/business_kyc/providers/business_kyc_providers.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/features/business_kyc/models/business_kyc_model.dart';
+import 'package:ag_mall/features/business_kyc/providers/business_kyc_providers.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
 
-import 'package:sure_wholesaler/models/cart_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/cart_notifier.dart';
-import 'package:sure_wholesaler/notifiers/variant_notifier.dart';
-import 'package:sure_wholesaler/screens/orders/Order_Screen.dart';
-import 'package:sure_wholesaler/services/warehouse_service.dart';
-import 'package:sure_wholesaler/core/constants/asset_constants.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
-import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
+import 'package:ag_mall/models/cart_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/cart_notifier.dart';
+import 'package:ag_mall/notifiers/variant_notifier.dart';
+import 'package:ag_mall/screens/orders/Order_Screen.dart';
+import 'package:ag_mall/services/warehouse_service.dart';
+import 'package:ag_mall/core/constants/asset_constants.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({
@@ -98,7 +98,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         backgroundColor: scheme.primary,
         elevation: 4,
         icon: const Icon(Icons.local_offer_rounded, color: Colors.white),
-        label: const Text("OFFERS", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+        label: const Text("OFFERS",
+            style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5)),
       ),
       appBar: AppBar(
         centerTitle: true,
@@ -107,11 +111,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         automaticallyImplyActions: false,
         title: Text(
           subscriptionOnly ? 'Subscription Cart' : 'Your Cart',
-          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900,
-
-          color: Colors.white
-
-          ),
+          style: theme.textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w900, color: Colors.white),
         ),
       ),
       body: tabContent,
@@ -334,7 +335,8 @@ class _WarehouseSection extends ConsumerWidget {
                     color: scheme.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.warehouse_rounded, size: 18.sp, color: scheme.primary),
+                  child: Icon(Icons.warehouse_rounded,
+                      size: 18.sp, color: scheme.primary),
                 ),
                 SizedBox(width: 12.w),
                 Expanded(

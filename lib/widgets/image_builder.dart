@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/utils/image_url_utils.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/utils/image_url_utils.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 /// Drop-in replacement for the old ImageBuilder.
 ///

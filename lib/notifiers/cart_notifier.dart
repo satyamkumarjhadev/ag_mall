@@ -4,13 +4,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/firebase/cart_firestore_ds.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/firebase/variant_firestore_ds.dart';
-import 'package:sure_wholesaler/models/cart_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/repositories/cart_repository.dart';
+import 'package:ag_mall/firebase/cart_firestore_ds.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/firebase/variant_firestore_ds.dart';
+import 'package:ag_mall/models/cart_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/repositories/cart_repository.dart';
 
 typedef WarehouseReader = String? Function();
 

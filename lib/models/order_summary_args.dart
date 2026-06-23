@@ -1,8 +1,8 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
-import 'package:sure_wholesaler/models/address_model.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
-import 'package:sure_wholesaler/screens/cart/repeat_schdule_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
+import 'package:ag_mall/models/address_model.dart';
+import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
+import 'package:ag_mall/models/product_model.dart';
 
 class OrderSummaryArgs {
   final List<ProductModel> products;

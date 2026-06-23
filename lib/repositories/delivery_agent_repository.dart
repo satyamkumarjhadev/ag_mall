@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/models/DeliveryAgentModel.dart';
+import 'package:ag_mall/models/DeliveryAgentModel.dart';
 
 abstract class DeliveryAgentRepository {
   Stream<DeliveryAgentModel> getDeliveryAgent(String agentId);

@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
+import 'package:ag_mall/core/constants/collections.dart';
 
 abstract class AddressFirestoreDs {
   /// Save a new address and return document ID
@@ -39,8 +39,10 @@ class AddressFirestoreDsImpl implements AddressFirestoreDs {
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
         _auth = auth ?? FirebaseAuth.instance;
 
-  CollectionReference _addressCollection(String userId) =>
-      _firestore.collection(Collections.users).doc(userId).collection(Collections.addresses);
+  CollectionReference _addressCollection(String userId) => _firestore
+      .collection(Collections.users)
+      .doc(userId)
+      .collection(Collections.addresses);
 
   @override
   Future<String> saveAddress(String userId, Map<String, dynamic> data) async {
@@ -63,9 +65,7 @@ class AddressFirestoreDsImpl implements AddressFirestoreDs {
           data['id'] = doc.id;
           return data;
         }).toList();
-      }); 
-
-
+      });
     } catch (e) {
       throw Exception('Failed to fetch addresses: $e');
     }
@@ -111,7 +111,10 @@ class AddressFirestoreDsImpl implements AddressFirestoreDs {
   @override
   Stream<Map<String, dynamic>?> getAddressById(
       String userId, String addressId) {
-    return  _addressCollection(userId).doc(addressId).snapshots().map((snapshot) {
+    return _addressCollection(userId)
+        .doc(addressId)
+        .snapshots()
+        .map((snapshot) {
       if (!snapshot.exists) return null;
       final data = snapshot.data() as Map<String, dynamic>;
       data['id'] = snapshot.id;
@@ -119,11 +122,7 @@ class AddressFirestoreDsImpl implements AddressFirestoreDs {
     }).handleError((e) {
       throw Exception('Failed to fetch address: $e');
     });
-      
-     
-     
-      }
-  
+  }
 
   @override
   Future<void> setDefaultAddress(String userId, String addressId) async {

@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/firebase/favorite_proudcts_ds.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/firebase/favorite_proudcts_ds.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
 
 abstract class FavoriteProductsRepository {
   /// Real-time stream of favorited product IDs.

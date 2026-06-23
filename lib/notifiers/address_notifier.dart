@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/firebase/address_firestore_ds.dart';
-import 'package:sure_wholesaler/models/address_model.dart';
-import 'package:sure_wholesaler/repositories/address_repository.dart';
+import 'package:ag_mall/firebase/address_firestore_ds.dart';
+import 'package:ag_mall/models/address_model.dart';
+import 'package:ag_mall/repositories/address_repository.dart';
 
 final addressRepositoryProvider = Provider<AddressRepository>((ref) {
   return AddressRepositoryImpl(AddressFirestoreDsImpl());

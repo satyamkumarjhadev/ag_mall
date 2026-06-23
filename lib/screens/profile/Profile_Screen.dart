@@ -9,16 +9,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/core/theme/theme_extension.dart';
-import 'package:sure_wholesaler/models/UserModel.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
-import 'package:sure_wholesaler/widgets/image_builder.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/core/theme/theme_extension.dart';
+import 'package:ag_mall/models/UserModel.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
+import 'package:ag_mall/widgets/image_builder.dart';
 
 Future<void> _launchTermsUrl() async {
   final uri = Uri.parse(AppConfig.splashSubtitle);
@@ -71,19 +71,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               }
 
               return SliverAppBar(
-
-
                 pinned: true,
                 stretch: true,
                 expandedHeight: 310.h,
                 elevation: innerScrolled ? 1 : 0,
                 backgroundColor: scheme.surface,
                 surfaceTintColor: Colors.transparent,
-
-
                 flexibleSpace: LayoutBuilder(
                   builder: (context, constraints) {
-
                     final expandRatio =
                         (constraints.maxHeight - kToolbarHeight) /
                             (310.h - kToolbarHeight);
@@ -93,11 +88,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     return FlexibleSpaceBar(
                       centerTitle: true,
                       collapseMode: CollapseMode.parallax,
-
                       title: AnimatedOpacity(
                         duration: const Duration(milliseconds: 200),
                         opacity: showTitle ? 1 : 0,
-
                         child: Text(
                           user.userName,
                           style: TextStyle(
@@ -107,7 +100,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ),
                       ),
-
                       background: Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -119,28 +111,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ],
                           ),
                         ),
-
                         child: SafeArea(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-
                               CircleAvatar(
                                 radius: 70.r,
                                 backgroundImage: user.userImg.isNotEmpty
                                     ? NetworkImage(user.userImg)
                                     : null,
                               ),
-
                               SizedBox(height: 18.h),
-
                               Text(
                                 user.userName,
                                 style: theme.textTheme.headlineSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-
                               Text(
                                 user.email ?? "",
                               ),
@@ -150,7 +137,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     );
                   },
-                ),  );
+                ),
+              );
             },
           ),
         ],

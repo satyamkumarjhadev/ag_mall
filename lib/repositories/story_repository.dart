@@ -1,5 +1,5 @@
-import 'package:sure_wholesaler/models/story_item_model.dart';
-import 'package:sure_wholesaler/repositories/product_repository.dart';
+import 'package:ag_mall/models/story_item_model.dart';
+import 'package:ag_mall/repositories/product_repository.dart';
 
 abstract class StoryRepository {
   /// Real-time stream of story items for a given category.

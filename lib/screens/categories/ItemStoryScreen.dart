@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:story_view/controller/story_controller.dart';
 import 'package:story_view/widgets/story_view.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/models/story_item_model.dart';
-import 'package:sure_wholesaler/notifiers/story_notifier.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/models/story_item_model.dart';
+import 'package:ag_mall/notifiers/story_notifier.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 class ItemStoryScreen extends ConsumerStatefulWidget {
   final String docId;
@@ -40,7 +40,7 @@ class _ItemStoryScreenState extends ConsumerState<ItemStoryScreen> {
 
     final storiesAsync = ref.watch(storiesByCategoryProvider(widget.docId));
 
-    return Scaffold( 
+    return Scaffold(
       body: storiesAsync.when(
         loading: () => const Center(
           child: AppLoader(color: AppColors.onBrand),
@@ -185,4 +185,3 @@ class _ItemStoryScreenState extends ConsumerState<ItemStoryScreen> {
     }
   }
 }
-

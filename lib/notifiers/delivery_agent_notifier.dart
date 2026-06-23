@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/models/DeliveryAgentModel.dart';
-import 'package:sure_wholesaler/repositories/delivery_agent_repository.dart';
+import 'package:ag_mall/models/DeliveryAgentModel.dart';
+import 'package:ag_mall/repositories/delivery_agent_repository.dart';
 
 class DeliveryAgentNotifier
     extends StateNotifier<AsyncValue<DeliveryAgentModel?>> {

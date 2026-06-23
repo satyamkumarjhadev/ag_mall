@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/notifiers/category_notifier.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/notifiers/category_notifier.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 class CategorySlider extends ConsumerStatefulWidget {
   const CategorySlider({super.key});
@@ -113,9 +113,7 @@ class _CategorySliderState extends ConsumerState<CategorySlider> {
                                     : null,
                               ),
                             ),
-
                             SizedBox(height: 6.h),
-
                             Text(
                               item.name,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -142,4 +140,3 @@ class _CategorySliderState extends ConsumerState<CategorySlider> {
     );
   }
 }
-

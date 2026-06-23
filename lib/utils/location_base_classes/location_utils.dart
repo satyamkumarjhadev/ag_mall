@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
-import 'package:sure_wholesaler/utils/location_base_classes/road_distance_service.dart';
+import 'package:ag_mall/utils/location_base_classes/road_distance_service.dart';
 
 /// Utility class for location-related calculations and operations
 class LocationUtils {

@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/models/slider_model.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/models/slider_model.dart';
 
 class SliderDataPush {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;

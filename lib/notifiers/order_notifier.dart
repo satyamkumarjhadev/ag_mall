@@ -4,10 +4,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/firebase/order_firestore_ds.dart';
-import 'package:sure_wholesaler/models/order_model.dart';
-import 'package:sure_wholesaler/repositories/order_repository.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/firebase/order_firestore_ds.dart';
+import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/repositories/order_repository.dart';
 
 /// Repository provider
 final orderRepositoryProvider = Provider<OrderRepository>((ref) {
@@ -81,12 +81,11 @@ final ordersForSubscriptionProvider =
       .where('userId', isEqualTo: uid)
       .snapshots()
       .map((snap) {
-        final list = snap.docs
-            .map((d) => OrderModel.fromMap(d.data(), d.id))
-            .toList();
-        list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-        return list;
-      });
+    final list =
+        snap.docs.map((d) => OrderModel.fromMap(d.data(), d.id)).toList();
+    list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return list;
+  });
 });
 
 final orderByIdProvider = Provider.family<OrderModel?, String>((ref, orderId) {
@@ -124,15 +123,14 @@ final filteredOrdersProvider = Provider<List<OrderModel>>((ref) {
 });
 
 class OrderNotifier extends AsyncNotifier<List<OrderModel>> {
-  late final OrderRepository _repository;
+  OrderRepository get _repository => ref.read(orderRepositoryProvider);
 
   @override
   Future<List<OrderModel>> build() async {
-    _repository = ref.read(orderRepositoryProvider);
-
+    final repository = _repository;
     final completer = Completer<List<OrderModel>>();
 
-    final subscription = _repository.watchOrders().listen(
+    final subscription = repository.watchOrders().listen(
       (orders) {
         if (!completer.isCompleted) completer.complete(orders);
         state = AsyncValue.data(orders);
@@ -185,14 +183,9 @@ class OrderNotifier extends AsyncNotifier<List<OrderModel>> {
 
   Future<List<OrderModel>> getOrdersByStatus(String status) async {
     return await _repository.getOrdersByStatus(status).first;
-   }
+  }
 
   Future<String> generateOrderNumber() async {
     return await _repository.generateOrderNumber();
   }
 }
-
-
-
-
-

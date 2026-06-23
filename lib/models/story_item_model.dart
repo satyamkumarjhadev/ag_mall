@@ -2,7 +2,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
+import 'package:ag_mall/models/product_model.dart';
 
 class StoryItemModel {
   final String id;

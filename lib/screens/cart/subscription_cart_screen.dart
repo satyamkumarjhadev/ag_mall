@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/screens/cart/Cart_Screen.dart';
+import 'package:ag_mall/screens/cart/Cart_Screen.dart';
 
 class SubscriptionCartScreen extends StatelessWidget {
   const SubscriptionCartScreen({super.key});

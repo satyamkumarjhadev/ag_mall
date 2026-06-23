@@ -1,9 +1,9 @@
 // // // providers/product_provider.dart
 // import 'package:flutter_riverpod/flutter_riverpod.dart';
 // import 'package:riverpod_annotation/riverpod_annotation.dart';
-// import 'package:sure_wholesaler/core/services/product_service.dart';
-// import 'package:sure_wholesaler/models/product_model.dart';
-// import 'package:sure_wholesaler/services/product_service.dart';
+// import 'package:ag_mall/core/services/product_service.dart';
+// import 'package:ag_mall/models/product_model.dart';
+// import 'package:ag_mall/services/product_service.dart';
 
 // part 'product_provider.g.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_manager.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_models.dart';
+import 'package:ag_mall/utils/location_base_classes/location_manager.dart';
+import 'package:ag_mall/utils/location_base_classes/location_models.dart';
 import 'package:tuple/tuple.dart';
 
 final locationInitlializerProvider = FutureProvider<void>((ref) async {

@@ -6,34 +6,36 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/constants/app_status.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/features/invoicePdfService/InvoicePdfService.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
-import 'package:sure_wholesaler/screens/cart/repeat_schedule_card.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_status.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/features/invoicePdfService/InvoicePdfService.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
+import 'package:ag_mall/screens/cart/repeat_schedule_card.dart';
 
-import 'package:sure_wholesaler/models/address_model.dart';
-import 'package:sure_wholesaler/models/coupon_model.dart';
-import 'package:sure_wholesaler/models/order_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/cart_notifier.dart';
-import 'package:sure_wholesaler/notifiers/coupon_notifier.dart';
-import 'package:sure_wholesaler/notifiers/order_notifier.dart';
-import 'package:sure_wholesaler/notifiers/subscription_notifier.dart';
-import 'package:sure_wholesaler/models/subscription_model.dart';
-import 'package:sure_wholesaler/models/order_summary_args.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/notifiers/warehouse_notifier.dart';
-import 'package:sure_wholesaler/services/whatsapp_api_service.dart';
-import 'package:sure_wholesaler/services/warehouse_service.dart';
-import 'package:sure_wholesaler/utils/locationProviders.dart';
-import 'package:sure_wholesaler/widgets/Product_Card_Widget.dart';
-import 'package:sure_wholesaler/widgets/image_builder.dart';
+import 'package:ag_mall/models/address_model.dart';
+import 'package:ag_mall/models/coupon_model.dart';
+import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/cart_notifier.dart';
+import 'package:ag_mall/notifiers/coupon_notifier.dart';
+import 'package:ag_mall/notifiers/order_notifier.dart';
+import 'package:ag_mall/notifiers/subscription_notifier.dart';
+import 'package:ag_mall/models/subscription_model.dart';
+import 'package:ag_mall/models/order_summary_args.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/notifiers/warehouse_notifier.dart';
+import 'package:ag_mall/services/whatsapp_api_service.dart';
+import 'package:ag_mall/services/warehouse_service.dart';
+import 'package:ag_mall/utils/locationProviders.dart';
+import 'package:ag_mall/widgets/Product_Card_Widget.dart';
+import 'package:ag_mall/widgets/image_builder.dart';
 import 'package:tuple/tuple.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
+
+import '../../utils/location_base_classes/location_utils.dart';
 
 // ─── delivery calculation result ──────────────────────────────────────────────
 
@@ -57,6 +59,7 @@ class _DeliveryCalc {
 // ─── charge computation ────────────────────────────────────────────────────────
 
 class _OrderCharges {
+  final double totalMrp;
   final double subtotal;
   final double mrpDiscount;
   final double couponDiscount;
@@ -69,6 +72,7 @@ class _OrderCharges {
   final double total;
 
   const _OrderCharges({
+    required this.totalMrp,
     required this.subtotal,
     required this.mrpDiscount,
     required this.couponDiscount,
@@ -95,24 +99,34 @@ class _OrderCharges {
     final deliveryFree = deliveryConfig.freeDeliveryThreshold > 0 &&
         totalSellingPrice >= deliveryConfig.freeDeliveryThreshold;
     final deliveryFee = deliveryFree ? 0.0 : delivery.charge;
-    final gstBase =
+
+    // Subtotal after coupon discount
+    final netProductAmount =
         (totalSellingPrice - couponSavings).clamp(0.0, double.infinity);
+
+    // Intermediate total before tax
+    final taxableAmount = netProductAmount +
+        deliveryFee +
+        taxConfig.handlingCharge +
+        taxConfig.platformCharge;
+
+    // GST on the entire taxable amount
     final gstAmount = taxConfig.gstPercentage > 0
-        ? gstBase * taxConfig.gstPercentage / 100
+        ? taxableAmount * taxConfig.gstPercentage / 100
         : 0.0;
+
+    // Subtotal including GST
+    final subtotalWithTax = taxableAmount + gstAmount;
+
+    // Gateway fee as percentage of subtotalWithTax
     final gatewayFee = paymentMethod != PaymentMethod.cod
-        ? taxConfig.paymentGatewayChargePercentage
+        ? subtotalWithTax * taxConfig.paymentGatewayChargePercentage / 100
         : 0.0;
-    final total = (totalSellingPrice -
-            couponSavings +
-            deliveryFee +
-            taxConfig.handlingCharge +
-            taxConfig.platformCharge +
-            gstAmount +
-            gatewayFee)
-        .clamp(0.0, double.infinity);
+
+    final total = (subtotalWithTax + gatewayFee).clamp(0.0, double.infinity);
 
     return _OrderCharges(
+      totalMrp: totalMrp,
       subtotal: totalSellingPrice,
       mrpDiscount: mrpDiscount,
       couponDiscount: couponSavings,
@@ -305,17 +319,35 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
 
     final warehouseLatLng = LatLng(warehouse.latitude, warehouse.longitude);
 
-    // Add a timeout to prevent being stuck if the distance provider hangs
-    final distanceMeters = await ref
-        .read(roadDistanceBetweenCoordinatesProvider(
-                Tuple2(userLatLng, warehouseLatLng))
-            .future)
-        .timeout(const Duration(seconds: 10), onTimeout: () => null);
+    // // Add a timeout to prevent being stuck if the distance provider hangs
+    // final distanceMeters = await ref
+    //     .read(roadDistanceBetweenCoordinatesProvider(
+    //             Tuple2(userLatLng, warehouseLatLng))
+    //         .future)
+    //     .timeout(const Duration(seconds: 10), onTimeout: () => showDialog(context: context, builder: (context) {
+    //       return AlertDialog(
+    //         title: Text("Timeout"),
+    //       );
+    //     },)
+    // );
+    //
+    //
+    //
+    //
+    //
+    // final distanceKm = (distanceMeters !) / 1000;
 
-    final distanceKm = (distanceMeters ?? 0) / 1000;
+
+    final distanceKm = await LocationUtils.distanceInKm(
+      warehouse.latitude,
+      warehouse.longitude,
+      address.latitude,
+      address.longitude,
+    );
+
 
     if (config.fixedDeliveryChargeForKm > 0 &&
-        distanceKm <= config.fixedDeliveryChargeForKm) {
+        distanceKm! <= config.fixedDeliveryChargeForKm) {
       return _DeliveryCalc(
           charge: config.fixedDeliveryCharge,
           distanceKm: distanceKm,
@@ -324,7 +356,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     } else {
       return _DeliveryCalc(
           charge: config.baseDeliveryCharge +
-              (distanceKm * config.deliveryChargePerKm),
+              (distanceKm! * config.deliveryChargePerKm),
           distanceKm: distanceKm,
           model: 'Distance-based',
           extraKm: 0);
@@ -441,15 +473,15 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     final selectedDeliveryType = widget.orderSummaryArgs.deliveryType;
     // Subscription checkout flow disabled.
     const selectedIsSubscription = false;
-    final theme= Theme.of(context);
+    final theme = Theme.of(context);
 
     return Scaffold(
-
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           "Order Summary",
-          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+          style:
+              theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
         ),
         centerTitle: true,
         backgroundColor: theme.appBarTheme.backgroundColor,
@@ -800,22 +832,22 @@ class _BillDetailsCard extends StatelessWidget {
                   color: scheme.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.receipt_long_rounded, size: 18.sp, color: scheme.primary),
+                child: Icon(Icons.receipt_long_rounded,
+                    size: 18.sp, color: scheme.primary),
               ),
               SizedBox(width: 12.w),
               Text(
                 "Bill Details",
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
             ]),
-
             SizedBox(height: 20.h),
-
             _sectionLabel(context, "ITEMS"),
             SizedBox(height: 10.h),
-            _row(context, "Items Subtotal", _f(charges.subtotal)),
+            _row(context, "Items Total (MRP)", _f(charges.totalMrp)),
             if (charges.mrpDiscount > 0)
-              _row(context, "MRP Discount", "−${_f(charges.mrpDiscount)}",
+              _row(context, "Product Discount", "−${_f(charges.mrpDiscount)}",
                   color: AppColors.success),
             if (charges.couponDiscount > 0)
               _row(
@@ -824,19 +856,17 @@ class _BillDetailsCard extends StatelessWidget {
                 "−${_f(charges.couponDiscount)}",
                 color: AppColors.success,
               ),
-
+            SizedBox(height: 8.h),
+            _row(context, "Items Subtotal", _f(charges.subtotal), isBold: true),
             SizedBox(height: 16.h),
             const Divider(height: 1, thickness: 0.5),
             SizedBox(height: 16.h),
-
             _sectionLabel(context, "DELIVERY"),
             SizedBox(height: 10.h),
             _deliverySection(context, scheme, theme),
-
             SizedBox(height: 16.h),
             const Divider(height: 1, thickness: 0.5),
             SizedBox(height: 16.h),
-
             _sectionLabel(context, "TAXES & CHARGES"),
             SizedBox(height: 10.h),
             if (tax.platformCharge > 0)
@@ -855,7 +885,6 @@ class _BillDetailsCard extends StatelessWidget {
                 "Payment Gateway Fee",
                 _f(charges.gatewayFee),
               ),
-            
             SizedBox(height: 20.h),
             Container(
               padding: EdgeInsets.all(16.w),
@@ -868,7 +897,8 @@ class _BillDetailsCard extends StatelessWidget {
                 children: [
                   Text(
                     "Total Payable",
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   Text(
                     _f(charges.total),
@@ -880,7 +910,6 @@ class _BillDetailsCard extends StatelessWidget {
                 ],
               ),
             ),
-
             if (totalSavings > 0) ...[
               SizedBox(height: 12.h),
               Container(
@@ -893,7 +922,8 @@ class _BillDetailsCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.savings_rounded, size: 16, color: AppColors.success),
+                    const Icon(Icons.savings_rounded,
+                        size: 16, color: AppColors.success),
                     SizedBox(width: 8.w),
                     Text(
                       "You're saving ${_f(totalSavings)} on this order!",
@@ -1300,7 +1330,8 @@ class _BottomBar extends StatelessWidget {
             child: couponWidget,
           ),
           Container(
-            padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, MediaQuery.of(context).padding.bottom + 12.h),
+            padding: EdgeInsets.fromLTRB(
+                20.w, 8.h, 20.w, MediaQuery.of(context).padding.bottom + 12.h),
             child: Row(
               children: [
                 Expanded(
@@ -1331,7 +1362,8 @@ class _BottomBar extends StatelessWidget {
                   height: 54.h,
                   width: 160.w,
                   child: ElevatedButton(
-                    onPressed: (isPlacingOrder || !canPlace) ? null : onPlaceOrder,
+                    onPressed:
+                        (isPlacingOrder || !canPlace) ? null : onPlaceOrder,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.colorScheme.primary,
                       foregroundColor: theme.colorScheme.onPrimary,
@@ -1344,9 +1376,12 @@ class _BottomBar extends StatelessWidget {
                         ? const SizedBox(
                             width: 20,
                             height: 20,
-                            child: AppLoader(strokeWidth: 2, color: Colors.white))
+                            child:
+                                AppLoader(strokeWidth: 2, color: Colors.white))
                         : Text(
-                            paymentMethod == PaymentMethod.cod ? 'PLACE ORDER' : 'PAY NOW',
+                            paymentMethod == PaymentMethod.cod
+                                ? 'PLACE ORDER'
+                                : 'PAY NOW',
                             style: TextStyle(
                               fontSize: 15.sp,
                               fontWeight: FontWeight.w900,

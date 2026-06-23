@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
-import 'package:sure_wholesaler/utils/image_url_utils.dart';
+import 'package:ag_mall/utils/image_url_utils.dart';
 
 class ImagePreviewScreen extends StatefulWidget {
   final List<String> imageUrls;

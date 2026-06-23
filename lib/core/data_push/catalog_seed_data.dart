@@ -1,8 +1,8 @@
-import 'package:sure_wholesaler/models/inventory_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/models/stock_alert_model.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
+import 'package:ag_mall/models/inventory_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/models/stock_alert_model.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
 
 // ---------------------------------------------------------------------------
 // CatalogSeedData  —  fashion catalog: 2 products, 48 variants total

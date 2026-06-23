@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:collection/collection.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
 
 
 /// Represents a single item in the cart (product + pack variant + quantity)

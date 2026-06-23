@@ -1,10 +1,10 @@
 // import 'package:flutter/material.dart';
 // import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import 'package:sure_wholesaler/models/warehouse_model.dart';
-// import 'package:sure_wholesaler/services/location_aware_cart_service.dart';
-// import 'package:sure_wholesaler/services/product_availability_service.dart';
-// import 'package:sure_wholesaler/services/warehouse_service.dart';
-// import 'package:sure_wholesaler/widgets/app_loader.dart';
+// import 'package:ag_mall/models/warehouse_model.dart';
+// import 'package:ag_mall/services/location_aware_cart_service.dart';
+// import 'package:ag_mall/services/product_availability_service.dart';
+// import 'package:ag_mall/services/warehouse_service.dart';
+// import 'package:ag_mall/widgets/app_loader.dart';
 
 // /// Demo widget showing location-based warehouse selection
 // class WarehouseSelectionDemo extends ConsumerWidget {

@@ -1,6 +1,6 @@
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
-import 'package:sure_wholesaler/models/flash_sale_model.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
+import 'package:ag_mall/models/flash_sale_model.dart';
 
 class FlashSaleService {
   final FirestoreRepository<FlashSaleModel> _repo = FirestoreRepository(

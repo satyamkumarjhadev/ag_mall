@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/app_status.dart';
-import 'package:sure_wholesaler/core/constants/collections.dart';
-import 'package:sure_wholesaler/models/slider_model.dart';
+import 'package:ag_mall/core/constants/app_status.dart';
+import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/models/slider_model.dart';
 
 // सभी sliders लाने के लिए FutureProvider
 final imageSliderProvider = FutureProvider<List<SliderModel>>((ref) async {
@@ -27,7 +27,9 @@ final activeUpcomingSlidersProvider = Provider<List<SliderModel>>((ref) {
   return allSliders.when(
     data: (sliders) {
       // Expired status वाले filter करें
-      return sliders.where((slider) => slider.status != SliderStatus.expired).toList();
+      return sliders
+          .where((slider) => slider.status != SliderStatus.expired)
+          .toList();
     },
     loading: () => [],
     error: (error, stackTrace) {

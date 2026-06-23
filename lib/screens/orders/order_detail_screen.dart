@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod/src/framework.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/core/constants/app_constants.dart';
-import 'package:sure_wholesaler/core/constants/app_status.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/features/invoicePdfService/InvoicePdfService.dart';
-// import 'package:sure_wholesaler/services/razorpay_helper.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/features/invoicePdfService/InvoicePdfService.dart';
+// import 'package:ag_mall/services/razorpay_helper.dart';
 
-import 'package:sure_wholesaler/models/order_model.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/delivery_agent_notifier.dart';
-import 'package:sure_wholesaler/notifiers/order_notifier.dart';
-import 'package:sure_wholesaler/notifiers/product_review_notifier.dart';
-import 'package:sure_wholesaler/screens/product/product_review_form.dart';
-import 'package:sure_wholesaler/screens/product/product_review_widget.dart';
-import 'package:sure_wholesaler/screens/product/review_cart.dart';
-// import 'package:sure_wholesaler/services/warehouse_service.dart';
-import 'package:sure_wholesaler/utils/locationProviders.dart';
-// import 'package:sure_wholesaler/utils/location_base_classes/location_utils.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/delivery_agent_notifier.dart';
+import 'package:ag_mall/notifiers/order_notifier.dart';
+import 'package:ag_mall/notifiers/product_review_notifier.dart';
+import 'package:ag_mall/screens/product/product_review_form.dart';
+import 'package:ag_mall/screens/product/product_review_widget.dart';
+import 'package:ag_mall/screens/product/review_cart.dart';
+// import 'package:ag_mall/services/warehouse_service.dart';
+import 'package:ag_mall/utils/locationProviders.dart';
+// import 'package:ag_mall/utils/location_base_classes/location_utils.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 class OrderDetailScreen extends ConsumerStatefulWidget {
   final OrderModel order;
@@ -319,14 +319,28 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     final double totalMrp =
         order.productDetails.values.fold(0.0, (sum, d) => sum + d.mrpLineTotal);
     final tax = order.taxConfig;
-    final subtotal = order.subtotal;
+    final subtotal = order.subtotal; // This is totalSellingPrice
     final mrpDiscount = (totalMrp - subtotal).clamp(0.0, double.infinity);
     final couponDiscount =
         (order.discount - mrpDiscount).clamp(0.0, double.infinity);
+    final netProductAmount =
+        (subtotal - couponDiscount).clamp(0.0, double.infinity);
+
+    final taxableAmount = netProductAmount +
+        order.deliveryCharge +
+        tax.handlingCharge +
+        tax.platformCharge;
+
     final gstAmount = tax.gstPercentage > 0
-        ? (subtotal - couponDiscount).clamp(0.0, double.infinity) *
-            tax.gstPercentage /
-            100
+        ? taxableAmount * tax.gstPercentage / 100
+        : 0.0;
+
+    final subtotalWithTax = taxableAmount + gstAmount;
+
+    final gatewayFee = (order.paymentMethod != null &&
+            order.paymentMethod!.toLowerCase() != 'cod' &&
+            order.paymentMethod!.toLowerCase() != 'cash on delivery')
+        ? subtotalWithTax * tax.paymentGatewayChargePercentage / 100
         : 0.0;
     // ────────────────────────────────────────────────────────────────────────
 
@@ -537,10 +551,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
               child: Column(
                 children: [
                   if (totalMrp > 0)
-                    _BillRow("Total MRP", "₹${totalMrp.toStringAsFixed(2)}"),
+                    _BillRow("Items Total (MRP)", "₹${totalMrp.toStringAsFixed(2)}"),
                   if (mrpDiscount > 0)
                     _BillRow(
-                      "Discount on MRP",
+                      "Product Discount",
                       "- ₹${mrpDiscount.toStringAsFixed(2)}",
                       valueColor: scheme.tertiary,
                     ),
@@ -550,18 +564,13 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                       "- ₹${couponDiscount.toStringAsFixed(2)}",
                       valueColor: AppColors.success,
                     ),
-                  if (subtotal > 0) ...[
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4),
-                      child: Divider(height: 1),
-                    ),
-                    _BillRow("Subtotal", "₹${subtotal.toStringAsFixed(2)}"),
-                  ],
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4.h),
+                    child: Divider(height: 1, color: scheme.outlineVariant.withOpacity(0.5)),
+                  ),
+                  _BillRow("Items Subtotal", "₹${netProductAmount.toStringAsFixed(2)}", isBold: true),
+                  SizedBox(height: 8.h),
                   if (order.deliveryCharge >= 0) ...[
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4),
-                      child: Divider(height: 1),
-                    ),
                     _BillRow(
                       "Delivery Fee",
                       order.deliveryCharge == 0
@@ -579,9 +588,11 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                         "₹${tax.handlingCharge.toStringAsFixed(2)}"),
                   if (gstAmount > 0)
                     _BillRow(
-                      "GST (${tax.gstPercentage.toStringAsFixed(0)}%)",
+                      "GST (${tax.gstPercentage.toStringAsFixed(1)}%)",
                       "₹${gstAmount.toStringAsFixed(2)}",
                     ),
+                  if (gatewayFee > 0)
+                    _BillRow("Payment Gateway Fee", "₹${gatewayFee.toStringAsFixed(2)}"),
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 4.h),
                     child: Divider(height: 1, color: scheme.outlineVariant),

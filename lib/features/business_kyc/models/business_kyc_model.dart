@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/app_status.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
+import 'package:ag_mall/core/constants/app_status.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
 
-export 'package:sure_wholesaler/core/constants/app_status.dart'
+export 'package:ag_mall/core/constants/app_status.dart'
     show BusinessType, KycStatus;
 
 /// =======================================================

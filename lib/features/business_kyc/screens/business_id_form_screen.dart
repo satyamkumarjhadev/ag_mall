@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/features/business_kyc/widgets/kyc_text_field.dart';
+import 'package:ag_mall/features/business_kyc/widgets/kyc_text_field.dart';
 
 class BusinessIdentityScreen extends ConsumerStatefulWidget {
   const BusinessIdentityScreen({super.key});

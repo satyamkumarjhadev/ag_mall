@@ -1,5 +1,5 @@
 // import 'package:razorpay_flutter/razorpay_flutter.dart';
-// import 'package:sure_wholesaler/core/constants/app_constants.dart';
+// import 'package:ag_mall/core/constants/app_constants.dart';
 
 // class RazorPayHelper {
 //   final Razorpay _razorpay;
@@ -64,5 +64,3 @@
 //     onExternalWallet(response.walletName ?? '');
 //   }
 // }
-
- 

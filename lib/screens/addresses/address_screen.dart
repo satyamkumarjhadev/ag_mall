@@ -8,22 +8,22 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:riverpod/src/framework.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_models.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_service.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/utils/location_base_classes/location_models.dart';
+import 'package:ag_mall/utils/location_base_classes/location_service.dart';
 
-import 'package:sure_wholesaler/firebase/order_firestore_ds.dart';
-import 'package:sure_wholesaler/models/UserModel.dart';
-import 'package:sure_wholesaler/models/address_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/notifiers/address_notifier.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
-import 'package:sure_wholesaler/models/order_summary_args.dart';
-import 'package:sure_wholesaler/repositories/order_repository.dart';
-import 'package:sure_wholesaler/widgets/AddNewAddressBottomSheet.dart';
-import 'package:sure_wholesaler/core/theme/app_theme.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/firebase/order_firestore_ds.dart';
+import 'package:ag_mall/models/UserModel.dart';
+import 'package:ag_mall/models/address_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/notifiers/address_notifier.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
+import 'package:ag_mall/models/order_summary_args.dart';
+import 'package:ag_mall/repositories/order_repository.dart';
+import 'package:ag_mall/widgets/AddNewAddressBottomSheet.dart';
+import 'package:ag_mall/core/theme/app_theme.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 // ... imports stay the same
 

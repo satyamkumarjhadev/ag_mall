@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/core/constants/datetime_converter.dart';
-import 'package:sure_wholesaler/generics/generic_firestore.dart';
+import 'package:ag_mall/core/constants/datetime_converter.dart';
+import 'package:ag_mall/generics/generic_firestore.dart';
 
 class PopularSearchModel implements FirestoreModel {
   @override

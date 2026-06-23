@@ -1,5 +1,5 @@
-import 'package:sure_wholesaler/firebase/warehouse_firestore_ds.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
+import 'package:ag_mall/firebase/warehouse_firestore_ds.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
 
 abstract class WarehouseRepository {
   Stream<List<Warehouse>> watchWarehouses();
@@ -40,8 +40,7 @@ class WarehouseRepositoryImpl implements WarehouseRepository {
       _ds.createWarehouse(warehouse);
 
   @override
-  Future<void> updateWarehouse(
-          String warehouseId, Map<String, dynamic> data) =>
+  Future<void> updateWarehouse(String warehouseId, Map<String, dynamic> data) =>
       _ds.updateWarehouse(warehouseId, data);
 
   @override

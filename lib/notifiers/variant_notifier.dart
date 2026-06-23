@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/firebase/variant_firestore_ds.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/repositories/variant_repository.dart';
+import 'package:ag_mall/firebase/variant_firestore_ds.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/repositories/variant_repository.dart';
 
 final variantRepositoryProvider = Provider<VariantRepository>((ref) {
   return VariantRepositoryImpl(VariantFirestoreDsImpl());

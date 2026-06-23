@@ -1,1 +1,40 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"surewholesaler-ab295","appId":"1:764908518185:android:9aa949f03ef25a612dd538","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"surewholesaler-ab295","configurations":{"android":"1:764908518185:android:9aa949f03ef25a612dd538","ios":"1:764908518185:ios:090e171f121cbe902dd538","macos":"1:764908518185:ios:090e171f121cbe902dd538","web":"1:764908518185:web:6fb723fb35d87ae82dd538","windows":"1:764908518185:web:44444789776f1ae92dd538"}}}}},"firestore":{"rules":"firestore.rules","indexes":"firestore.indexes.json"},"functions":[{"source":"functions","codebase":"default","disallowLegacyRuntimeConfig":true,"ignore":["node_modules",".git","firebase-debug.log","firebase-debug.*.log","*.local"]}]}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "agarwal-store-6bb9d",
+          "appId": "1:299553984998:android:cd2c086e03adc9574f4627",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "agarwal-store-6bb9d",
+          "configurations": {
+            "android": "1:299553984998:android:cd2c086e03adc9574f4627",
+            "ios": "1:299553984998:ios:4bab8a63324cc0934f4627"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ]
+}

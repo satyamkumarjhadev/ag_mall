@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:introduction_screen/introduction_screen.dart';
-import 'package:sure_wholesaler/core/routing/app_router.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
+import 'package:ag_mall/core/routing/app_router.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
 
 import 'page_view_model_list.dart';
 

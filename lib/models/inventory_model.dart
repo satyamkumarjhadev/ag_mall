@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
+import 'package:ag_mall/models/delivery_model.dart';
 
 class Inventory {
   final String id;

@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sure_wholesaler/models/app_notification_model.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
-import 'package:sure_wholesaler/repositories/notification_repository.dart';
+import 'package:ag_mall/models/app_notification_model.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
+import 'package:ag_mall/repositories/notification_repository.dart';
 
 /// Repository provider
 final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {

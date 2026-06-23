@@ -2,8 +2,8 @@
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:sure_wholesaler/models/UserModel.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_models.dart';
+import 'package:ag_mall/models/UserModel.dart';
+import 'package:ag_mall/utils/location_base_classes/location_models.dart';
 
 class UserAddressModel {
   String? id;

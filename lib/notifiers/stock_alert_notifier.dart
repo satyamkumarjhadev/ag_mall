@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/models/stock_alert_model.dart';
-import 'package:sure_wholesaler/repositories/stock_alert_repository.dart';
+import 'package:ag_mall/models/stock_alert_model.dart';
+import 'package:ag_mall/repositories/stock_alert_repository.dart';
 
 // ─── Repository Provider ───
 final stockAlertRepositoryProvider = Provider<StockAlertRepository>((ref) {
@@ -12,9 +12,8 @@ final stockAlertRepositoryProvider = Provider<StockAlertRepository>((ref) {
 });
 
 // ─── User's Stock Alerts (list screen) ───
-final userStockAlertsProvider =
-    StateNotifierProvider<UserStockAlertsNotifier, AsyncValue<List<StockAlertModel>>>(
-        (ref) {
+final userStockAlertsProvider = StateNotifierProvider<UserStockAlertsNotifier,
+    AsyncValue<List<StockAlertModel>>>((ref) {
   final repository = ref.read(stockAlertRepositoryProvider);
   return UserStockAlertsNotifier(repository);
 });

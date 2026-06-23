@@ -8,8 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
-import 'package:sure_wholesaler/models/UserModel.dart';
-import 'package:sure_wholesaler/notifiers/user_notifier.dart';
+import 'package:ag_mall/models/UserModel.dart';
+import 'package:ag_mall/notifiers/user_notifier.dart';
 
 class EditProfileFormWidget extends ConsumerStatefulWidget {
   const EditProfileFormWidget({super.key});

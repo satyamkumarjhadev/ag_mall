@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
-import 'package:sure_wholesaler/core/constants/app_credentials.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/geocoding_service.dart';
+import 'package:ag_mall/core/constants/app_credentials.dart';
+import 'package:ag_mall/utils/location_base_classes/geocoding_service.dart';
 
 class RoadRouteInfo {
   RoadRouteInfo({

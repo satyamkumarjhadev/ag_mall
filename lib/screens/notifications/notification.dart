@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:sure_wholesaler/core/constants/app_colors.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:sure_wholesaler/core/routing/app_routes.dart';
-import 'package:sure_wholesaler/notifiers/notification_notifier.dart';
-import 'package:sure_wholesaler/models/app_notification_model.dart';
-import 'package:sure_wholesaler/widgets/app_loader.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/notifiers/notification_notifier.dart';
+import 'package:ag_mall/models/app_notification_model.dart';
+import 'package:ag_mall/widgets/app_loader.dart';
 
 class NotificationScreen extends ConsumerWidget {
   const NotificationScreen({super.key});
@@ -37,7 +37,8 @@ class NotificationScreen extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
+                Icon(Icons.error_outline,
+                    size: 48, color: theme.colorScheme.error),
                 const SizedBox(height: 12),
                 Text(
                   'Failed to load notifications',
@@ -58,7 +59,8 @@ class NotificationScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.notifications_none, size: 64, color: theme.disabledColor),
+                  Icon(Icons.notifications_none,
+                      size: 64, color: theme.disabledColor),
                   const SizedBox(height: 12),
                   Text(
                     'No notifications yet',
@@ -99,7 +101,8 @@ class _NotificationTile extends ConsumerWidget {
       tileColor: isUnread ? theme.colorScheme.primary.withOpacity(0.05) : null,
       leading: CircleAvatar(
         backgroundColor: _iconColor(notification.type).withOpacity(0.1),
-        child: Icon(_icon(notification.type), color: _iconColor(notification.type), size: 20),
+        child: Icon(_icon(notification.type),
+            color: _iconColor(notification.type), size: 20),
       ),
       title: Text(
         notification.title ?? '',
@@ -160,12 +163,9 @@ class _NotificationTile extends ConsumerWidget {
             notification.data?['product_id'];
 
         if (productId != null && productId.toString().isNotEmpty) {
-          context.push(extra:orderId,
-              AppRoutes.orderDetailById);
+          context.push(extra: orderId, AppRoutes.orderDetailById);
           return;
         }
-
-
 
         // Priority 3: Fallback by type
         if (notification.type == NotificationType.offer) {
@@ -237,4 +237,3 @@ class _NotificationTile extends ConsumerWidget {
     return DateFormat('dd MMM yyyy').format(dateTime);
   }
 }
-

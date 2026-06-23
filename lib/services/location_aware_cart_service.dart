@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/models/cart_model.dart';
-import 'package:sure_wholesaler/models/delivery_model.dart';
-import 'package:sure_wholesaler/models/warehouse_model.dart';
-import 'package:sure_wholesaler/notifiers/cart_notifier.dart';
-import 'package:sure_wholesaler/notifiers/product_notifier.dart';
-import 'package:sure_wholesaler/services/warehouse_service.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_manager.dart';
-import 'package:sure_wholesaler/utils/location_base_classes/location_utils.dart';
+import 'package:ag_mall/models/cart_model.dart';
+import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
+import 'package:ag_mall/notifiers/cart_notifier.dart';
+import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/services/warehouse_service.dart';
+import 'package:ag_mall/utils/location_base_classes/location_manager.dart';
+import 'package:ag_mall/utils/location_base_classes/location_utils.dart';
 
 class LocationAwareCartService {
   final WarehouseService _warehouseService;
@@ -110,7 +110,8 @@ final locationAwareCartProvider =
   return LocationAwareCartNotifier(
     ref.read(cartRepositoryProvider),
     ref.read(locationAwareCartServiceProvider),
-    getSelectedWarehouse: () => ref.read(selectedWarehousesProvider).firstOrNull,
+    getSelectedWarehouse: () =>
+        ref.read(selectedWarehousesProvider).firstOrNull,
   );
 });
 

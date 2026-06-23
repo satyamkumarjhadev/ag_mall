@@ -4,12 +4,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:sure_wholesaler/firebase/product_firestore_ds.dart';
-import 'package:sure_wholesaler/firebase/variant_firestore_ds.dart';
-import 'package:sure_wholesaler/models/pack_variant_model.dart';
-import 'package:sure_wholesaler/models/product_model.dart';
-import 'package:sure_wholesaler/repositories/product_repository.dart';
-import 'package:sure_wholesaler/services/warehouse_service.dart';
+import 'package:ag_mall/firebase/product_firestore_ds.dart';
+import 'package:ag_mall/firebase/variant_firestore_ds.dart';
+import 'package:ag_mall/models/pack_variant_model.dart';
+import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/repositories/product_repository.dart';
+import 'package:ag_mall/services/warehouse_service.dart';
 
 typedef SelectedWarehouseReader = List<String> Function();
 
