@@ -12,10 +12,13 @@ class ProductModel implements FirestoreModel {
   final String sku;
   final String categoryId;
   final String subCategoryId;
+
+  final String categoryName;
+  final String subCategoryName;
   final String unit;
 
   // Brand
-  final String? brandId;
+  final String brandId;
   final String? brandName;
 
   // Content
@@ -69,6 +72,7 @@ class ProductModel implements FirestoreModel {
     required this.tags,
     required this.specifications,
     required this.selectableOptions,
+     required this.categoryName, required this.subCategoryName,
   });
 
   /* -------------------------------------------------------------------------- */
@@ -210,6 +214,8 @@ class ProductModel implements FirestoreModel {
       packVariants: variants,
       createdAt: _parseTimestamp(data['createdAt']),
       updatedAt: _parseTimestamp(data['updatedAt']),
+
+     categoryName: data['categoryName'], subCategoryName: data['subCategoryName'],
     );
   }
 
@@ -230,6 +236,8 @@ class ProductModel implements FirestoreModel {
       'variantIds': variantIds,
       'selectableOptions': selectableOptions,
       'isActive': isActive,
+      'categoryName': categoryName,
+      'subCategoryName': subCategoryName,
       'isStoryItem': isStoryItem,
       'imageUrls': imageUrls,
       'tags': tags,
@@ -273,7 +281,7 @@ class ProductModel implements FirestoreModel {
       specifications: specifications,
       createdAt: createdAt,
       selectableOptions: selectableOptions,
-      updatedAt: updatedAt,
+      updatedAt: updatedAt, categoryName: categoryName, subCategoryName: subCategoryName,
     );
   }
 

@@ -329,6 +329,7 @@ class ProductFirestoreDsImpl implements ProductFirestoreDs {
   @override
   Stream<List<Map<String, dynamic>>> watchProductsByCategory(
       String categoryId) {
+    print('inside fetching products by category id $categoryId');
     return _productCollection
         .where('categoryId', isEqualTo: categoryId)
         .where('isActive', isEqualTo: true)

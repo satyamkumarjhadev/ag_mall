@@ -12,13 +12,99 @@ class BrandDataPush {
 
   // IDs must match _toBrandId() logic in CatalogSeedData
   final List<BrandModel> brands = [
-    // ── Fresh Produce ──
-    _b('brand_farmdirect', 'FarmDirect', 'Fresh farm produce supplier'),
 
-    // ── Cereals & Breakfast ──
-    _b('brand_kelloggs', 'Kellogg\'s', 'Corn flakes and breakfast cereals'),
-    _b('brand_quaker', 'Quaker', 'Rolled oats for a healthy breakfast'),
-    _b('brand_saffola', 'Saffola', 'Heart-healthy oils and breakfast foods'),
+    // ── Electronics ──
+    _b(
+      'brand_apple',
+      'Apple',
+      'Premium smartphones, laptops and accessories',
+    ),
+
+    _b(
+      'brand_samsung',
+      'Samsung',
+      'Smartphones, TVs and electronic products',
+    ),
+
+    _b(
+      'brand_sony',
+      'Sony',
+      'Audio, gaming and entertainment devices',
+    ),
+
+    _b(
+      'brand_bose',
+      'Bose',
+      'Premium audio headphones and speakers',
+    ),
+
+
+    // ── Fashion ──
+    _b(
+      'brand_nike',
+      'Nike',
+      'Sportswear, shoes and lifestyle products',
+    ),
+
+    _b(
+      'brand_adidas',
+      'Adidas',
+      'Sports shoes and apparel',
+    ),
+
+    _b(
+      'brand_puma',
+      'Puma',
+      'Footwear and fashion accessories',
+    ),
+
+    _b(
+      'brand_zara',
+      'Zara',
+      'Modern fashion and clothing',
+    ),
+
+
+    // ── Home & Living ──
+    _b(
+      'brand_ikea',
+      'IKEA',
+      'Furniture and home essentials',
+    ),
+
+    _b(
+      'brand_dyson',
+      'Dyson',
+      'Home appliances and technology',
+    ),
+
+
+    // ── Beauty ──
+    _b(
+      'brand_loreal',
+      'L\'Oreal',
+      'Beauty and personal care products',
+    ),
+
+    _b(
+      'brand_nivea',
+      'Nivea',
+      'Skin care and personal care products',
+    ),
+
+
+    // ── General Marketplace ──
+    _b(
+      'brand_amazon',
+      'Amazon Basics',
+      'Everyday essentials and accessories',
+    ),
+
+    _b(
+      'brand_boat',
+      'boAt',
+      'Affordable audio and smart accessories',
+    ),
   ];
 
   static BrandModel _b(String id, String name, String description) =>

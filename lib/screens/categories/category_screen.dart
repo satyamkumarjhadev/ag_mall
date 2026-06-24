@@ -30,13 +30,13 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
     _searchNotifier = ref.read(categorySearchQueryProvider.notifier);
   }
 
-  // @override
-  // void dispose() {
-  //   _searchController.dispose();
-  //   _debounce?.cancel();
-  //   _searchNotifier?.state = '';
-  //   super.dispose();
-  // }
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _debounce?.cancel();
+    _searchNotifier?.state = '';
+    super.dispose();
+  }
 
   void _onSearchChanged(String value) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
@@ -48,6 +48,24 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   void _clearSearch() {
     _searchController.clear();
     ref.read(categorySearchQueryProvider.notifier).state = '';
+  }
+
+  void _openCategory(BuildContext context, CategoryModel category) {
+    if (category.hasParent) {
+      context.push(
+        '/category-items/${category.parentId}',
+        extra: {
+          'categoryName': category.name,
+          'subcategoryId': category.id,
+        },
+      );
+      return;
+    }
+
+    context.push(
+      '/category-items/${category.docId}',
+      extra: {'categoryName': category.name},
+    );
   }
 
   @override
@@ -161,10 +179,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                       : null,
                   trailing:
                       Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
-                  onTap: () => context.push(
-                    '/category-items/${cat.docId}',
-                    extra: {'categoryName': cat.name},
-                  ),
+                  onTap: () => _openCategory(context, cat),
                 );
               },
             );
@@ -198,10 +213,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                   final hasChildren = cat.children?.isNotEmpty == true ||
                       ref.read(subcategoriesProvider(cat.docId)).isNotEmpty;
                   if (!hasChildren) {
-                    context.push(
-                      '/category-items/${cat.docId}',
-                      extra: {'categoryName': cat.name},
-                    );
+                    _openCategory(context, cat);
                   } else {
                     setState(() => _selectedIndex = i);
                   }
@@ -367,7 +379,7 @@ class _ContentPanel extends ConsumerWidget {
               crossAxisCount: 3,
               mainAxisSpacing: 6.h,
               crossAxisSpacing: 6.w,
-              childAspectRatio: 0.8,
+              childAspectRatio: 0.74,
             ),
             itemCount: subcategories.length,
             itemBuilder: (context, i) {
@@ -378,7 +390,7 @@ class _ContentPanel extends ConsumerWidget {
                   '/category-items/${selectedCategory.docId}',
                   extra: {
                     'categoryName': sub.name,
-                    'subcategoryId': sub.docId,
+                    'subcategoryId': sub.id,
                   },
                 ),
               );
@@ -407,21 +419,23 @@ class _SubcategoryCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(10.r),
       onTap: onTap,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: ImageBuilder(
-              image: NetworkImage(category.imageUrl ?? ''),
-              width: 90.w,
-              height: 80.w,
-              borderRadius: 10,
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: ImageBuilder(
+                image: NetworkImage(category.imageUrl ?? ''),
+                width: double.infinity,
+                height: double.infinity,
+                borderRadius: 10,
+                fit: BoxFit.cover,
+              ),
             ),
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: 4.h),
           Text(
             category.name,
             textAlign: TextAlign.center,
@@ -436,6 +450,8 @@ class _SubcategoryCard extends StatelessWidget {
           if ((category.productCount ?? 0) > 0)
             Text(
               '${category.productCount} items',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: scheme.onSurfaceVariant,
                 fontSize: 8.5.sp,

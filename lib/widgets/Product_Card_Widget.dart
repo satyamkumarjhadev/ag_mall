@@ -179,36 +179,36 @@ class _GridProductCard extends StatelessWidget {
                               ),
                             ),
                           ],
-                          if (product.tags.isNotEmpty) ...[
-                            SizedBox(height: 4.h),
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: product.tags
-                                    .take(2)
-                                    .map((tag) => Container(
-                                          margin: EdgeInsets.only(right: 4.w),
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: 4.w, vertical: 1.h),
-                                          decoration: BoxDecoration(
-                                            color: scheme.primary
-                                                .withValues(alpha: 0.08),
-                                            borderRadius:
-                                                BorderRadius.circular(4.r),
-                                          ),
-                                          child: Text(
-                                            tag,
-                                            style: TextStyle(
-                                              fontSize: 8.sp,
-                                              color: scheme.primary,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ))
-                                    .toList(),
-                              ),
-                            ),
-                          ],
+                          // if (product.tags.isNotEmpty) ...[
+                          //   SizedBox(height: 4.h),
+                          //   SingleChildScrollView(
+                          //     scrollDirection: Axis.horizontal,
+                          //     child: Row(
+                          //       children: product.tags
+                          //           .take(2)
+                          //           .map((tag) => Container(
+                          //                 margin: EdgeInsets.only(right: 4.w),
+                          //                 padding: EdgeInsets.symmetric(
+                          //                     horizontal: 4.w, vertical: 1.h),
+                          //                 decoration: BoxDecoration(
+                          //                   color: scheme.primary
+                          //                       .withValues(alpha: 0.08),
+                          //                   borderRadius:
+                          //                       BorderRadius.circular(4.r),
+                          //                 ),
+                          //                 child: Text(
+                          //                   tag,
+                          //                   style: TextStyle(
+                          //                     fontSize: 8.sp,
+                          //                     color: scheme.primary,
+                          //                     fontWeight: FontWeight.w600,
+                          //                   ),
+                          //                 ),
+                          //               ))
+                          //           .toList(),
+                          //     ),
+                          //   ),
+                          // ],
                         ],
                       ),
                       SizedBox(height: 6.h),

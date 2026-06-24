@@ -385,15 +385,15 @@ class _MenuOptions extends StatelessWidget {
               title: 'Log Out',
               subtitle: 'Sign out of your account',
             ),
-//             _MenuTile(
-//               onTap: () {
-// // data psuh to firestore
-//                 context.push(AppRoutes.dataPush);
-//               },
-//               icon: Icons.logout,
-//               title: 'Data Seed',
-//               subtitle: 'Seed new updated data to firestore',
-//             ),
+            _MenuTile(
+              onTap: () {
+// data psuh to firestore
+                context.push(AppRoutes.dataPush);
+              },
+              icon: Icons.logout,
+              title: 'Data Seed',
+              subtitle: 'Seed new updated data to firestore',
+            ),
           ],
         ),
       ],

@@ -8,15 +8,15 @@ class SliderDataPush {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  /// Generate initial wallet transactions
+
   List<SliderModel> _generateInitialData(String uid) {
     return [
       SliderModel(
         id: _firestore.collection(Collections.sliders).doc().id,
-        title: 'Fresh Vegetables',
+        title: 'Mega Electronics Sale',
         imageUrl:
-            'https://img.freepik.com/free-photo/healthy-vegetables-wooden-table_23-2148857808.jpg',
-        category: ['Vegetables'],
+        'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200',
+        category: ['Electronics'],
         clicks: 0,
         status: 'active',
         startDate: DateTime.now(),
@@ -24,12 +24,13 @@ class SliderDataPush {
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       ),
+
       SliderModel(
         id: _firestore.collection(Collections.sliders).doc().id,
-        title: 'Organic Fruits',
+        title: 'New Fashion Collection',
         imageUrl:
-            'https://img.freepik.com/free-photo/assortment-exotic-fruits_23-2148857813.jpg',
-        category: ['Fruits'],
+        'https://images.unsplash.com/photo-1445205170230-053b83016050?w=1200',
+        category: ['Fashion'],
         clicks: 0,
         status: 'active',
         startDate: DateTime.now(),
@@ -37,12 +38,41 @@ class SliderDataPush {
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       ),
+
       SliderModel(
         id: _firestore.collection(Collections.sliders).doc().id,
-        title: 'Dairy Products',
+        title: 'Home & Living Deals',
         imageUrl:
-            'https://img.freepik.com/free-photo/milk-glass-bottle-wooden-table_23-2148857820.jpg',
-        category: ['Dairy'],
+        'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200',
+        category: ['Home'],
+        clicks: 0,
+        status: 'active',
+        startDate: DateTime.now(),
+        endDate: DateTime.now().add(const Duration(days: 30)),
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+
+      SliderModel(
+        id: _firestore.collection(Collections.sliders).doc().id,
+        title: 'Beauty Essentials',
+        imageUrl:
+        'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1200',
+        category: ['Beauty'],
+        clicks: 0,
+        status: 'active',
+        startDate: DateTime.now(),
+        endDate: DateTime.now().add(const Duration(days: 30)),
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
+
+      SliderModel(
+        id: _firestore.collection(Collections.sliders).doc().id,
+        title: 'Big Discount Offers',
+        imageUrl:
+        'https://images.unsplash.com/photo-1607083206968-13611e3d76db?w=1200',
+        category: ['Offers'],
         clicks: 0,
         status: 'active',
         startDate: DateTime.now(),

@@ -27,18 +27,36 @@ import 'package:ag_mall/widgets/app_loader.dart';
 final isExpandedProvider = StateProvider<bool>((ref) => false);
 
 /// Fetches and attaches variants for a product by its ID.
-/// Used by product details screen to ensure variants are always loaded.
+/// Used by product details screen to ensure variants are always loaded with inventory.
 final productWithVariantsProvider =
     FutureProvider.family<ProductModel, ProductModel>((ref, product) async {
-  // Already has variants loaded (e.g. came from a screen that attached them)
-  if (product.packVariants.isNotEmpty) return product;
   if (product.id == null) return product;
+
   final warehouseIds = ref.watch(resolvedWarehouseProvider);
+
+  // If variants are already loaded AND they have inventory data attached,
+  // we can potentially skip reloading. However, to ensure we have the latest
+  // inventory for the CURRENTLY selected warehouses, it's safer to reload
+  // if coming from a source that might not have matched the warehouse filter.
+  if (product.packVariants.isNotEmpty &&
+      product.packVariants.any((v) => v.inventory != null)) {
+    // Check if the attached inventory matches one of the current warehouseIds
+    final attachedWarehouseId = product.packVariants
+        .firstWhere((v) => v.inventory != null)
+        .inventory!
+        .warehouseId;
+
+    if (warehouseIds.contains(attachedWarehouseId)) {
+      return product;
+    }
+  }
+
   final variants = warehouseIds.isEmpty
       ? await VariantFirestoreDsImpl().getVariantsByProduct(product.id!).first
       : await VariantFirestoreDsImpl()
           .getVariantsByProductAndWarehouses(product.id!, warehouseIds)
           .first;
+
   return product.withVariants(variants);
 });
 

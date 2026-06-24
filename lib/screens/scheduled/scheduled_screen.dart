@@ -38,22 +38,7 @@ class _ScheduledScreenState extends ConsumerState<ScheduledScreen> {
         controller: ScrollController(),
         child: Column(
           children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-              child: Row(
-                children: [
-                  Icon(Icons.electric_bolt,
-                      color: AppColors.warning, size: 24.sp),
-                  SizedBox(width: 8.w),
-                  Text(
-                    "Available for Scheduled Delivery",
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: AppSearchField(

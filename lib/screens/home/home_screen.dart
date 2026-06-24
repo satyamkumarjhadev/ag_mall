@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:ag_mall/widgets/app_shimmer.dart';
+import 'package:carousel_slider/carousel_options.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -504,7 +506,7 @@ class _CategorySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final children = category.children?.isNotEmpty == true
         ? category.children!
-        : ref.watch(subcategoriesProvider(category.id));
+        : ref.watch(subcategoriesProvider(category.docId));
 
     if (children.isEmpty) return const SizedBox.shrink();
 
@@ -528,9 +530,12 @@ class _CategorySection extends ConsumerWidget {
               crossAxisCount: _crossAxisCount(context),
               crossAxisSpacing: 8.w,
               mainAxisSpacing: 5.h,
-              mainAxisExtent: 110.h,
+              mainAxisExtent: 118.h,
             ),
-            itemBuilder: (ctx, i) => _CategoryTile(category: children[i]),
+            itemBuilder: (ctx, i) => _CategoryTile(
+              category: children[i],
+              parentCategoryId: category.docId,
+            ),
           ),
         ],
       ),
@@ -540,17 +545,22 @@ class _CategorySection extends ConsumerWidget {
 
 class _CategoryTile extends StatelessWidget {
   final CategoryModel category;
-  const _CategoryTile({required this.category});
+  final String parentCategoryId;
+
+  const _CategoryTile({
+    required this.category,
+    required this.parentCategoryId,
+  });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(14.r),
       onTap: () => context.push(
-        '/category-items/${category.parentId ?? category.docId}',
+        '/category-items/$parentCategoryId',
         extra: {
           'categoryName': category.name,
-          'subcategoryId': category.docId,
+          'subcategoryId': category.id,
         },
       ),
       child: Column(
@@ -570,7 +580,11 @@ class _CategoryTile extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w700,
+              height: 1.15,
+            ),
           ),
         ],
       ),
@@ -1119,49 +1133,60 @@ class _AppBarContent extends ConsumerWidget {
 // ---------------------------------------------------------------------------
 // Quick Actions
 // ---------------------------------------------------------------------------
-
 class QuickActionsSliver extends StatelessWidget {
   const QuickActionsSliver({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
     final actions = [
       QuickAction(
-        icon: Icons.electric_bolt_rounded,
-        title: 'Brands',
-        subtitle: 'Explore by your favourite brands',
+        icon: Icons.category_rounded,
+        title: 'Categories',
+        subtitle: 'Shop by categories',
         bgColor: AppColors.warningBg,
         iconColor: AppColors.warningDark,
-        route: AppRoutes.brandScreen,
+        route: AppRoutes.category,
         imageUrl:
-            'https://images.unsplash.com/photo-1580915411954-282cb1b0d780',
+            'https://images.unsplash.com/photo-1441986300917-64674bd600d8',
       ),
       QuickAction(
-        icon: Icons.schedule_rounded,
-        title: 'Browse Products',
-        subtitle: ' Explore our wide range',
+        icon: Icons.shopping_bag_rounded,
+        title: 'New Arrivals',
+        subtitle: 'Latest products',
         bgColor: AppColors.infoLight,
         iconColor: AppColors.infoBright,
-        route: AppRoutes.scheduledScreen,
+        route: AppRoutes.brandScreen,
+        imageUrl: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d',
+      ),
+      QuickAction(
+        icon: Icons.local_offer_rounded,
+        title: 'Offers',
+        subtitle: 'Save more today',
+        bgColor: AppColors.successLight,
+        iconColor: AppColors.successDark,
+        route: AppRoutes.offers,
         imageUrl:
-            'https://images.unsplash.com/photo-1498579809087-ef1e558fd1da',
+            'https://images.unsplash.com/photo-1607083206968-13611e3d76db',
       ),
     ];
-
-    return SliverPadding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w),
-      sliver: SliverGrid(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 10.h,
-          crossAxisSpacing: 10.w,
-          // mainAxisExtent: 156.h,
-        ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) => QuickActionCard(item: actions[index]),
-          childCount: actions.length,
+    return SliverToBoxAdapter(
+      child: CarouselSlider.builder(
+        itemCount: actions.length,
+        itemBuilder: (context, index, realIndex) {
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 6.w),
+            child: QuickActionCard(
+              item: actions[index],
+            ),
+          );
+        },
+        options: CarouselOptions(
+          height: 150.h,
+          viewportFraction: 0.48, // shows ~2 items
+          enlargeCenterPage: false,
+          enableInfiniteScroll: true,
+          autoPlay: true,
+          autoPlayInterval: const Duration(seconds: 3),
         ),
       ),
     );

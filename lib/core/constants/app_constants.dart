@@ -19,7 +19,7 @@ export 'package:ag_mall/core/constants/app_colors.dart';
 // -------------------------------------------------------------
 class AppConfig {
   /// Display name shown in the app bar, splash, login, etc.
-  static const String appName = 'AG Mall';
+  static const String appName = 'Agarwal Store';
 
   /// Short tagline shown below the logo on auth screens
   static const String tagline = 'Big Savings. Bigger Supply.';
@@ -47,7 +47,7 @@ class AppConfig {
   /// Company / support contact
   static const String supportEmail = 'support@agmall.com';
   static const String supportPhone = '+916205358681';
-  static const String legalCompanyName = 'AG Mall';
+  static const String legalCompanyName = 'Agarwal Store';
   static const String splashSubtitle = ' Big Savings. Bigger Supply.';
   static const String launcherIconResource = 'resource://mipmap/ic_launcher';
   static const String businessAddress =

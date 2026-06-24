@@ -5,21 +5,16 @@ import 'package:ag_mall/models/stock_alert_model.dart';
 import 'package:ag_mall/models/warehouse_model.dart';
 
 // ---------------------------------------------------------------------------
-// CatalogSeedData  —  fashion catalog: 2 products, 48 variants total
+// CatalogSeedData — Expanded Grocery Catalog (by Brand & Category)
 //
-//  1. Men's Sports Running Shoes  (prod_shoes)
-//       Colours : Black | White | Navy Blue | Brown
-//       Sizes   : 6 | 7 | 8 | 9 | 10 | 11  (UK)
-//       Variants: 24  (4 colours x 6 sizes)
+// Categories:
+//   1. Staples (cat_staples) -> Oils, Rice, Flour
+//   2. Dairy (cat_dairy) -> Milk, Ghee
+//   3. Beverages (cat_beverages) -> Tea, Coffee
+//   4. Snacks (cat_snacks) -> Biscuits, Chips
 //
-//  2. Men's Classic Slim Fit Jeans (prod_jeans)
-//       Colours : Dark Blue | Black | Grey | Light Blue
-//       Sizes   : 28 | 30 | 32 | 34 | 36 | 38  (inches waist)
-//       Variants: 24  (4 colours x 6 sizes)
-//
-// Every variant has a unique:
-//   id, sku, attributes (colour+size), price, mrp, pricingTiers,
-//   weight (size-specific), stock, minStockAlert, imageUrl (colour-specific)
+// Brands:
+//   Fortune, Amul, Tata, Britannia, Aashirvaad
 // ---------------------------------------------------------------------------
 
 class CatalogSeedData {
@@ -28,7 +23,7 @@ class CatalogSeedData {
   static final DateTime _now = DateTime.now();
   static DateTime get now => _now;
 
-  // ── Warehouse ──────────────────────────────────────────────────────────────
+  // ── Warehouse Constants ───────────────────────────────────────────────────
 
   static const String whPurnia = 'wh_purnia';
   static const _scheduledOnlyDelivery = [DeliveryType.scheduled];
@@ -36,7 +31,7 @@ class CatalogSeedData {
     whPurnia: _scheduledOnlyDelivery,
   };
 
-  // ── Delivery configs ───────────────────────────────────────────────────────
+  // ── Delivery & Tax Configs ────────────────────────────────────────────────
 
   static const _quickDeliveryProfile = DeliveryChargeProfile(
     deliveryTypeApplied: 'KM',
@@ -63,15 +58,6 @@ class CatalogSeedData {
     quick: _quickDeliveryProfile,
   );
 
-  static const _quickDeliveryBoyProfile = DeliveryBoyChargeProfile(
-    baseDeliveryCharge: 0,
-    deliveryChargePerKm: 0,
-    fixedDeliveryCharge: 0,
-    fixedDeliveryChargeForKm: 0,
-    deliveryCharge: 0,
-    estimatedDeliveryBoyPayout: 0,
-  );
-
   static const _scheduledDeliveryBoyProfile = DeliveryBoyChargeProfile(
     baseDeliveryCharge: 10,
     deliveryChargePerKm: 2,
@@ -83,7 +69,14 @@ class CatalogSeedData {
 
   static const _deliveryBoyConfig = WarehouseDeliveryBoyConfig(
     scheduled: _scheduledDeliveryBoyProfile,
-    quick: _quickDeliveryBoyProfile,
+    quick: DeliveryBoyChargeProfile(
+      baseDeliveryCharge: 0,
+      deliveryChargePerKm: 0,
+      fixedDeliveryCharge: 0,
+      fixedDeliveryChargeForKm: 0,
+      deliveryCharge: 0,
+      estimatedDeliveryBoyPayout: 0,
+    ),
   );
 
   static const _taxConfig = WarehouseTaxConfig(
@@ -106,304 +99,406 @@ class CatalogSeedData {
     ),
   ];
 
-  // ── Lookup tables ──────────────────────────────────────────────────────────
+  // ── Image URLs ─────────────────────────────────────────────────────────────
+// ───────────────── IMAGE URLS ─────────────────
 
-  // Weight in grams per shoe UK size (heavier sole for larger sizes)
-  static const Map<String, double> _shoeWeightBySize = {
-    '6': 460,
-    '7': 480,
-    '8': 500,
-    '9': 522,
-    '10': 546,
-    '11': 572,
-  };
+  static const String _iphoneImg =
+      'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400';
 
-  // Weight in grams per jean waist size (more fabric for larger waists)
-  static const Map<String, double> _jeanWeightBySize = {
-    '28': 560,
-    '30': 585,
-    '32': 610,
-    '34': 635,
-    '36': 662,
-    '38': 690,
-  };
+  static const String _laptopImg =
+      'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400';
 
-  // Colour-specific image per shoe colour
-  static const Map<String, String> _shoeImageByColor = {
-    'Black':
-        'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&w=400&q=75',
-    'White':
-        'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&w=400&q=75',
-    'Navy Blue':
-        'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&w=400&q=75',
-    'Brown':
-        'https://images.unsplash.com/photo-1614252235316-8c857196f400?auto=format&w=400&q=75',
-  };
+  static const String _headphoneImg =
+      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400';
 
-  // Colour-specific image per jean colour
-  static const Map<String, String> _jeanImageByColor = {
-    'Light Blue':
-        'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&w=400&q=75',
-    'Dark Blue':
-        'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&w=400&q=75',
-    'Grey':
-        'https://images.unsplash.com/photo-1604176424472-17cd740f2f8c?auto=format&w=400&q=75',
-    'Black':
-        'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&w=400&q=75',
-  };
+  static const String _shoeImg =
+      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400';
 
-  // ── Pack Variants ──────────────────────────────────────────────────────────
+  static const String _watchImg =
+      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400';
 
-  // MOQ per shoe UK size — popular mid-sizes need lower minimums
-  // id, color, size, price, mrp, stock, minStock, moq
+  static const String _chairImg =
+      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400';
+
+  static const String _faceImg =
+      'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400';
+
+
+// ───────────────── VARIANTS ─────────────────
+
+
   static final List<PackVariant> variants = [
-    // SHOES — Black  (base ₹749; each size +₹30 price, +₹50 MRP)
-    _sv('shoes_blk_6', 'Black', '6', 749, 1199, 120, 20, 10),
-    _sv('shoes_blk_7', 'Black', '7', 779, 1249, 150, 25, 8),
-    _sv('shoes_blk_8', 'Black', '8', 809, 1299, 200, 30, 6),
-    _sv('shoes_wht_9', 'White', '9', 889, 1449, 140, 20, 6),
-    _sv('shoes_wht_10', 'White', '10', 919, 1499, 80, 12, 8),
-    _sv('shoes_wht_11', 'White', '11', 949, 1549, 40, 8, 12),
 
-    // JEANS — Light Blue  (base ₹599; each size +₹30 price, +₹50 MRP)
-    _jv('jeans_lbl_28', 'Light Blue', '28', 599, 999, 120, 18, 10),
-    _jv('jeans_lbl_30', 'Light Blue', '30', 629, 1049, 150, 20, 8),
-    _jv('jeans_lbl_32', 'Light Blue', '32', 659, 1099, 170, 25, 6),
-    _jv('jeans_dbl_34', 'Dark Blue', '34', 749, 1249, 200, 30, 6),
-    _jv('jeans_dbl_36', 'Dark Blue', '36', 789, 1299, 130, 20, 8),
-    _jv('jeans_dbl_38', 'Dark Blue', '38', 829, 1349, 80, 12, 12),
+    // Apple iPhone
+    _v(
+      'iphone_128',
+      'prod_iphone',
+      'IPH15-128',
+      {'storage':'128GB','color':'Black'},
+      69999,
+      79999,
+      200,
+      1,
+      _iphoneImg,
+    ),
+
+    _v(
+      'iphone_256',
+      'prod_iphone',
+      'IPH15-256',
+      {'storage':'256GB','color':'Blue'},
+      79999,
+      89999,
+      200,
+      1,
+      _iphoneImg,
+    ),
+
+
+
+    // Samsung Laptop
+    _v(
+      'laptop_8',
+      'prod_laptop',
+      'GALBOOK-8',
+      {'ram':'8GB','storage':'512GB'},
+      54999,
+      64999,
+      1500,
+      1,
+      _laptopImg,
+    ),
+
+    _v(
+      'laptop_16',
+      'prod_laptop',
+      'GALBOOK-16',
+      {'ram':'16GB','storage':'1TB'},
+      69999,
+      79999,
+      1500,
+      1,
+      _laptopImg,
+    ),
+
+
+
+    // Sony Headphone
+    _v(
+      'sony_headphone',
+      'prod_headphone',
+      'SONY-WH1000',
+      {'type':'Wireless'},
+      8999,
+      11999,
+      300,
+      1,
+      _headphoneImg,
+    ),
+
+
+
+    // Nike Shoes
+    _v(
+      'nike_42',
+      'prod_shoes',
+      'NIKE-42',
+      {'size':'42'},
+      4999,
+      6999,
+      800,
+      1,
+      _shoeImg,
+    ),
+
+
+
+    // Samsung Watch
+    _v(
+      'watch_black',
+      'prod_watch',
+      'WATCH-BLK',
+      {'color':'Black'},
+      4999,
+      6999,
+      100,
+      1,
+      _watchImg,
+    ),
+
+
+
+    // IKEA Chair
+    _v(
+      'chair_grey',
+      'prod_chair',
+      'IKEA-CHAIR',
+      {'color':'Grey'},
+      7999,
+      9999,
+      5000,
+      1,
+      _chairImg,
+    ),
+
+
+
+    // Loreal Beauty
+    _v(
+      'facewash',
+      'prod_facewash',
+      'LOR-FACE',
+      {'size':'100ml'},
+      499,
+      699,
+      100,
+      1,
+      _faceImg,
+    ),
+
   ];
 
-  // ── Shoe variant builder ───────────────────────────────────────────────────
-
-  static PackVariant _sv(
-    String id,
-    String color,
-    String size,
-    double price,
-    double mrp,
-    int stock,
-    int minStock,
-    int moq,
-  ) =>
-      PackVariant(
-        id: id,
-        productId: 'prod_shoes',
-        sku: 'SHOE-${color.replaceAll(' ', '-').toUpperCase()}-$size',
-        attributes: {'color': color, 'size': size},
-        imageUrls: [_shoeImageByColor[color]!],
-        price: price,
-        mrp: mrp,
-        weight: _shoeWeightBySize[size]!,
-        weightUnit: 'g',
-        pricingTiers: [
-          PricingTier(minQty: moq, price: price),
-          PricingTier(minQty: moq * 2, price: (price * 0.95).floorToDouble()),
-          PricingTier(minQty: moq * 4, price: (price * 0.90).floorToDouble()),
-        ],
-        moq: moq,
-        isActive: true,
-        inventory: null,
-        packSize: 1,
-        stock: stock,
-        minStockAlert: minStock,
-        createdAt: _now,
-        updatedAt: _now,
-      );
-
-  // ── Jean variant builder ───────────────────────────────────────────────────
-
-  static PackVariant _jv(
-    String id,
-    String color,
-    String size,
-    double price,
-    double mrp,
-    int stock,
-    int minStock,
-    int moq,
-  ) =>
-      PackVariant(
-        id: id,
-        productId: 'prod_jeans',
-        sku: 'JEAN-${color.replaceAll(' ', '-').toUpperCase()}-$size',
-        attributes: {'color': color, 'size': size},
-        imageUrls: [_jeanImageByColor[color]!],
-        price: price,
-        mrp: mrp,
-        weight: _jeanWeightBySize[size]!,
-        weightUnit: 'g',
-        pricingTiers: [
-          PricingTier(minQty: moq, price: price),
-          PricingTier(minQty: moq * 2, price: (price * 0.95).floorToDouble()),
-          PricingTier(minQty: moq * 4, price: (price * 0.90).floorToDouble()),
-        ],
-        moq: moq,
-        isActive: true,
-        inventory: null,
-        packSize: 1,
-        stock: stock,
-        minStockAlert: minStock,
-        createdAt: _now,
-        updatedAt: _now,
-      );
-
-  // ── Variant lookups ────────────────────────────────────────────────────────
-
-  static List<PackVariant> variantsFor(String productId) =>
-      variants.where((v) => v.productId == productId).toList();
-
-  static List<String> variantIdsFor(String productId) =>
-      variantsFor(productId).map((v) => v.id).toList();
 
   // ── Products ───────────────────────────────────────────────────────────────
 
+// ───────────────── PRODUCTS ─────────────────
+
+
   static final List<ProductModel> products = [
-    ProductModel(
-      id: 'prod_shoes',
-      name: "Men's Sports Running Shoes",
-      sku: 'SHOES-SPT-001',
-      categoryId: 'cat_fashion',
-      subCategoryId: 'sub_footwear',
-      unit: 'Pair',
-      brandId: 'brand_stepup_footwear',
-      brandName: 'StepUp Footwear',
-      supplierId: 'supplier_stepup_001',
-      description:
-          "Durable and comfortable men's sports running shoes with breathable mesh upper "
-          'and cushioned EVA sole for all-day support. Ideal for jogging, gym workouts, '
-          'and everyday casual wear. Available in 4 colours and 6 UK sizes (6-11).',
-      imageUrls: const [
-        'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&w=400&q=75',
-        'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&w=400&q=75',
-        'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&w=400&q=75',
-        'https://images.unsplash.com/photo-1614252235316-8c857196f400?auto=format&w=400&q=75',
-      ],
-      isActive: true,
-      isStoryItem: false,
-      gstRate: '12%',
-      hsnCode: '6403',
-      tags: const [
-        'shoes',
-        'footwear',
-        'sports',
-        'running',
-        'men',
-        'casual',
-        'gym',
-        'lace-up',
-      ],
-      specifications: const {
-        'Upper Material': 'Breathable Mesh + Synthetic Overlay',
-        'Sole Material': 'EVA Rubber (Anti-slip)',
-        'Closure Type': 'Lace-Up',
-        'Toe Shape': 'Round Toe',
-        'Occasion': 'Sports, Gym, Casual',
-        'Season': 'All Season',
-        'Available Sizes (UK)': '6, 7, 8, 9, 10, 11',
-        'Available Colours': 'Black, White, Navy Blue, Brown',
-        'Care Instructions': 'Wipe with damp cloth; avoid machine wash',
-        'Country of Origin': 'India',
-        'Warranty': '3 months manufacturing defect warranty',
-      },
-      selectableOptions: const {
-        'color': ['Black', 'White', 'Navy Blue', 'Brown'],
-        'size': ['6', '7', '8', '9', '10', '11'],
-      },
-      variantIds: variantIdsFor('prod_shoes'),
-      packVariants: const [],
-      createdAt: _now,
-      updatedAt: _now,
+
+
+
+// Electronics > Mobiles > Apple
+
+    _p(
+      id:'prod_iphone',
+      name:'Apple iPhone 15',
+      sku:'IPH15',
+      cat:'cat_electronics',
+      sub:'mobiles',
+      brandId:'brand_apple',
+      brandName:'Apple',
+      desc:'Latest Apple smartphone.',
+      img:_iphoneImg,
+      tags:['iphone','mobile','smartphone'],
+      opts:{
+        'storage':['128GB','256GB'],
+        'color':['Black','Blue']
+      }, categoryName: 'cat_electronics', subCategoryName: 'mobile',
     ),
-    ProductModel(
-      id: 'prod_jeans',
-      name: "Men's Classic Slim Fit Denim Jeans",
-      sku: 'JEANS-SLM-001',
-      categoryId: 'cat_fashion',
-      subCategoryId: 'sub_bottomwear',
-      unit: 'Piece',
-      brandId: 'brand_denim_craft',
-      brandName: 'Denim Craft',
-      supplierId: 'supplier_denim_001',
-      description:
-          "Premium quality slim fit denim jeans for men, crafted from 98% cotton "
-          'and 2% elastane for a comfortable stretch. Five-pocket design with zip fly '
-          'and button closure. Suitable for casual and semi-formal occasions. '
-          'Available in 4 washes and 6 waist sizes (28-38).',
-      imageUrls: const [
-        'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&w=400&q=75',
-        'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&w=400&q=75',
-        'https://images.unsplash.com/photo-1604176424472-17cd740f2f8c?auto=format&w=400&q=75',
-        'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&w=400&q=75',
-      ],
-      isActive: true,
-      isStoryItem: false,
-      gstRate: '5%',
-      hsnCode: '6203',
-      tags: const [
-        'jeans',
-        'denim',
-        'pants',
-        'bottomwear',
-        'men',
-        'slim-fit',
-        'casual',
-        'semi-formal',
-      ],
-      specifications: const {
-        'Fabric Composition': '98% Cotton, 2% Elastane',
-        'Fit Type': 'Slim Fit',
-        'Rise': 'Mid Rise',
-        'Closure Type': 'Zip Fly with Button',
-        'Pocket Style': '5 Pocket (2 front, 2 back, 1 coin)',
-        'Occasion': 'Casual, Semi-formal',
-        'Available Waist Sizes (inches)': '28, 30, 32, 34, 36, 38',
-        'Available Colours': 'Dark Blue, Black, Grey, Light Blue',
-        'Wash Care': 'Machine wash cold; tumble dry low; do not bleach',
-        'Country of Origin': 'India',
-        'Warranty': '6 months stitching warranty',
-      },
-      selectableOptions: const {
-        'color': ['Dark Blue', 'Black', 'Grey', 'Light Blue'],
-        'size': ['28', '30', '32', '34', '36', '38'],
-      },
-      variantIds: variantIdsFor('prod_jeans'),
-      packVariants: const [],
-      createdAt: _now,
-      updatedAt: _now,
+
+
+
+
+// Electronics > Laptop > Samsung
+
+    _p(
+      id:'prod_laptop',
+      name:'Samsung Galaxy Book',
+      sku:'GALBOOK',
+      cat:'cat_electronics',
+      sub:'laptops',
+      brandId:'brand_samsung',
+      brandName:'Samsung',
+      desc:'Premium performance laptop.',
+      img:_laptopImg,
+      tags:['laptop','computer'],
+      opts:{
+        'ram':['8GB','16GB'],
+        'storage':['512GB','1TB']
+      }, categoryName: 'electronics', subCategoryName: 'laptops',
     ),
+
+
+
+
+// Electronics > Accessories > Sony
+
+    _p(
+      id:'prod_headphone',
+      name:'Sony Wireless Headphone',
+      sku:'SONY-WH',
+      cat:'cat_electronics',
+      sub:'accessories',
+      brandId:'brand_sony',
+      brandName:'Sony',
+      desc:'Noise cancellation headphones.',
+      img:_headphoneImg,
+      tags:['audio','headphone'],
+      opts:{
+        'type':['Wireless']
+      }, categoryName: 'Electronics', subCategoryName: 'Accessories',
+    ),
+
+
+
+
+// Fashion > Footwear > Nike
+
+    _p(
+      id:'prod_shoes',
+      name:'Nike Air Shoes',
+      sku:'NIKE-AIR',
+      cat:'cat_fashion',
+      sub:'footwear',
+      brandId:'brand_nike',
+      brandName:'Nike',
+      desc:'Sports running shoes.',
+      img:_shoeImg,
+      tags:['shoes','fashion'],
+      opts:{
+        'size':['42']
+      }, categoryName: 'Fashion', subCategoryName: 'Footwear',
+    ),
+
+
+
+
+// Electronics > Wearables > Samsung
+
+    _p(
+      id:'prod_watch',
+      name:'Samsung Smart Watch',
+      sku:'SM-WATCH',
+      cat:'cat_electronics',
+      sub:'wearables',
+      brandId:'brand_samsung',
+      brandName:'Samsung',
+      desc:'Smart health watch.',
+      img:_watchImg,
+      tags:['watch','smart'],
+      opts:{
+        'color':['Black']
+      }, categoryName: 'Electronics', subCategoryName: 'Wearables',
+    ),
+
+
+
+
+// Home > Furniture > IKEA
+
+    _p(
+      id:'prod_chair',
+      name:'IKEA Office Chair',
+      sku:'IKEA-CHAIR',
+      cat:'cat_home',
+      sub:'furniture',
+      brandId:'brand_ikea',
+      brandName:'IKEA',
+      desc:'Ergonomic office chair.',
+      img:_chairImg,
+      tags:['chair','furniture'],
+      opts:{
+        'color':['Grey']
+      }, categoryName: 'Home', subCategoryName: 'Furniture',
+    ),
+
+
+
+
+// Beauty > Skincare > Loreal
+
+    _p(
+      id:'prod_facewash',
+      name:'Loreal Face Wash',
+      sku:'LOR-FACE',
+      cat:'cat_beauty',
+      sub:'skincare',
+      brandId:'brand_loreal',
+      brandName:'L’Oreal',
+      desc:'Daily skincare cleanser.',
+      img:_faceImg,
+      tags:['beauty','skincare'],
+      opts:{
+        'size':['100ml']
+      }, categoryName: 'Beauty', subCategoryName: 'Skincare',
+    ),
+
+
   ];
 
-  // ── Inventories ────────────────────────────────────────────────────────────
+  // ── Builders & Helpers ────────────────────────────────────────────────────
+
+  static PackVariant _v(
+    String id,
+    String productId,
+    String sku,
+    Map<String, String> attrs,
+    double price,
+    double mrp,
+    double weight,
+    int moq,
+    String img,
+  ) =>
+      PackVariant(
+        id: id,
+        productId: productId,
+        sku: sku,
+        attributes: attrs,
+        imageUrls: [img],
+        price: price,
+        mrp: mrp,
+        weight: weight,
+        weightUnit: 'g',
+        pricingTiers: [
+          PricingTier(minQty: moq, price: price),
+          PricingTier(minQty: moq * 2, price: (price * 0.98).floorToDouble()),
+        ],
+        moq: moq,
+        isActive: true,
+        inventory:   null,
+        packSize: 1,
+        stock: 100,
+        minStockAlert: 10,
+        createdAt: _now,
+        updatedAt: _now,
+      );
+
+  static ProductModel _p({
+    required String id,
+    required String name,
+    required String sku,
+    required String cat,
+    required String sub,
+    required String brandId,
+    required String brandName,
+    required String desc,
+    required String img,
+    required String categoryName,
+    required String subCategoryName,
+    required List<String> tags,
+    required Map<String, List<String>> opts,
+  }) =>
+      ProductModel(
+        id: id,
+        name: name,
+        sku: sku,
+        categoryId: cat,
+        subCategoryId: sub,
+        unit: 'Unit',
+        brandId: brandId,
+        brandName: brandName,
+        supplierId: 'supplier_001',
+        description: desc,
+        imageUrls: [img],
+        isActive: true,
+        isStoryItem: false,
+        gstRate: '5%',
+        hsnCode: '0000',
+        tags: tags,
+        specifications: const {'Shelf Life': '6 Months', 'Origin': 'India'},
+        selectableOptions: opts,
+        variantIds: variants.where((v) => v.productId == id).map((v) => v.id).toList(),
+        packVariants: const [],
+        createdAt: _now,
+        updatedAt: _now, categoryName: categoryName, subCategoryName: subCategoryName,
+      );
 
   static final List<Inventory> inventories = [
     for (final whEntry in _warehouseDeliveryTypes.entries)
       for (final variant in variants)
         _inventoryFor(variant.id, whEntry.key, deliveryTypes: whEntry.value),
   ];
-
-  // ── Stock Alerts ───────────────────────────────────────────────────────────
-
-  static final List<StockAlertModel> stockAlerts = [
-    StockAlertModel(
-      id: 'alert_shoes_blk8_001',
-      userId: 'demo_user_001',
-      productId: 'prod_shoes',
-      productName: "Men's Sports Running Shoes - Black / Size 8",
-      isNotified: false,
-      createdAt: _now,
-    ),
-    StockAlertModel(
-      id: 'alert_jeans_dbl32_001',
-      userId: 'demo_user_002',
-      productId: 'prod_jeans',
-      productName: "Men's Classic Slim Fit Jeans - Dark Blue / Size 32",
-      isNotified: false,
-      createdAt: _now,
-    ),
-  ];
-
-  // ── Helpers ────────────────────────────────────────────────────────────────
 
   static Inventory _inventoryFor(
     String variantId,
@@ -416,7 +511,7 @@ class CatalogSeedData {
       warehouseId: warehouseId,
       variantId: variantId,
       stock: variant.stock,
-      isAvailable: variant.stock > 0 && variant.isActive,
+      isAvailable: true,
       minStockAlert: variant.minStockAlert,
       availableDeliveryTypes: deliveryTypes,
       subscriptionDeliveryTypes: const [],
@@ -424,6 +519,12 @@ class CatalogSeedData {
       updatedAt: _now,
     );
   }
+
+
+
+
+
+
 
   static Warehouse _w({
     required String id,
@@ -443,9 +544,9 @@ class CatalogSeedData {
         isActive: isActive,
         openingTime: '06:00',
         closingTime: '22:00',
-        minimumOrderValue: 500,
-        maximumOrderValue: 50000,
-        maxItemsPerOrder: 200,
+        minimumOrderValue: 50,
+        maximumOrderValue: 10000,
+        maxItemsPerOrder: 50,
         autoAcceptOrders: true,
         orderAutoCancelTimeMinutes: 15,
         quickdeliveryRadiusKm: quickdeliveryRadiusKm,
@@ -456,4 +557,6 @@ class CatalogSeedData {
         createdAt: _now,
         updatedAt: _now,
       );
+
+  static final List<StockAlertModel> stockAlerts = [];
 }
