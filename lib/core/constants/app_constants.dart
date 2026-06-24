@@ -46,7 +46,7 @@ class AppConfig {
 
   /// Company / support contact
   static const String supportEmail = 'support@agmall.com';
-  static const String supportPhone = '+916205358681';
+  static const String supportPhone = '+91';
   static const String legalCompanyName = 'Agarwal Store';
   static const String splashSubtitle = ' Big Savings. Bigger Supply.';
   static const String launcherIconResource = 'resource://mipmap/ic_launcher';
