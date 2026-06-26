@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class Privacypolicyscreen extends ConsumerStatefulWidget {
@@ -41,7 +41,7 @@ class _PrivacypolicyscreenState extends ConsumerState<Privacypolicyscreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  "This Privacy Policy applies to the Surewholesaler application and related services operated by Indian Developers. By using our application, you agree to the collection and use of information in accordance with this policy.",
+                  "This Privacy Policy applies to the AG Mall application and related services operated by Indian Developers. By using our application, you agree to the collection and use of information in accordance with this policy.",
                   style: textTheme.bodyMedium?.copyWith(height: 1.4),
                 ),
                 const SizedBox(height: 16),
@@ -49,17 +49,12 @@ class _PrivacypolicyscreenState extends ConsumerState<Privacypolicyscreen> {
                   context,
                   "Information We Collect",
                   "We may collect the following information from users:\n\n"
-                      "• PAN Card Photo\n"
-                      "• PAN Number\n"
-                      "• GST Number\n"
-                      "• GST Photo\n"
-                      "• GST Bill\n"
-                      "• GST Certificate\n"
-                      "• Shop Address Proof\n"
-                      "• Shop Address\n"
-                      "• Shop Coordinates (Latitude & Longitude)\n"
-                      "• Phone Number\n"
-                      "• Email Address",
+                     
+                     "• Profile Information\n"
+                     "• Full Name\n"
+                     "• Delivery Address\n"
+                     "• Phone Number\n"
+                     "• Email Address",
                 ),
                 _section(
                   context,
@@ -109,7 +104,7 @@ class _PrivacypolicyscreenState extends ConsumerState<Privacypolicyscreen> {
                 _section(
                   context,
                   "Contact Us",
-                  "If you have any questions regarding this Privacy Policy, you can contact us at:\n\nEmail: surewholesaler@gmail.com",
+                  "If you have any questions regarding this Privacy Policy, you can contact us at:\n\nEmail: ${AppConfig.supportEmail}",
                 ),
 // link to privacy policy document
 
@@ -137,9 +132,9 @@ class _PrivacypolicyscreenState extends ConsumerState<Privacypolicyscreen> {
                 Center(
                   child: TextButton.icon(
                     onPressed: () =>
-                        _launchUrl('mailto:surewholesaler@gmail.com'),
+                        _launchUrl('mailto:${AppConfig.supportEmail}'),
                     icon: const Icon(Icons.email_outlined, size: 18),
-                    label: const Text('surewholesaler@gmail.com'),
+                    label: Text(AppConfig.supportEmail),
                   ),
                 ),
                 const SizedBox(height: 8),

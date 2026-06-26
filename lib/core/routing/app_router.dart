@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ag_mall/IntroductionScreen/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 import 'package:ag_mall/models/UserModel.dart';
 import 'package:ag_mall/models/order_model.dart';

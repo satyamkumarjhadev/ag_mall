@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:299553984998:android:cd2c086e03adc9574f4627",
+        "mobilesdk_app_id": "1:299553984998:android:e5b2a686951aa77b4f4627",
         "android_client_info": {
-          "package_name": "com.agarwal.store"
+          "package_name": "com.agmall.app"
         }
       },
       "oauth_client": [],

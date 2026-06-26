@@ -1,7 +1,7 @@
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class HelpAndSupportScreen extends ConsumerStatefulWidget {
@@ -150,16 +150,16 @@ class _HelpAndSupportState extends ConsumerState<HelpAndSupportScreen> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: _actionCard(
-                    context,
-                    icon: Icons.location_on_outlined,
-                    title: "Address",
-                    subtitle: AppConfig.businessAddress,
-                    onTap: () => _launch(
-                        'https://maps.google.com/?q=${Uri.encodeComponent(AppConfig.businessAddress)}'),
-                  ),
-                ),
+                // Expanded(
+                //   child: _actionCard(
+                //     context,
+                //     icon: Icons.location_on_outlined,
+                //     title: "Address",
+                //     subtitle: AppConfig.businessAddress,
+                //     onTap: () => _launch(
+                //         'https://maps.google.com/?q=${Uri.encodeComponent(AppConfig.businessAddress)}'),
+                //   ),
+                // ),
               ],
             ),
 
@@ -192,14 +192,14 @@ class _HelpAndSupportState extends ConsumerState<HelpAndSupportScreen> {
                     subtitle: "Legal Company Name",
                   ),
                   _divider(),
-                  _contactTile(
-                    context,
-                    icon: Icons.location_on_outlined,
-                    title: AppConfig.businessAddress,
-                    subtitle: "Business Address",
-                    onTap: () => _launch(
-                        'https://maps.google.com/?q=${Uri.encodeComponent(AppConfig.businessAddress)}'),
-                  ),
+                  // _contactTile(
+                  //   context,
+                  //   icon: Icons.location_on_outlined,
+                  //   title: AppConfig.businessAddress,
+                  //   subtitle: "Business Address",
+                  //   onTap: () => _launch(
+                  //       'https://maps.google.com/?q=${Uri.encodeComponent(AppConfig.businessAddress)}'),
+                  // ),
                   _divider(),
                   _contactTile(
                     context,
@@ -360,7 +360,7 @@ class _HelpAndSupportState extends ConsumerState<HelpAndSupportScreen> {
             const SizedBox(height: 30),
 
             Text(
-              "We're here to help you 24/7 ❤️",
+              "We're here to help you 24/7 ",
               style: textTheme.bodySmall,
             ),
             const SizedBox(height: 16),

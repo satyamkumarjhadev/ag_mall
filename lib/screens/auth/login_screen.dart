@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:ag_mall/core/constants/asset_constants.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
 import 'package:url_launcher/url_launcher.dart';

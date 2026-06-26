@@ -1,4 +1,4 @@
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 
 class Collections {
   static const String admin = AppCollections.admin;

@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:ag_mall/core/constants/app_colors.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:ag_mall/core/routing/app_router.dart';
@@ -385,15 +385,15 @@ class _MenuOptions extends StatelessWidget {
               title: 'Log Out',
               subtitle: 'Sign out of your account',
             ),
-            _MenuTile(
-              onTap: () {
-// data psuh to firestore
-                context.push(AppRoutes.dataPush);
-              },
-              icon: Icons.logout,
-              title: 'Data Seed',
-              subtitle: 'Seed new updated data to firestore',
-            ),
+//             _MenuTile(
+//               onTap: () {
+// // data psuh to firestore
+//                 context.push(AppRoutes.dataPush);
+//               },
+//               icon: Icons.logout,
+//               title: 'Data Seed',
+//               subtitle: 'Seed new updated data to firestore',
+//             ),
           ],
         ),
       ],

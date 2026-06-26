@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:ag_mall/core/constants/app_debug.dart';
 import 'package:ag_mall/notifiers/product_review_notifier.dart';
 import 'package:ag_mall/screens/product/product_review_model.dart';

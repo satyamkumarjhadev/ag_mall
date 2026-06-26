@@ -1,4 +1,4 @@
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:ag_mall/core/constants/asset_constants.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
 import 'package:flutter/material.dart';
@@ -131,40 +131,11 @@ class MobileFooterCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(20)),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 20,
-                ),
-                Image.asset(
-                  AssetConstants.appLogoCleanBg,
-                  width: 100.w,
-                ),
-                SizedBox(width: 12.h),
-                Column(
-                  children: [
-                    Text(
-                      AppConfig.appName,
-                      style: TextStyle(
-                        fontSize: 20.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      "Your trusted shopping partner",
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+          ClipRRect(
+            borderRadius: BorderRadius.circular(50.r),
+            child: Image.asset(
+              AssetConstants.appLogoCleanBg,
+              width: 100.w,
             ),
           ),
           SizedBox(height: 16.h),

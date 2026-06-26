@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ag_mall/core/app_version_config/remote_config_service.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:ag_mall/core/constants/asset_constants.dart';
 import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';

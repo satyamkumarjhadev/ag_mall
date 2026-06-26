@@ -1,5 +1,9 @@
+ 
+
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upgrader/upgrader.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TermsAndConditions extends ConsumerWidget {
@@ -46,11 +50,11 @@ class TermsAndConditions extends ConsumerWidget {
                 _section(
                   context,
                   "Definitions",
-                  "Application means the software program provided by the Company downloaded by You on any electronic device, named Surewholesaler.\n\n"
+                  "Application means the software program provided by the Company downloaded by You on any electronic device, named AG Mall.\n\n"
                       "Application Store means the digital distribution service operated and developed by Apple Inc. (Apple App Store) or Google Inc. (Google Play Store) in which the Application has been downloaded.\n\n"
                       "Affiliate means an entity that controls, is controlled by, or is under common control with a party, where \"control\" means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.\n\n"
                       "Country refers to: Bihar, India.\n\n"
-                      "Company (referred to as either \"the Company\", \"We\", \"Us\" or \"Our\") refers to Surewholesaler.\n\n"
+                      "Company (referred to as either \"the Company\", \"We\", \"Us\" or \"Our\") refers to AG Mall.\n\n"
                       "Device means any device that can access the Service such as a computer, a cell phone or a digital tablet.\n\n"
                       "Service refers to the Application.\n\n"
                       "You means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.",
@@ -99,16 +103,8 @@ class TermsAndConditions extends ConsumerWidget {
                   "Disputes Resolution",
                   "If You have any concern or dispute about the Service, You agree to first try to resolve the dispute informally by contacting the Company.",
                 ),
-                _section(
-                  context,
-                  "For European Union (EU) Users",
-                  "If You are a European Union consumer, you will benefit from any mandatory provisions of the law of the country in which You are resident.",
-                ),
-                _section(
-                  context,
-                  "United States Legal Compliance",
-                  "You represent and warrant that (i) You are not located in a country that is subject to the United States government embargo, or that has been designated by the United States government as a \"terrorist supporting\" country, and (ii) You are not listed on any United States government list of prohibited or restricted parties.",
-                ),
+                
+                
                 _section(
                   context,
                   "Severability and Waiver",
@@ -129,20 +125,20 @@ class TermsAndConditions extends ConsumerWidget {
                 _section(
                   context,
                   "Contact Us",
-                  "If you have any questions about these Terms and Conditions, You can contact us:\n\nBy email: surewholesaler@gmail.com",
+                  "If you have any questions about these Terms and Conditions, You can contact us:\n\nBy email: ${AppConfig.supportEmail}",
                 ),
                 const SizedBox(height: 8),
                 Center(
                   child: TextButton.icon(
-                    onPressed: () => _launchUrl('mailto:surewholesaler@gmail.com'),
+                    onPressed: () => _launchUrl(AppConfig.supportEmail),
                     icon: const Icon(Icons.email_outlined, size: 18),
-                    label: const Text('surewholesaler@gmail.com'),
+                    label: const Text(AppConfig.supportEmail),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Center(
                   child: Text(
-                    "Last updated: May 26, 2026",
+                    "Last updated: ${AppConfig.termsOfServiceLastUpdatedDate}",
                     style: textTheme.bodySmall,
                   ),
                 ),

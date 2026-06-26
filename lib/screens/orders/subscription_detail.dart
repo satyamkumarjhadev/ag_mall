@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:ag_mall/firebase/subscription_firestore_ds.dart';
 import 'package:ag_mall/models/subscription_model.dart';
 import 'package:ag_mall/widgets/app_loader.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:ag_mall/features/searchLog/models/popular_searches_model.dart';
 import 'package:ag_mall/features/searchLog/models/search_log_model.dart';
 import 'package:ag_mall/generics/generic_firestore.dart';

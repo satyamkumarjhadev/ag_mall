@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:ag_mall/models/category_model.dart';
 import 'package:ag_mall/widgets/Product_Card_Widget.dart';

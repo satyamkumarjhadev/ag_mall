@@ -6,8 +6,7 @@ const {
 
 admin.initializeApp();
 
-// ── Sure Wholesaler project functions ──────────────────────
+// ── Ag Mall project functions ──────────────────────
 Object.assign(exports, require("./eco_index"));
 
 const db = admin.firestore();
- 

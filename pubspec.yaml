@@ -1,5 +1,5 @@
 name: ag_mall
-description: "A grocery e-commerce app."
+description: "An  e-commerce app."
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 1.0.2+2  
 
@@ -88,8 +88,8 @@ flutter:
   #   - images/a_dot_ham.jpeg
 flutter_native_splash:
   color: "#ffffff"
-  image: assets/images/app_logo.png
-  android: true
+  image: assets/images/splash.png
+  android: false
   ios: true
   web: false
   fullscreen: true
@@ -100,36 +100,36 @@ flutter_native_splash:
 
   android_12:
     color: "#ffffff"
-    image: assets/images/app_logo.png
+    image: assets/images/app_logo.jpeg
     color_dark: "#000000"
 
 flutter_launcher_icons:
   android: true
   ios: true
 
-  image_path: "assets/images/app_logo.png"
+  image_path: "assets/images/splash.png"
 
   adaptive_icon_background: "#ffffff"
-  adaptive_icon_foreground: "assets/images/app_logo.png"
+  adaptive_icon_foreground: "assets/images/splash.png"
 
   web:
     generate: true
-    image_path: "assets/images/app_logo.png"
+    image_path: "assets/images/splash.png"
     background_color: "#ffffff"
     theme_color: "#ffffff"
 
   windows:
     generate: true
-    image_path: "assets/images/app_logo.png"
+    image_path: "assets/images/splash.png"
     icon_size: 48
 
   macos:
     generate: true
-    image_path: "assets/images/app_logo.png"
+    image_path: "assets/images/splash.png"
 
   linux:
     generate: true
-    image_path: "assets/images/app_logo.png"
+    image_path: "assets/images/splash.png"
 
   
   # The following line is used to specify the minimum SDK version for Android.

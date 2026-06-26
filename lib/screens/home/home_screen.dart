@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ag_mall/core/app_version_config/remote_config_service.dart';
-import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:ag_mall/core/theme/app_theme.dart';
 import 'package:ag_mall/features/searchLog/providers/popular_search_provider.dart';
 import 'package:ag_mall/features/searchLog/providers/search_log_provider.dart';
@@ -189,20 +189,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                   title: const _AppBarContent(),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(Icons.notifications_none_rounded,
-                          color: AppColors.onBrand),
-                      onPressed: () =>
-                          context.push(AppRoutes.notificationScreen),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.inventory_2_outlined,
-                          color: AppColors.onBrand),
-                      onPressed: () => context.push(AppRoutes.stockAlertScreen),
-                    ),
-                    SizedBox(width: 4.w),
-                  ],
+                  // actions: [
+                  //   IconButton(
+                  //     icon: const Icon(Icons.notifications_none_rounded,
+                  //         color: AppColors.onBrand),
+                  //     onPressed: () =>
+                  //         context.push(AppRoutes.notificationScreen),
+                  //   ),
+                  //   IconButton(
+                  //     icon: const Icon(Icons.inventory_2_outlined,
+                  //         color: AppColors.onBrand),
+                  //     onPressed: () => context.push(AppRoutes.stockAlertScreen),
+                  //   ),
+                  //   SizedBox(width: 4.w),
+                  // ],
                   bottom: PreferredSize(
                     preferredSize: Size.fromHeight(56.h),
                     child: Container(

@@ -63,6 +63,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '299553984998',
     projectId: 'agarwal-store-6bb9d',
     storageBucket: 'agarwal-store-6bb9d.firebasestorage.app',
-    iosBundleId: 'com.agarwal.store',
+    iosBundleId: 'com.agmall.app',
   );
 }

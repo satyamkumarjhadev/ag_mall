@@ -19,7 +19,7 @@ export 'package:ag_mall/core/constants/app_colors.dart';
 // -------------------------------------------------------------
 class AppConfig {
   /// Display name shown in the app bar, splash, login, etc.
-  static const String appName = 'Agarwal Store';
+  static const String appName = 'AG Mall';
 
   /// Short tagline shown below the logo on auth screens
   static const String tagline = 'Big Savings. Bigger Supply.';
@@ -29,7 +29,7 @@ class AppConfig {
       'A premium wholesale e-commerce app for bulk supply.';
 
   /// Android package name / iOS bundle ID
-  static const String bundleId = 'com.agarwal.store';
+  static const String bundleId = 'com.agmall.app';
 
   /// Semantic version shown in the About / upgrade prompt
   static const String appVersion = '1.0.0';
@@ -40,18 +40,17 @@ class AppConfig {
   /// Currency symbol used across the app — also see formatPrice() below
   static const String currencySymbol = '₹';
 
-  /// Firestore collection prefix — ALL surewholesaler_* collections are composed from this.
+  /// Firestore collection prefix — ALL Ag Mall* collections are composed from this.
   /// Change to e.g. 'freshmart_' and every collection name updates automatically.
   static const String collectionPrefix = '';
 
   /// Company / support contact
-  static const String supportEmail = 'support@agmall.com';
-  static const String supportPhone = '+91';
-  static const String legalCompanyName = 'Agarwal Store';
+  static const String supportEmail = 'agmall0401@gmail.com';
+  static const String supportPhone = '+916200343192';
+  static const String legalCompanyName = 'AG Mall';
   static const String splashSubtitle = ' Big Savings. Bigger Supply.';
   static const String launcherIconResource = 'resource://mipmap/ic_launcher';
-  static const String businessAddress =
-      '';
+  // static const String businessAddress = '';
 
   // ignore: non_constant_identifier_names
   static var RAZ_KEY = "rzp_test_ ";
@@ -65,10 +64,10 @@ class AppConfig {
           {int decimals = 2}) =>
       '$label ${formatPrice(amount, decimals: decimals)}';
 
-  static String privacyPolicyUrl =
-      '';
-  static String termsOfServiceUrl =
-      '';
+  static String privacyPolicyUrl = 'https://privacy.appcmid.com/ag-mall-app-privacy-policy/';
+  static String termsOfServiceUrl = 'https://privacy.appcmid.com/ag-mall-app-terms-and-conditions/';
+
+  static String termsOfServiceLastUpdatedDate = "June 26, 2026";
 }
 
 // -------------------------------------------------------------
@@ -196,20 +195,23 @@ class FirestoreFields {
 }
 
 class IntroductionScreenConstants {
-  static const String img1 = AssetConstants.illuFreshGroceries;
-  static const String page1Title = " Wholesale Supplies\nDelivered";
+  // Images
+  static final String img1 = AssetConstants.illuStore;
+  static final String img2 = AssetConstants.illuDelivery;
+  static final String img3 = AssetConstants.illuSavings;
+
+  // Page 1
+  static const String page1Title = "Shop Everything\nYou Need";
   static const String page1Body =
-      "High-quality wholesale goods and business essentials delivered straight to your location.";
+      "Discover millions of products across fashion, electronics, home, beauty, groceries, and more.";
 
-  static const String page2Title = "Fast & Reliable\nDelivery";
+  // Page 2
+  static const String page2Title = "Fast & Secure\nDelivery";
   static const String page2Body =
-      "Quick delivery from nearby warehouses with live order tracking and instant updates.";
+      "Enjoy quick doorstep delivery, real-time order tracking, and secure payments for every purchase.";
 
-  static const String img2 = AssetConstants.illuDelivery;
-
-  static const String page3Title = "Save More\nEvery Day";
+  // Page 3
+  static const String page3Title = "Best Deals\nEvery Day";
   static const String page3Body =
-      "Exclusive bulk offers, business savings, rewards and unbeatable wholesale deals.";
-
-  static const String img3 = AssetConstants.illuSavings;
+      "Save more with exclusive offers, daily deals, coupons, and exciting rewards every time you shop.";
 }

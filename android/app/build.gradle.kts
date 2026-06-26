@@ -18,7 +18,7 @@ if (keyPropertiesFile.exists()) {
 
 android {
     
-    namespace = "com.agarwal.store"
+    namespace = "com.agmall.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"
 
@@ -32,7 +32,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.agarwal.store"
+        applicationId = "com.agmall.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
