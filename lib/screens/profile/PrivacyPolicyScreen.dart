@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class Privacypolicyscreen extends ConsumerStatefulWidget {
@@ -49,12 +49,17 @@ class _PrivacypolicyscreenState extends ConsumerState<Privacypolicyscreen> {
                   context,
                   "Information We Collect",
                   "We may collect the following information from users:\n\n"
-                     
-                     "• Profile Information\n"
-                     "• Full Name\n"
-                     "• Delivery Address\n"
-                     "• Phone Number\n"
-                     "• Email Address",
+                      "• PAN Card Photo\n"
+                      "• PAN Number\n"
+                      "• GST Number\n"
+                      "• GST Photo\n"
+                      "• GST Bill\n"
+                      "• GST Certificate\n"
+                      "• Shop Address Proof\n"
+                      "• Shop Address\n"
+                      "• Shop Coordinates (Latitude & Longitude)\n"
+                      "• Phone Number\n"
+                      "• Email Address",
                 ),
                 _section(
                   context,
@@ -104,7 +109,7 @@ class _PrivacypolicyscreenState extends ConsumerState<Privacypolicyscreen> {
                 _section(
                   context,
                   "Contact Us",
-                  "If you have any questions regarding this Privacy Policy, you can contact us at:\n\nEmail: ${AppConfig.supportEmail}",
+                  "If you have any questions regarding this Privacy Policy, you can contact us at:\n\nEmail: agmall@gmail.com",
                 ),
 // link to privacy policy document
 
@@ -132,9 +137,9 @@ class _PrivacypolicyscreenState extends ConsumerState<Privacypolicyscreen> {
                 Center(
                   child: TextButton.icon(
                     onPressed: () =>
-                        _launchUrl('mailto:${AppConfig.supportEmail}'),
+                        _launchUrl('mailto:agmall@gmail.com'),
                     icon: const Icon(Icons.email_outlined, size: 18),
-                    label: Text(AppConfig.supportEmail),
+                    label: const Text('agmall@gmail.com'),
                   ),
                 ),
                 const SizedBox(height: 8),

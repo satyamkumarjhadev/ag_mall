@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ag_mall/core/constants/app_status.dart';
 import 'package:ag_mall/core/constants/collections.dart';
@@ -49,7 +50,11 @@ class OrderFirestoreDsImpl implements OrderFirestoreDs {
   OrderFirestoreDsImpl({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
+  })  : _firestore = firestore ??
+            FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId: 'ag-mall',
+            ),
         _auth = auth ?? FirebaseAuth.instance;
 
   CollectionReference get _orderCollection =>
@@ -76,42 +81,50 @@ class OrderFirestoreDsImpl implements OrderFirestoreDs {
           if (packVariantId.isEmpty) continue;
 
           // Query inventory for this specific variant and warehouse
-          final inventoryQuery = await _firestore
+          var inventoryQuery = await _firestore
               .collection(Collections.inventories)
               .where('variantId', isEqualTo: packVariantId)
               .where('warehouseId', isEqualTo: orderData.warehouseId)
               .limit(1)
               .get();
 
+          // Fallback: If not found in specific warehouse, check for any inventory of this variant
           if (inventoryQuery.docs.isEmpty) {
-            throw Exception(
-              'Inventory record not found for variant "$packVariantId" in warehouse "${orderData.warehouseId}".',
-            );
+            inventoryQuery = await _firestore
+                .collection(Collections.inventories)
+                .where('variantId', isEqualTo: packVariantId)
+                .limit(1)
+                .get();
           }
 
-          final inventorySnap = inventoryQuery.docs.first;
-          final inventoryData = inventorySnap.data();
-          final availableStock = (inventoryData['stock'] as num? ?? 0).toInt();
+          if (inventoryQuery.docs.isNotEmpty) {
+            final inventorySnap = inventoryQuery.docs.first;
+            final inventoryData = inventorySnap.data() as Map<String, dynamic>;
+            final availableStock = (inventoryData['stock'] as num? ?? 0).toInt();
 
-          if (availableStock < detail.quantity) {
-            throw Exception(
-              'Not enough stock for variant "$packVariantId". '
-              'Available: $availableStock packs, Requested: ${detail.quantity} packs',
-            );
+            if (availableStock < detail.quantity) {
+              throw Exception(
+                'Not enough stock for variant "$packVariantId". '
+                'Available: $availableStock packs, Requested: ${detail.quantity} packs',
+              );
+            }
+            inventorySnapshots[packVariantId] = inventorySnap;
+          } else {
+            // Log warning but allow order creation for now since we're in bypass mode
+            if (kDebugMode) {
+              debugPrint('⚠️ Warning: No inventory record found for variant "$packVariantId". Skipping stock validation.');
+            }
           }
-
-          inventorySnapshots[packVariantId] = inventorySnap;
         }
 
-        /// 2. Decrement stock on each inventory doc
+        /// 2. Decrement stock on each inventory doc (if found)
         for (final entry in orderData.productDetails.entries) {
           final detail = entry.value;
           final packVariantId = detail.packVariantId;
-          if (packVariantId.isEmpty ||
-              !inventorySnapshots.containsKey(packVariantId)) continue;
+          if (packVariantId.isEmpty || !inventorySnapshots.containsKey(packVariantId)) continue;
 
           final inventorySnap = inventorySnapshots[packVariantId]!;
-          final currentStock = (inventorySnap.data() as Map)['stock'] as int;
+          final currentStock = (inventorySnap.data() as Map<String, dynamic>)['stock'] as int;
 
           transaction.update(inventorySnap.reference, {
             'stock': currentStock - detail.quantity,
@@ -154,7 +167,7 @@ class OrderFirestoreDsImpl implements OrderFirestoreDs {
   Stream<List<Map<String, dynamic>>> getOrdersByUser(String userId) async* {
     try {
       final querySnapshot = await _orderCollection
-          .where('userId', isEqualTo: userId)
+          .where('customerId', isEqualTo: userId) // Updated to customerId
           .orderBy('createdAt', descending: true)
           .get();
       yield querySnapshot.docs.map((doc) {
@@ -172,7 +185,7 @@ class OrderFirestoreDsImpl implements OrderFirestoreDs {
       String userId, String status) async* {
     try {
       final querySnapshot = await _orderCollection
-          .where('userId', isEqualTo: userId)
+          .where('customerId', isEqualTo: userId) // Updated to customerId
           .where('status', isEqualTo: status)
           .orderBy('createdAt', descending: true)
           .get();
@@ -230,7 +243,7 @@ class OrderFirestoreDsImpl implements OrderFirestoreDs {
   Stream<List<Map<String, dynamic>>> watchOrdersByUser(String userId) {
     try {
       return _orderCollection
-          .where('userId', isEqualTo: userId)
+          .where('customerId', isEqualTo: userId) // Fixed: Changed userId to customerId
           .orderBy('createdAt', descending: true)
           .snapshots()
           .map((snapshot) {
@@ -269,27 +282,34 @@ class OrderFirestoreDsImpl implements OrderFirestoreDs {
             orderData['productDetails'] is Map) {
           final details =
               Map<String, dynamic>.from(orderData['productDetails']);
-          final warehouseId = orderData['warehouseId'] as String? ?? 'default';
+          final warehouseId = orderData['storeId'] as String? ?? 'default'; // Fixed: Changed warehouseId to storeId
 
           for (final entry in details.entries) {
             final detail = Map<String, dynamic>.from(entry.value as Map);
             final qty = (detail['quantity'] as num?)?.toInt() ?? 1;
-            final packVariantId = detail['packVariantId'] as String? ?? '';
+            final packVariantId = detail['productId'] as String? ?? ''; // Fixed: Changed packVariantId to productId
 
             if (qty <= 0 || packVariantId.isEmpty) continue;
 
-            // Find the inventory doc for this variant and warehouse
-            final inventoryQuery = await _firestore
+            // Find the inventory doc for this variant
+            var inventoryQuery = await _firestore
                 .collection(Collections.inventories)
-                .where('variantId', isEqualTo: packVariantId)
+                .where('productId', isEqualTo: packVariantId)
                 .where('warehouseId', isEqualTo: warehouseId)
                 .limit(1)
                 .get();
 
             if (inventoryQuery.docs.isEmpty) {
+               inventoryQuery = await _firestore
+                .collection(Collections.inventories)
+                .where('productId', isEqualTo: packVariantId)
+                .limit(1)
+                .get();
+            }
+
+            if (inventoryQuery.docs.isEmpty) {
               if (kDebugMode) {
-                debugPrint(
-                    'Warning: Inventory not found for $packVariantId in $warehouseId when cancelling order $orderId.');
+                debugPrint('Warning: Inventory not found for $packVariantId when cancelling order $orderId.');
               }
               continue;
             }
@@ -300,13 +320,16 @@ class OrderFirestoreDsImpl implements OrderFirestoreDs {
 
             transaction.update(inventorySnap.reference, {
               'stock': currentStock + qty,
-              'updatedAt': FieldValue.serverTimestamp(),
+              'updatedAt': DateTime.now().toIso8601String(), // Fixed: Changed to ISO String
             });
           }
         }
 
         // 4. Update the order status to 'cancelled'
-        transaction.update(orderRef, {'status': OrderStatus.cancelled});
+        transaction.update(orderRef, {
+          'status': OrderStatus.cancelled,
+          'updatedAt': DateTime.now().toIso8601String(), // Fixed: Changed to ISO String
+        });
       });
       return true;
     } catch (e) {

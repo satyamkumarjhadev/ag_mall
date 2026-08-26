@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ag_mall/core/constants/app_status.dart';
 import 'package:ag_mall/core/constants/collections.dart';
@@ -20,7 +21,11 @@ class SubscriptionFirestoreDsImpl implements SubscriptionFirestoreDs {
   SubscriptionFirestoreDsImpl({
     FirebaseFirestore? db,
     FirebaseAuth? auth,
-  })  : _db = db ?? FirebaseFirestore.instance,
+  })  : _db = db ??
+            FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId: 'ag-mall',
+            ),
         _auth = auth ?? FirebaseAuth.instance;
 
   CollectionReference get _col => _db.collection(Collections.subscriptions);

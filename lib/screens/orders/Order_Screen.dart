@@ -1,10 +1,12 @@
+import 'package:ag_mall/notifiers/admin_settings_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:ag_mall/core/constants/app_status.dart';
@@ -16,8 +18,7 @@ import 'package:ag_mall/notifiers/order_notifier.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
 import 'package:ag_mall/widgets/image_builder.dart';
 
-final selectedTabProvider =
-    StateProvider.autoDispose.family<int, String>((ref, key) => 0);
+final selectedTabProvider = StateProvider.autoDispose.family<int, String>((ref, key) => 0);
 
 class OrderScreen extends ConsumerStatefulWidget {
   const OrderScreen({super.key});
@@ -26,18 +27,16 @@ class OrderScreen extends ConsumerStatefulWidget {
   ConsumerState<OrderScreen> createState() => _OrderScreenState();
 }
 
-class _OrderScreenState extends ConsumerState<OrderScreen>
-    with SingleTickerProviderStateMixin {
+class _OrderScreenState extends ConsumerState<OrderScreen> with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
-        ref.read(selectedTabProvider('orders').notifier).state =
-            _tabController.index;
+        ref.read(selectedTabProvider('orders').notifier).state = _tabController.index;
       }
     });
   }
@@ -79,16 +78,12 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
           unselectedLabelColor: scheme.onPrimary.withValues(alpha: 0.6),
           indicatorSize: TabBarIndicatorSize.label,
           tabs: [
-            TabLabelWidget(
-                scheme: scheme, label: 'Pending', index: 0, tabKey: 'orders'),
-            TabLabelWidget(
-                scheme: scheme, label: 'Confirmed', index: 1, tabKey: 'orders'),
-            TabLabelWidget(
-                scheme: scheme, label: 'Shipped', index: 2, tabKey: 'orders'),
-            TabLabelWidget(
-                scheme: scheme, label: 'Delivered', index: 3, tabKey: 'orders'),
-            TabLabelWidget(
-                scheme: scheme, label: 'Cancelled', index: 4, tabKey: 'orders'),
+            TabLabelWidget(scheme: scheme, label: 'Pending', index: 0, tabKey: 'orders'),
+            TabLabelWidget(scheme: scheme, label: 'Confirmed', index: 1, tabKey: 'orders'),
+            TabLabelWidget(scheme: scheme, label: 'Packed', index: 2, tabKey: 'orders'),
+            TabLabelWidget(scheme: scheme, label: 'Out for Delivery', index: 3, tabKey: 'orders'),
+            TabLabelWidget(scheme: scheme, label: 'Delivered', index: 4, tabKey: 'orders'),
+            TabLabelWidget(scheme: scheme, label: 'Cancelled', index: 5, tabKey: 'orders'),
           ],
         ),
       ),
@@ -104,7 +99,8 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
           children: [
             _OrderList(baseProvider: pendingOrdersProvider),
             _OrderList(baseProvider: confirmedOrdersProvider),
-            _OrderList(baseProvider: shippedOrdersProvider),
+            _OrderList(baseProvider: processingOrdersProvider), // Packed
+            _OrderList(baseProvider: shippedOrdersProvider), // Out for Delivery
             _OrderList(baseProvider: deliveredOrdersProvider),
             _OrderList(baseProvider: cancelledOrdersProvider),
           ],
@@ -138,9 +134,7 @@ class TabLabelWidget extends ConsumerWidget {
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20.r),
-        color: isSelected
-            ? scheme.onPrimary
-            : scheme.onPrimary.withValues(alpha: 0.15),
+        color: isSelected ? scheme.onPrimary : scheme.onPrimary.withValues(alpha: 0.15),
       ),
       alignment: fullWidth ? Alignment.center : null,
       child: Padding(
@@ -168,9 +162,7 @@ class _OrderList extends ConsumerWidget {
     final theme = Theme.of(context);
     final allOrders = ref.watch(baseProvider);
 
-    final orders = allOrders
-        .where((o) => o.deliveryType == DeliveryType.scheduled)
-        .toList();
+    final orders = allOrders.toList();
 
     if (orders.isEmpty) {
       return Center(
@@ -198,15 +190,19 @@ class _OrderList extends ConsumerWidget {
   }
 }
 
-class _OrderCard extends StatelessWidget {
+class _OrderCard extends ConsumerWidget {
   final OrderModel order;
 
   const _OrderCard({required this.order});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+
+    final adminSettings = ref.watch(adminSettingsProvider).value;
+    final windowDays = adminSettings?.returnWindowDays ?? 5;
+    final defaultPolicy = adminSettings?.defaultReturnPolicy ?? 'no_return';
 
     return Container(
       margin: EdgeInsets.only(bottom: 16.h),
@@ -218,11 +214,10 @@ class _OrderCard extends StatelessWidget {
         ),
       ),
       child: GestureDetector(
-        onTap: () =>
-            context.pushNamed(RouteNames.orderDetailScreen, extra: order),
+        onTap: () => context.pushNamed(RouteNames.orderDetailScreen, extra: order),
         child: Column(
           children: [
-            _buildHeader(theme),
+            _buildHeader(theme, context, windowDays, defaultPolicy),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 18.w),
               child: Divider(
@@ -237,11 +232,16 @@ class _OrderCard extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(ThemeData theme) {
+  Widget _buildHeader(
+    ThemeData theme,
+    BuildContext context,
+    int windowDays,
+    String defaultPolicy,
+  ) {
     final scheme = theme.colorScheme;
 
     return Padding(
-      padding: EdgeInsets.all(18.w),
+      padding: EdgeInsets.fromLTRB(18.w, 18.w, 8.w, 18.w), // Reduced right padding for share button
       child: Row(
         children: [
           /// Order Icon
@@ -267,25 +267,80 @@ class _OrderCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Order #${order.orderNumber}',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                  'ORDER #${order.orderNumber}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 9.sp,
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
                   ),
+                ),
+                SizedBox(height: 2.h),
+                Builder(
+                  builder: (context) {
+                    final names = order.productDetails.values.map((e) {
+                      final String sizeStr = e.unit.isNotEmpty ? ' (${e.unit})' : '';
+                      return '${e.name}$sizeStr';
+                    }).join(', ');
+                    
+                    return Text(
+                      names.isEmpty ? 'Wholesale Order' : names,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14.sp,
+                        color: AppColors.textPrimary,
+                      ),
+                    );
+                  },
                 ),
                 SizedBox(height: 4.h),
                 _DeliveryTypeBadge(
                   type: order.deliveryType,
                   scheme: scheme,
                 ),
+                if (order.status == OrderStatus.delivered && DateTime.now().difference(order.createdAt).inDays <= windowDays)
+                  Padding(
+                    padding: EdgeInsets.only(top: 4.h),
+                    child: _ReturnPolicySummaryBadge(order: order, defaultPolicy: defaultPolicy, days: windowDays),
+                  ),
               ],
             ),
           ),
 
-          /// Status
-          _buildStatusChip(theme),
+          /// Status & Share
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _buildStatusChip(theme),
+              const SizedBox(height: 8),
+              IconButton(
+                onPressed: () => _shareOrder(context),
+                icon: Icon(Icons.share_outlined, size: 20.sp, color: scheme.primary),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
         ],
       ),
     );
+  }
+
+  void _shareOrder(BuildContext context) {
+    final firstProduct = order.productDetails.values.firstOrNull;
+    final amountStr = AppConfig.formatPrice(order.total);
+    final productName = firstProduct?.name ?? 'Items';
+    
+    // Blinkit-style share text
+    final shareText = "🛍️ My ${AppConfig.appName} order is on its way!\n\n"
+        "💰 Order Total: $amountStr\n"
+        "📦 Item: $productName${order.productDetails.length > 1 ? ' & ${order.productDetails.length - 1} more' : ''}\n\n"
+        "Download ${AppConfig.appName} for bulk savings!";
+
+    Share.share(shareText);
   }
 
   Widget _buildStatusChip(ThemeData theme) {
@@ -301,8 +356,9 @@ class _OrderCard extends StatelessWidget {
         break;
 
       case OrderStatus.confirmed:
-      case OrderStatus.shipped:
-        bg = scheme.primary.withOpacity(0.12);
+      case OrderStatus.packed:
+      case OrderStatus.outForDelivery:
+        bg = scheme.primary.withValues(alpha: 0.12);
         fg = scheme.primary;
         break;
 
@@ -370,7 +426,7 @@ class _OrderCard extends StatelessWidget {
                 ],
               ),
               Text(
-                '₹${order.total.toStringAsFixed(2)}',
+                AppConfig.formatPrice(order.total),
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: scheme.primary,
@@ -382,15 +438,16 @@ class _OrderCard extends StatelessWidget {
           SizedBox(height: 18.h),
 
           /// Product Images
-          if (order.products.isNotEmpty)
+          if (order.productDetails.isNotEmpty)
             SizedBox(
               height: 72.h,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: order.products.length,
+                itemCount: order.productDetails.length,
                 separatorBuilder: (_, __) => SizedBox(width: 10.w),
                 itemBuilder: (context, index) {
-                  final product = order.products[index];
+                  final detail = order.productDetails.values.elementAt(index);
+                  final imageUrl = detail.imageUrl;
 
                   return ClipRRect(
                     borderRadius: BorderRadius.circular(18.r),
@@ -401,12 +458,12 @@ class _OrderCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(18.r),
                         color: scheme.surfaceContainerHighest,
                         border: Border.all(
-                          color: scheme.outlineVariant.withOpacity(0.15),
+                          color: scheme.outlineVariant.withValues(alpha: 0.15),
                         ),
                       ),
-                      child: product.imageUrls.isNotEmpty
+                      child: imageUrl != null && imageUrl.isNotEmpty
                           ? ImageBuilder(
-                              url: product.imageUrls.first,
+                              url: imageUrl,
                               width: 72.h,
                               height: 72.h,
                               fit: BoxFit.cover,
@@ -414,7 +471,7 @@ class _OrderCard extends StatelessWidget {
                           : Icon(
                               Icons.image_outlined,
                               size: 24.sp,
-                              color: scheme.onSurfaceVariant.withOpacity(0.4),
+                              color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
                             ),
                     ),
                   );
@@ -447,6 +504,52 @@ class _OrderCard extends StatelessWidget {
                 color: scheme.onSurfaceVariant,
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReturnPolicySummaryBadge extends StatelessWidget {
+  final OrderModel order;
+  final String defaultPolicy;
+  final int days;
+
+  const _ReturnPolicySummaryBadge({required this.order, required this.defaultPolicy, required this.days});
+
+  @override
+  Widget build(BuildContext context) {
+    // Check if any item is returnable/exchangeable
+    bool hasReturnable = false;
+    for (var item in order.productDetails.values) {
+      final policy = item.returnPolicyType != 'no_return' ? item.returnPolicyType : defaultPolicy;
+      if (policy != 'no_return') {
+        hasReturnable = true;
+        break;
+      }
+    }
+
+    if (!hasReturnable) return const SizedBox.shrink();
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+      decoration: BoxDecoration(
+        color: Colors.blue.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(4.r),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.assignment_return_rounded, size: 10.sp, color: Colors.blue),
+          SizedBox(width: 4.w),
+          Text(
+            "Return/Exchange Available ($days Days)",
+            style: TextStyle(
+              fontSize: 8.sp,
+              fontWeight: FontWeight.bold,
+              color: Colors.blue,
+            ),
           ),
         ],
       ),

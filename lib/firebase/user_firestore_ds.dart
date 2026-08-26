@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -35,12 +36,15 @@ class UserFirestoreDsImpl implements UserFirestoreDs {
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
     FirebaseStorage? storage,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
+  })  : _firestore = firestore ??
+            FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId: 'ag-mall',
+            ),
         _auth = auth ?? FirebaseAuth.instance,
         _storage = storage ?? FirebaseStorage.instance;
 
-  CollectionReference get _userCollection =>
-      _firestore.collection(_collectionName);
+  CollectionReference get _userCollection => _firestore.collection(_collectionName);
 
   @override
   Stream<Map<String, dynamic>?> getUserById(String userId) async* {
@@ -96,8 +100,7 @@ class UserFirestoreDsImpl implements UserFirestoreDs {
   @override
   Stream<String?> uploadProfilePicture(String userId, File imageFile) async* {
     try {
-      final storageRef =
-          _storage.ref().child('profile_pictures').child('$userId.jpg');
+      final storageRef = _storage.ref().child('profile_pictures').child('$userId.jpg');
 
       final uploadTask = storageRef.putFile(imageFile);
       final snapshot = await uploadTask.whenComplete(() => null);

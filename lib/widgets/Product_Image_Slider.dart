@@ -1,11 +1,11 @@
-import 'package:ag_mall/widgets/app_shimmer.dart';
-import 'package:fade_shimmer/fade_shimmer.dart';
-import 'dart:async';
 
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:ag_mall/utils/image_url_utils.dart';
 import 'package:ag_mall/widgets/Image_Preview_Screen.dart';
+
+import 'image_builder.dart';
 
 class ProductImageSlider extends StatefulWidget {
   final List<String> imageUrls;
@@ -118,26 +118,12 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
                       },
                       itemCount: imageUrls.length,
                       itemBuilder: (_, index) {
-                        return ClipRRect(
-                          child: Image.network(
-                            imageUrls[index],
-                            fit: BoxFit.cover,
+                        return Container(
+                          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+                          child: ImageBuilder(
+                            url: imageUrls[index],
+                            fit: BoxFit.contain, // Changed from cover to show full image
                             width: double.infinity,
-                            errorBuilder: (_, __, ___) => Center(
-                              child: Icon(
-                                Icons.broken_image_outlined,
-                                size: 40.sp,
-                                color: theme.colorScheme.outline,
-                              ),
-                            ),
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return AppShimmer(
-                                width: double.infinity,
-                                height: widget.height.h,
-                                radius: 15.r,
-                              );
-                            },
                           ),
                         );
                       },
@@ -154,8 +140,7 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
                             vertical: 2.h,
                           ),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.surface
-                                .withValues(alpha: 0.8),
+                            color: theme.colorScheme.surface.withValues(alpha: 0.8),
                             borderRadius: BorderRadius.circular(10.r),
                           ),
                           child: Text(

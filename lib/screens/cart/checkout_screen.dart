@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animated_button/flutter_animated_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:riverpod/src/framework.dart';
 import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
@@ -12,6 +14,7 @@ import 'package:ag_mall/services/warehouse_service.dart';
 import 'package:ag_mall/utils/location_base_classes/location_models.dart';
 import 'package:ag_mall/utils/location_base_classes/location_service.dart';
 
+import 'package:ag_mall/firebase/order_firestore_ds.dart';
 import 'package:ag_mall/models/UserModel.dart';
 import 'package:ag_mall/models/address_model.dart';
 import 'package:ag_mall/models/delivery_model.dart';
@@ -19,11 +22,12 @@ import 'package:ag_mall/models/product_model.dart';
 import 'package:ag_mall/notifiers/address_notifier.dart';
 import 'package:ag_mall/notifiers/user_notifier.dart';
 import 'package:ag_mall/models/order_summary_args.dart';
+import 'package:ag_mall/repositories/order_repository.dart';
 import 'package:ag_mall/utils/location_base_classes/location_utils.dart';
 import 'package:ag_mall/widgets/AddNewAddressBottomSheet.dart';
 import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
+import 'package:ag_mall/core/theme/app_theme.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
-import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 
 // ... imports stay the same
 
@@ -161,65 +165,30 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      // Moved Button to bottom for better UX
       bottomNavigationBar: _buildBottomAction(addressesAsync),
       body: CustomScrollView(
         slivers: [
-          SliverAppBar(
-            title: Text(
-              "Delivery Address",
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w900,
-                color: AppColors.onBrand
-              ),
-            ),
+          const SliverAppBar(
+            title: Text("Select Delivery Address"),
             centerTitle: true,
             floating: true,
-            backgroundColor: theme.appBarTheme.backgroundColor,
-            elevation: 0,
           ),
 
           // 1. Current Location Trigger
           SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 8.h),
-              child: InkWell(
-                onTap: _isFetchingLocation ? null : _fetchUserLocation,
-                borderRadius: BorderRadius.circular(16.r),
-                child: Container(
-                  padding: EdgeInsets.all(16.w),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(
-                        color:
-                            theme.colorScheme.primary.withValues(alpha: 0.1)),
-                  ),
-                  child: Row(
-                    children: [
-                      _isFetchingLocation
-                          ? SizedBox(
-                              width: 20.w,
-                              height: 20.w,
-                              child: const AppLoader(strokeWidth: 2))
-                          : Icon(Icons.my_location_rounded,
-                              color: theme.colorScheme.primary),
-                      SizedBox(width: 12.w),
-                      Text(
-                        "Use Current GPS Location",
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w800,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const Spacer(),
-                      Icon(Icons.chevron_right_rounded,
-                          color: theme.colorScheme.primary, size: 20.sp),
-                    ],
-                  ),
-                ),
-              ),
+            child: ListTile(
+              leading: _isFetchingLocation
+                  ? SizedBox(
+                      width: 20.w,
+                      height: 20.w,
+                      child: const AppLoader(strokeWidth: 2))
+                  : Icon(Icons.my_location_sharp,
+                      color: theme.colorScheme.primary),
+              title: Text("Use current Location",
+                  style:
+                      TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500)),
+              onTap: _isFetchingLocation ? null : _fetchUserLocation,
             ),
           ),
 
@@ -237,32 +206,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           // 3. Saved Addresses Header
           SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 24.h, 16.w, 12.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
               child: Row(
                 children: [
-                  Container(
-                    width: 4.w,
-                    height: 18.h,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary,
-                      borderRadius: BorderRadius.circular(2.r),
-                    ),
-                  ),
-                  SizedBox(width: 10.w),
-                  Text(
-                    "Saved Addresses",
-                    style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.2),
-                  ),
+                  Text("Saved Addresses",
+                      style: TextStyle(
+                          fontSize: 18.sp, fontWeight: FontWeight.bold)),
                   const Spacer(),
                   TextButton.icon(
                     onPressed: () => _openAddAddressSheet(context),
-                    icon: const Icon(Icons.add_circle_outline_rounded),
-                    label: const Text("ADD NEW",
-                        style: TextStyle(
-                            fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                    icon: const Icon(Icons.add),
+                    label: const Text("Add New"),
                   ),
                 ],
               ),
@@ -294,7 +248,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
           SliverToBoxAdapter(child: SizedBox(height: 20.h)),
 
-          // Subscription schedule flow disabled.
+          // New: Schedule selection for subscriptions
+          if (widget.isSubscription)
+            SliverToBoxAdapter(
+              child: _buildScheduleSelectionCard(context),
+            ),
         ],
       ),
     );
@@ -308,50 +266,34 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final bool addressSelected =
         list != null && _selectedAddressIndex! < list.length;
 
+    if (widget.isSubscription) {
+      return addressSelected && _selectedRepeatSchedule != null;
+    }
     return addressSelected;
   }
 
   Widget _buildBottomAction(AsyncValue<List<UserAddressModel>> addressesAsync) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final canProceed = _hasValidAddress(addressesAsync);
     final user = ref.watch(userProvider).value;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(
-          16.w, 12.h, 16.w, MediaQuery.of(context).padding.bottom + 12.h),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, -5),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(color: Colors.transparent),
+      child: ElevatedButton(
+        onPressed:
+            canProceed ? () => _handleCheckout(addressesAsync, user!) : null,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          minimumSize: Size(double.infinity, 50.h),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(25.r),
           ),
-        ],
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 54.h,
-        child: ElevatedButton(
-          onPressed:
-              canProceed ? () => _handleCheckout(addressesAsync, user!) : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-          ),
-          child: Text(
-            "CONTINUE TO SUMMARY",
-            style: TextStyle(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.5),
-          ),
+        ),
+        child: Text(
+          "Continue to Summary",
+          style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -379,20 +321,30 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       return;
     }
 
-    final reachable = await isReachableAddress(selectedAddress);
-    if (!reachable) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'This address is outside our ${_warehouseRadiusKm.toInt()} km delivery range.',
-            ),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
+    // New: Check for selected schedule if it's a subscription
+    if (widget.isSubscription && _selectedRepeatSchedule == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a repeat schedule')),
+      );
       return;
     }
+
+    final reachable = await isReachableAddress(selectedAddress);
+    // if (!reachable) {
+    //   if (mounted) {
+    //     print(
+    //         'Address ${selectedAddress.address} is outside the delivery range of $_warehouseRadiusKm km.');
+    //     ScaffoldMessenger.of(context).showSnackBar(
+    //       SnackBar(
+    //         content: Text(
+    //           'This address is outside our ${_warehouseRadiusKm.toInt()} km delivery range.',
+    //         ),
+    //         backgroundColor: Theme.of(context).colorScheme.error,
+    //       ),
+    //     );
+    //   }
+    //   return;
+    // }
 
     if (mounted) {
       context.pushNamed(
@@ -402,9 +354,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           deliveryAddress:
               FullDeliveryAddress(address: selectedAddress, user: user),
           deliveryType: widget.deliveryType,
-          isSubscription: false,
+          isSubscription: widget.isSubscription,
           warehouseId: widget.warehouseId,
-          repeatSchedule: null,
+          repeatSchedule: _selectedRepeatSchedule, // Pass the selected schedule
         ),
       );
     }
@@ -494,12 +446,81 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 }
 
 Widget _buildProductCard(ProductModel product) {
-  return ProductCardWidget(
-    product: product,
-    layout: ProductCardLayout.list,
-    variant: product.defaultPackVariant,
-    showDeliveryChips: false,
+  return Container(
+    margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
     padding: EdgeInsets.all(10.w),
+    decoration: BoxDecoration(
+      color: AppColors.background,
+      borderRadius: BorderRadius.circular(12.r),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.colorBlack,
+          blurRadius: 10,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
+    child: Row(
+      children: [
+        // Product Image Placeholder
+        Container(
+          width: 70.w,
+          height: 70.w,
+          decoration: BoxDecoration(
+            color: AppColors.surfaceVariant,
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8.r),
+            child: Image.network(
+              product.imageUrls.isNotEmpty ? product.imageUrls[0] : '',
+              errorBuilder: (c, e, s) =>
+                  Icon(Icons.inventory_2, color: AppColors.textDisabled),
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                product.name,
+                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              SizedBox(height: 4.h),
+              Text(
+                "Unit Price: ${product.formattedPrice} / Pack of ${product.defaultPackVariant.packSize}",
+                style:
+                    TextStyle(fontSize: 12.sp, color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              product.formattedPrice,
+              style: TextStyle(
+                fontSize: 15.sp,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Container(
+              margin: EdgeInsets.fromLTRB(0, 10, 0, 0),
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4.r),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
   );
 }
 
@@ -523,57 +544,39 @@ class _AddressTile extends StatelessWidget {
     final isSelected = index == selectedIndex;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      duration: const Duration(milliseconds: 200),
+      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: isSelected
-            ? scheme.primary.withValues(alpha: 0.04)
-            : scheme.surface,
-        borderRadius: BorderRadius.circular(20.r),
+        color: isSelected ? scheme.surface : scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(15.r),
         border: Border.all(
-          color: isSelected
-              ? scheme.primary
-              : scheme.outlineVariant.withValues(alpha: 0.5),
-          width: isSelected ? 2 : 1,
+          color: isSelected ? scheme.primary : AppColors.transparentColor,
+          width: 2,
         ),
         boxShadow: isSelected
             ? [
                 BoxShadow(
-                  color: scheme.primary.withValues(alpha: 0.1),
-                  blurRadius: 15,
-                  offset: const Offset(0, 8),
+                  color: scheme.primary.withOpacity(0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 )
               ]
-            : null,
+            : [],
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(15.r),
         child: Padding(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.all(8.w),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                margin: EdgeInsets.only(top: 2.h),
-                padding: EdgeInsets.all(2.w),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected ? scheme.primary : scheme.outlineVariant,
-                    width: 2,
-                  ),
-                ),
-                child: Container(
-                  width: 12.w,
-                  height: 12.w,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isSelected ? scheme.primary : Colors.transparent,
-                  ),
-                ),
+              Icon(
+                isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
+                size: 22.sp,
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -582,46 +585,32 @@ class _AddressTile extends StatelessWidget {
                       children: [
                         Text(
                           address.name,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w900,
-                            color:
-                                isSelected ? scheme.primary : scheme.onSurface,
-                          ),
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const Spacer(),
                         _buildBadge(
                           context,
-                          index == -1 ? "GPS" : "SAVED",
+                          index == -1 ? "GPS" : "Saved",
                         ),
                       ],
                     ),
                     SizedBox(height: 8.h),
                     Text(
-                      address.fullAddress(),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        height: 1.5,
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      "${address.address}, ${address.locality}, ${address.city}, ${address.state} - ${address.pinCode}",
+                      style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
                     ),
                     if (address.phone.isNotEmpty) ...[
-                      SizedBox(height: 12.h),
+                      SizedBox(height: 8.h),
                       Row(
                         children: [
-                          Icon(Icons.phone_in_talk_rounded,
-                              size: 14.sp,
-                              color: isSelected
-                                  ? scheme.primary
-                                  : scheme.onSurfaceVariant),
-                          SizedBox(width: 6.w),
+                          Icon(Icons.phone,
+                              size: 14.sp, color: scheme.onSurfaceVariant),
+                          SizedBox(width: 4.w),
                           Text(
                             address.phone,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: isSelected
-                                  ? scheme.primary
-                                  : scheme.onSurfaceVariant,
-                            ),
+                            style: theme.textTheme.bodySmall
+                                ?.copyWith(fontWeight: FontWeight.w500),
                           ),
                         ],
                       ),

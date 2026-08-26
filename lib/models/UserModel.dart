@@ -42,12 +42,12 @@ class UserModel {
 
   factory UserModel.fromMap(Map<String, dynamic> m, String id) {
     return UserModel(
-      userId: id,
-      userName: m['userName'] ?? m['name'] ?? '',
+      userId: m['uid'] ?? id,
+      userName: m['displayName'] ?? m['userName'] ?? m['name'] ?? '',
       email: m['email'] ?? '',
-      mobileNo: m['mobileNo'] ?? '',
-      userImg: m['userImg'] ?? '',
-      isProfileCreated: m['isProfileCreated'] ?? false,
+      mobileNo: m['phoneNumber'] ?? m['mobileNo'] ?? '',
+      userImg: m['photoURL'] ?? m['userImg'] ?? '',
+      isProfileCreated: m['isProfileCreated'] ?? (m['status'] == 'active'),
       fcmTokens: List<String>.from(m['fcmTokens'] ?? []),
       usedCoupons: Map<String, int>.from(
         (m['usedCoupons'] as Map?)?.map(
@@ -73,24 +73,18 @@ class UserModel {
 
   Map<String, dynamic> toMap() {
     return {
-      'userId': userId,
-      'userName': userName,
+      'uid': userId,
+      'displayName': userName,
       'email': email,
-      'mobileNo': mobileNo,
-      'userImg': userImg,
+      'phoneNumber': mobileNo,
+      'photoURL': userImg,
       'fcmTokens': fcmTokens,
       'usedCoupons': usedCoupons,
-
-      /// ✅ fixed correct key
       'isProfileCreated': isProfileCreated,
-
-      /// ⚡ Prefer server timestamp when writing
-      'createdAt': Timestamp.fromDate(createdAt),
-
-      /// ✅ safe null handling
-      'updatedAt': updatedAt != null
-          ? Timestamp.fromDate(updatedAt!)
-          : FieldValue.serverTimestamp(),
+      'status': isProfileCreated ? 'active' : 'pending',
+      'role': 'retail_customer',
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
     };
   }
 

@@ -1,8 +1,26 @@
 rules_version = '2';
-service cloud.firestore {
+service cloud_firestore {
   match /databases/{database}/documents {
+
+    // TEMPORARY — broad access to unblock the mobile app, pending a proper
+    // per-collection rewrite.
+    //
+    // Read requires a signed-in user. Do NOT relax this to `if true`:
+    // business_kyc holds GST and PAN numbers plus URLs to PAN cards and
+    // cancelled cheques, and those files are uploaded with makePublic()
+    // (lib/firebase/storage.ts), so an anonymous read here exposes identity
+    // and bank documents. users carries creditLimit/creditBalance per buyer.
+    //
+    // Write is any authenticated user, which lets one customer edit another
+    // customer's order or a product's price. Role escalation is NOT possible:
+    // the session reads role from Firebase custom claims set server-side
+    // (lib/firebase/auth.ts), not from the users document.
+    //
+    // The web admin panel does not depend on these rules — it uses the Admin
+    // SDK, which bypasses them. These exist only to serve the mobile app.
     match /{document=**} {
-      allow read, write: if request.auth != null;
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
     }
   }
 }

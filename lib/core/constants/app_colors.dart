@@ -4,8 +4,9 @@ class AppColors {
   AppColors._();
 
   // Brand
-  static const Color brandSeed = Color(0xFF1565C0);
-  static const Color brand100 = Color(0xFF0D47A1);
+  static const Color brandSeed = Color(0xFF01257A); // Deep Navy
+  static const Color brandAccent = Color(0xFF0062E7); // Vibrant Blue
+  static const Color brand100 = Color(0xFF001A57); // Darker Navy
 
   // Semantic
   static const Color success = Color(0xFF22C55E);
@@ -32,10 +33,10 @@ class AppColors {
   static const Color border = Color(0xFFBBDEFB);
 
   // Text
-  static const Color textPrimary = Color(0xFF1C1917);
-  static const Color textSecondary = Color(0xFF57534E);
-  static const Color textDisabled = Color(0xFFA8A29E);
-  static const Color textHint = Color(0xFF78716C);
+  static const Color textPrimary = Color(0xFF020617); // Slate 950
+  static const Color textSecondary = Color(0xFF334155); // Slate 700
+  static const Color textDisabled = Color(0xFF94A3B8);
+  static const Color textHint = Color(0xFF64748B);
   static const Color onBrand = Color(0xFFFFFFFF);
 
   // Commerce

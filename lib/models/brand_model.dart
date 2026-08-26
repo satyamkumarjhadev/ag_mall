@@ -33,18 +33,14 @@ class BrandModel {
     }
 
     return BrandModel(
-      id: doc.id, 
-
-      name: data['name'] as String? ?? 'Unknown Brand',
-      logoUrl: data['logoUrl'] as String?,
-      isActive: data['isActive'] as bool? ?? true,
-      description: data['description'] as String?,
+      id: doc.id,
+      name: (data['name'] ?? data['brandName'] ?? 'No Name').toString(),
+      logoUrl: (data['logoUrl'] ?? data['logo'] ?? data['imageUrl'])?.toString(),
+      isActive: data['isActive'] is bool ? data['isActive'] : true,
+      description: data['description']?.toString(),
       createdAt: _parseTimestamp(data['createdAt']),
-
-
       updatedAt: _parseTimestamp(data['updatedAt']),
-      country: data['country'] as String?,
-      
+      country: (data['country'] ?? data['origin'])?.toString(),
     );
   }
 
@@ -71,7 +67,6 @@ class BrandModel {
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
       'country': country,
-      
     };
   }
 

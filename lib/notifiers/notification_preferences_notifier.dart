@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/models/notification_preferences_model.dart';
 import 'package:ag_mall/notifiers/user_notifier.dart';
 
@@ -16,7 +17,7 @@ class NotificationPreferencesNotifier
     final uid = ref.watch(currentUserIdProvider);
     if (uid == null) return const NotificationPreferencesModel();
 
-    final doc = await FirebaseFirestore.instance
+    final doc = await FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall')
         .collection(AppCollections.users)
         .doc(uid)
         .get();
@@ -40,7 +41,7 @@ class NotificationPreferencesNotifier
     // final current = state.valueOrNull ?? const NotificationPreferencesModel();
     // state = AsyncData(_updateField(current, key, value));
 
-    await FirebaseFirestore.instance
+    await FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall')
         .collection(AppCollections.users)
         .doc(uid)
         .set({
@@ -55,7 +56,7 @@ class NotificationPreferencesNotifier
     final updated = const NotificationPreferencesModel().withAll(value);
     state = AsyncData(updated);
 
-    await FirebaseFirestore.instance
+    await FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall')
         .collection(AppCollections.users)
         .doc(uid)
         .set(

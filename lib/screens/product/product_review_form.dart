@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/notifiers/product_review_notifier.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
 

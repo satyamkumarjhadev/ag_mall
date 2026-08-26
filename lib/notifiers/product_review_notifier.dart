@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/generics/generic_firestore.dart';
 import 'package:ag_mall/notifiers/user_notifier.dart';
 import 'package:ag_mall/screens/product/product_review_model.dart';

@@ -1,4 +1,3 @@
-// import 'package:fade_shimmer/fade_shimmer.dart';
 // import 'dart:io';
 //
 // import 'package:cloud_firestore/cloud_firestore.dart';
@@ -19,12 +18,13 @@
 // import 'package:ag_mall/widgets/app_loader.dart';
 // import 'package:ag_mall/widgets/select_address_on_map.dart';
 //
+// import '../../../notifiers/user_notifier.dart';
+//
 // class BusinessKycStepperScreen extends ConsumerStatefulWidget {
 //   const BusinessKycStepperScreen({super.key});
 //
 //   @override
-//   ConsumerState<BusinessKycStepperScreen> createState() =>
-//       _BusinessKycStepperScreenState();
+//   ConsumerState<BusinessKycStepperScreen> createState() => _BusinessKycStepperScreenState();
 // }
 //
 // class UpperCaseTextFormatter extends TextInputFormatter {
@@ -41,8 +41,7 @@
 //   }
 // }
 //
-// class _BusinessKycStepperScreenState
-//     extends ConsumerState<BusinessKycStepperScreen> {
+// class _BusinessKycStepperScreenState extends ConsumerState<BusinessKycStepperScreen> {
 //   bool _isFetchingLocation = false;
 //   int _currentStep = 0;
 //   bool _isLoading = false;
@@ -136,8 +135,7 @@
 //           _addr1Ctrl.text = placemark.street ?? placemark.name ?? '';
 //         }
 //         if (_cityCtrl.text.trim().isEmpty) {
-//           _cityCtrl.text =
-//               placemark.locality ?? placemark.subAdministrativeArea ?? '';
+//           _cityCtrl.text = placemark.locality ?? placemark.subAdministrativeArea ?? '';
 //         }
 //         if (_stateCtrl.text.trim().isEmpty) {
 //           _stateCtrl.text = placemark.administrativeArea ?? '';
@@ -164,9 +162,7 @@
 //     _existingKyc = kyc;
 //     _businessNameCtrl.text = kyc.identity.businessName;
 //     _ownerNameCtrl.text = kyc.identity.ownerName;
-//     _businessType = kyc.identity.businessType.isEmpty
-//         ? BusinessType.soleProprietor
-//         : kyc.identity.businessType;
+//     _businessType = kyc.identity.businessType.isEmpty ? BusinessType.soleProprietor : kyc.identity.businessType;
 //     _gstCtrl.text = kyc.legalDocuments.gstNumber;
 //     _panCtrl.text = kyc.legalDocuments.panNumber;
 //     _addr1Ctrl.text = kyc.address.addressLine1;
@@ -210,20 +206,14 @@
 //         if (!(_step2Key.currentState?.validate() ?? false)) {
 //           isValid = false;
 //         }
-//         if (!_hasExistingOrSelected(
-//             _gstCertFile, _existingKyc?.images.gstCertificateUrl)) {
-//           _showGstRequiredWarning = true;
-//           isValid = false;
-//         }
-//         if (!_hasExistingOrSelected(
-//             _panCardFile, _existingKyc?.images.panCardUrl)) {
+//         // GST is now optional, so we only require PAN
+//         if (!_hasExistingOrSelected(_panCardFile, _existingKyc?.images.panCardUrl)) {
 //           _showPanRequiredWarning = true;
 //           isValid = false;
 //         }
 //         if (!isValid) {
 //           ScaffoldMessenger.of(context).showSnackBar(
-//             const SnackBar(
-//                 content: Text('Please upload all required documents.')),
+//             const SnackBar(content: Text('Please upload required documents.')),
 //           );
 //         }
 //         break;
@@ -234,13 +224,11 @@
 //         if (!(_step4Key.currentState?.validate() ?? false)) {
 //           isValid = false;
 //         }
-//         if (!_hasExistingOrSelected(
-//             _shopPhotoFile, _existingKyc?.images.shopPhotoUrl)) {
+//         if (!_hasExistingOrSelected(_shopPhotoFile, _existingKyc?.images.shopPhotoUrl)) {
 //           _showShopRequiredWarning = true;
 //           isValid = false;
 //         }
-//         if (!_hasExistingOrSelected(
-//             _ownerPhotoFile, _existingKyc?.images.ownerPhotoUrl)) {
+//         if (!_hasExistingOrSelected(_ownerPhotoFile, _existingKyc?.images.ownerPhotoUrl)) {
 //           _showOwnerRequiredWarning = true;
 //           isValid = false;
 //         }
@@ -309,8 +297,7 @@
 //     );
 //
 //     if (!result.success) {
-//       throw Exception(
-//           'Failed to upload $fileName: ${result.error ?? 'Unknown error'}');
+//       throw Exception('Failed to upload $fileName: ${result.error ?? 'Unknown error'}');
 //     }
 //
 //     return result.downloadUrl;
@@ -322,18 +309,11 @@
 //       final uid = FirebaseAuth.instance.currentUser!.uid;
 //       final now = Timestamp.now();
 //
-//       final gstUrl = _gstCertFile != null
-//           ? await _uploadFile(_gstCertFile!, 'gst_cert', uid)
-//           : _existingKyc?.images.gstCertificateUrl;
-//       final panUrl = _panCardFile != null
-//           ? await _uploadFile(_panCardFile!, 'pan_card', uid)
-//           : _existingKyc?.images.panCardUrl;
-//       final shopUrl = _shopPhotoFile != null
-//           ? await _uploadFile(_shopPhotoFile!, 'shop_photo', uid)
-//           : _existingKyc?.images.shopPhotoUrl;
-//       final ownerUrl = _ownerPhotoFile != null
-//           ? await _uploadFile(_ownerPhotoFile!, 'owner_photo', uid)
-//           : _existingKyc?.images.ownerPhotoUrl;
+//       final gstUrl = _gstCertFile != null ? await _uploadFile(_gstCertFile!, 'gst_cert', uid) : _existingKyc?.images.gstCertificateUrl;
+//       final panUrl = _panCardFile != null ? await _uploadFile(_panCardFile!, 'pan_card', uid) : _existingKyc?.images.panCardUrl;
+//       final shopUrl = _shopPhotoFile != null ? await _uploadFile(_shopPhotoFile!, 'shop_photo', uid) : _existingKyc?.images.shopPhotoUrl;
+//       final ownerUrl =
+//           _ownerPhotoFile != null ? await _uploadFile(_ownerPhotoFile!, 'owner_photo', uid) : _existingKyc?.images.ownerPhotoUrl;
 //
 //       final identity = BusinessIdentity(
 //         businessName: _businessNameCtrl.text.trim(),
@@ -413,7 +393,6 @@
 //         await controller.createKyc(kyc);
 //       }
 //
-//       if (mounted) context.go(AppRoutes.kycStatus);
 //     } catch (e) {
 //       if (mounted) {
 //         ScaffoldMessenger.of(context).showSnackBar(
@@ -445,9 +424,7 @@
 //         body: Center(child: Text('Error: $e')),
 //       ),
 //       data: (kyc) {
-//         if (kyc != null &&
-//             kyc.verification.kycStatus != KycStatus.rejected &&
-//             kyc.verification.kycStatus != KycStatus.draft) {
+//         if (kyc != null && kyc.verification.kycStatus != KycStatus.rejected && kyc.verification.kycStatus != KycStatus.draft) {
 //           return Scaffold(
 //             appBar: AppBar(title: const Text('KYC Status'), centerTitle: true),
 //             body: KycStatusScreenContent(
@@ -465,8 +442,7 @@
 //     );
 //   }
 //
-//   Widget _buildStepperScaffold(
-//       BuildContext context, BusinessKycModel? existing) {
+//   Widget _buildStepperScaffold(BuildContext context, BusinessKycModel? existing) {
 //     final isRejected = existing?.verification.kycStatus == KycStatus.rejected;
 //
 //     return Scaffold(
@@ -482,21 +458,17 @@
 //                 Container(
 //                   width: double.infinity,
 //                   color: Colors.red.shade50,
-//                   padding:
-//                       const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+//                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
 //                   child: Row(
 //                     children: [
-//                       const Icon(Icons.info_outline,
-//                           color: Colors.red, size: 18),
+//                       const Icon(Icons.info_outline, color: Colors.red, size: 18),
 //                       const SizedBox(width: 8),
 //                       Expanded(
 //                         child: Text(
-//                           existing!.verification.rejectionReason?.isNotEmpty ==
-//                                   true
+//                           existing!.verification.rejectionReason?.isNotEmpty == true
 //                               ? 'Rejected: ${existing.verification.rejectionReason}'
 //                               : 'Your previous KYC was rejected. Please resubmit.',
-//                           style: TextStyle(
-//                               color: Colors.red.shade700, fontSize: 13),
+//                           style: TextStyle(color: Colors.red.shade700, fontSize: 13),
 //                         ),
 //                       ),
 //                     ],
@@ -521,8 +493,7 @@
 //                       child: Row(
 //                         children: [
 //                           ElevatedButton(
-//                             onPressed:
-//                                 _isLoading ? null : details.onStepContinue,
+//                             onPressed: _isLoading ? null : details.onStepContinue,
 //                             child: _isLoading
 //                                 ? Row(
 //                                     mainAxisSize: MainAxisSize.min,
@@ -544,8 +515,7 @@
 //                           const SizedBox(width: 12),
 //                           if (_currentStep > 0)
 //                             TextButton(
-//                               onPressed:
-//                                   _isLoading ? null : details.onStepCancel,
+//                               onPressed: _isLoading ? null : details.onStepCancel,
 //                               child: const Text('Back'),
 //                             ),
 //                         ],
@@ -556,33 +526,25 @@
 //                     Step(
 //                       title: const Text('Business Info'),
 //                       isActive: _currentStep >= 0,
-//                       state: _currentStep > 0
-//                           ? StepState.complete
-//                           : StepState.indexed,
+//                       state: _currentStep > 0 ? StepState.complete : StepState.indexed,
 //                       content: _buildStep1(),
 //                     ),
 //                     Step(
 //                       title: const Text('Legal Documents'),
 //                       isActive: _currentStep >= 1,
-//                       state: _currentStep > 1
-//                           ? StepState.complete
-//                           : StepState.indexed,
+//                       state: _currentStep > 1 ? StepState.complete : StepState.indexed,
 //                       content: _buildStep2(),
 //                     ),
 //                     Step(
 //                       title: const Text('Business Address'),
 //                       isActive: _currentStep >= 2,
-//                       state: _currentStep > 2
-//                           ? StepState.complete
-//                           : StepState.indexed,
+//                       state: _currentStep > 2 ? StepState.complete : StepState.indexed,
 //                       content: _buildStep3(),
 //                     ),
 //                     Step(
 //                       title: const Text('Contact Details'),
 //                       isActive: _currentStep >= 3,
-//                       state: _currentStep > 3
-//                           ? StepState.complete
-//                           : StepState.indexed,
+//                       state: _currentStep > 3 ? StepState.complete : StepState.indexed,
 //                       content: _buildStep4(),
 //                     ),
 //                     Step(
@@ -630,15 +592,13 @@
 //           KycTextField(
 //             label: 'Business Name',
 //             controller: _businessNameCtrl,
-//             validator: (v) =>
-//                 (v == null || v.trim().isEmpty) ? 'Required' : null,
+//             validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
 //           ),
 //           const SizedBox(height: 16),
 //           KycTextField(
 //             label: 'Owner Name',
 //             controller: _ownerNameCtrl,
-//             validator: (v) =>
-//                 (v == null || v.trim().isEmpty) ? 'Required' : null,
+//             validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
 //           ),
 //           const SizedBox(height: 16),
 //           DropdownButtonFormField<String>(
@@ -667,8 +627,7 @@
 //                 child: Text('Private Limited'),
 //               ),
 //             ],
-//             onChanged: (v) => setState(
-//                 () => _businessType = v ?? BusinessType.soleProprietor),
+//             onChanged: (v) => setState(() => _businessType = v ?? BusinessType.soleProprietor),
 //             validator: (v) => v == null ? 'Required' : null,
 //           ),
 //           const SizedBox(height: 8),
@@ -686,7 +645,7 @@
 //         crossAxisAlignment: CrossAxisAlignment.start,
 //         children: [
 //           KycTextField(
-//             label: 'GST Number',
+//             label: 'GST Number (Optional)',
 //             controller: _gstCtrl,
 //             textCapitalization: TextCapitalization.characters,
 //             maxLength: 15,
@@ -696,11 +655,9 @@
 //               UpperCaseTextFormatter(),
 //             ],
 //             validator: (v) {
-//               if (v == null || v.trim().isEmpty)
-//                 return 'GST number is required';
+//               if (v == null || v.trim().isEmpty) return null; // Optional
 //               final input = v.trim().toUpperCase();
-//               if (!RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$')
-//                   .hasMatch(input)) {
+//               if (!RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$').hasMatch(input)) {
 //                 return 'Enter a valid 15-character GST number';
 //               }
 //               return null;
@@ -718,8 +675,7 @@
 //               UpperCaseTextFormatter(),
 //             ],
 //             validator: (v) {
-//               if (v == null || v.trim().isEmpty)
-//                 return 'PAN number is required';
+//               if (v == null || v.trim().isEmpty) return 'PAN number is required';
 //               final input = v.trim().toUpperCase();
 //               if (!RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$').hasMatch(input)) {
 //                 return 'Enter a valid 10-character PAN number';
@@ -728,8 +684,7 @@
 //             },
 //           ),
 //           const SizedBox(height: 8),
-//           const Text('Upload Documents',
-//               style: TextStyle(fontWeight: FontWeight.w600)),
+//           const Text('Upload Documents', style: TextStyle(fontWeight: FontWeight.w600)),
 //           const SizedBox(height: 10),
 //           _buildImageCard(
 //             title: 'GST Certificate',
@@ -813,9 +768,7 @@
 //                       )
 //                     : const Icon(Icons.my_location),
 //                 label: Text(
-//                   _isFetchingLocation
-//                       ? 'Fetching location...'
-//                       : 'Use current location',
+//                   _isFetchingLocation ? 'Fetching location...' : 'Use current location',
 //                 ),
 //               ),
 //               Expanded(
@@ -834,9 +787,7 @@
 //                         mainAxisSize: MainAxisSize.min,
 //                         crossAxisAlignment: CrossAxisAlignment.start,
 //                         children: <Widget>[
-//                           if (_latitude != null &&
-//                               _longitude != null &&
-//                               _isFromCurrentLocation) ...[
+//                           if (_latitude != null && _longitude != null && _isFromCurrentLocation) ...[
 //                             Padding(
 //                               padding: const EdgeInsets.all(3.0),
 //                               child: Text(
@@ -895,8 +846,7 @@
 //                 const SizedBox(width: 4),
 //                 Expanded(
 //                   child: Text(
-//                     _fullAddress ??
-//                         '${_addressLat!.toStringAsFixed(5)}, ${_addressLng!.toStringAsFixed(5)}',
+//                     _fullAddress ?? '${_addressLat!.toStringAsFixed(5)}, ${_addressLng!.toStringAsFixed(5)}',
 //                     style: const TextStyle(fontSize: 12, color: Colors.green),
 //                     maxLines: 2,
 //                     overflow: TextOverflow.ellipsis,
@@ -909,29 +859,24 @@
 //           KycTextField(
 //             label: 'Address Line 1',
 //             controller: _addr1Ctrl,
-//             validator: (v) =>
-//                 (v == null || v.trim().isEmpty) ? 'Required' : null,
+//             validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
 //           ),
 //           const SizedBox(height: 16),
 //           KycTextField(
-//             label: 'Address Line 2',
+//             label: 'Address Line 2 (Optional)',
 //             controller: _addr2Ctrl,
-//             validator: (v) =>
-//                 (v == null || v.trim().isEmpty) ? 'Required' : null,
 //           ),
 //           const SizedBox(height: 16),
 //           KycTextField(
 //             label: 'City',
 //             controller: _cityCtrl,
-//             validator: (v) =>
-//                 (v == null || v.trim().isEmpty) ? 'Required' : null,
+//             validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
 //           ),
 //           const SizedBox(height: 16),
 //           KycTextField(
 //             label: 'State',
 //             controller: _stateCtrl,
-//             validator: (v) =>
-//                 (v == null || v.trim().isEmpty) ? 'Required' : null,
+//             validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
 //           ),
 //           const SizedBox(height: 16),
 //           KycTextField(
@@ -1011,16 +956,14 @@
 //             keyboardType: TextInputType.emailAddress,
 //             validator: (v) {
 //               if (v == null || v.trim().isEmpty) return null;
-//               if (!RegExp(r'^[\w.+\-]+@[\w\-]+\.[a-z]{2,}$')
-//                   .hasMatch(v.trim())) {
+//               if (!RegExp(r'^[\w.+\-]+@[\w\-]+\.[a-z]{2,}$').hasMatch(v.trim())) {
 //                 return 'Enter valid email address';
 //               }
 //               return null;
 //             },
 //           ),
 //           const SizedBox(height: 16),
-//           const Text('Business Photos',
-//               style: TextStyle(fontWeight: FontWeight.w600)),
+//           const Text('Business Photos', style: TextStyle(fontWeight: FontWeight.w600)),
 //           const SizedBox(height: 10),
 //           _buildImageCard(
 //             title: 'Shop Photo',
@@ -1081,23 +1024,36 @@
 //           _reviewRow('Pincode', _pincodeCtrl.text),
 //           if (_fullAddress != null) _reviewRow('Map Address', _fullAddress!),
 //           if (_addressLat != null && _addressLng != null)
-//             _reviewRow('Coordinates',
-//                 '${_addressLat!.toStringAsFixed(5)}, ${_addressLng!.toStringAsFixed(5)}'),
+//             _reviewRow('Coordinates', '${_addressLat!.toStringAsFixed(5)}, ${_addressLng!.toStringAsFixed(5)}'),
 //         ]),
 //         _reviewSection('Contact', [
 //           _reviewRow('Phone', _phoneCtrl.text),
 //           _reviewRow('WhatsApp', _whatsappCtrl.text),
 //           if (_emailCtrl.text.isNotEmpty) _reviewRow('Email', _emailCtrl.text),
 //         ]),
-//         _reviewSection('Documents', [
-//           _reviewRow('GST Certificate',
-//               _gstCertFile != null ? 'Ready to upload' : 'Not provided'),
-//           _reviewRow('PAN Card',
-//               _panCardFile != null ? 'Ready to upload' : 'Not provided'),
-//           _reviewRow('Shop Photo',
-//               _shopPhotoFile != null ? 'Ready to upload' : 'Not provided'),
-//           _reviewRow('Owner Photo',
-//               _ownerPhotoFile != null ? 'Ready to upload' : 'Not provided'),
+//         _reviewSection('Documents & Photos', [
+//           SingleChildScrollView(
+//             scrollDirection: Axis.horizontal,
+//             child: Row(
+//               children: [
+//                 if (_gstCertFile != null || (_existingKyc?.images.gstCertificateUrl?.isNotEmpty ?? false)) ...[
+//                   _thumbnailPreview('GST Cert', _gstCertFile, _existingKyc?.images.gstCertificateUrl),
+//                   SizedBox(width: 12.w),
+//                 ],
+//                 if (_panCardFile != null || (_existingKyc?.images.panCardUrl?.isNotEmpty ?? false)) ...[
+//                   _thumbnailPreview('PAN Card', _panCardFile, _existingKyc?.images.panCardUrl),
+//                   SizedBox(width: 12.w),
+//                 ],
+//                 if (_shopPhotoFile != null || (_existingKyc?.images.shopPhotoUrl?.isNotEmpty ?? false)) ...[
+//                   _thumbnailPreview('Shop Photo', _shopPhotoFile, _existingKyc?.images.shopPhotoUrl),
+//                   SizedBox(width: 12.w),
+//                 ],
+//                 if (_ownerPhotoFile != null || (_existingKyc?.images.ownerPhotoUrl?.isNotEmpty ?? false)) ...[
+//                   _thumbnailPreview('Owner Photo', _ownerPhotoFile, _existingKyc?.images.ownerPhotoUrl),
+//                 ],
+//               ],
+//             ),
+//           ),
 //         ]),
 //         const SizedBox(height: 8),
 //         Text(
@@ -1111,6 +1067,141 @@
 //
 //   // ─── Helpers ─────────────────────────────────────────────────────────────
 //
+//   Widget _thumbnailPreview(String label, File? file, String? url) {
+//     Widget image;
+//     bool hasFile = file != null;
+//     bool hasUrl = url != null && url.isNotEmpty;
+//
+//     if (hasFile) {
+//       image = Image.file(file, fit: BoxFit.cover);
+//     } else if (hasUrl) {
+//       image = Image.network(url, fit: BoxFit.cover);
+//     } else {
+//       image = Container(
+//         color: Colors.grey.shade100,
+//         child: Icon(Icons.image_not_supported_outlined, color: Colors.grey.shade400, size: 24),
+//       );
+//     }
+//
+//     return Column(
+//       children: [
+//         GestureDetector(
+//           onTap: (hasFile || hasUrl) ? () => _showFullscreenPreview(label, file, url) : null,
+//           child: Container(
+//             width: 80.w,
+//             height: 80.w,
+//             decoration: BoxDecoration(
+//               borderRadius: BorderRadius.circular(8.r),
+//               border: Border.all(color: Colors.grey.shade300),
+//             ),
+//             clipBehavior: Clip.antiAlias,
+//             child: Stack(
+//               fit: StackFit.expand,
+//               children: [
+//                 image,
+//                 if (hasFile || hasUrl)
+//                   Positioned(
+//                     right: 4,
+//                     top: 4,
+//                     child: Container(
+//                       padding: const EdgeInsets.all(2),
+//                       decoration: const BoxDecoration(color: Colors.white70, shape: BoxShape.circle),
+//                       child: const Icon(Icons.fullscreen, size: 14, color: Colors.blue),
+//                     ),
+//                   ),
+//               ],
+//             ),
+//           ),
+//         ),
+//         SizedBox(height: 4.h),
+//         Text(label, style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w500)),
+//       ],
+//     );
+//   }
+//
+//   void _showFullscreenPreview(String title, File? file, String? url) {
+//     showDialog(
+//       context: context,
+//       builder: (context) {
+//         final controller = TransformationController();
+//         return Dialog(
+//           backgroundColor: Colors.transparent,
+//           insetPadding: EdgeInsets.zero,
+//           child: Stack(
+//             fit: StackFit.expand,
+//             children: [
+//               GestureDetector(
+//                 onTap: () => Navigator.pop(context),
+//                 child: Container(color: Colors.grey.shade600),
+//               ),
+//               Column(
+//                 children: [
+//                   AppBar(
+//                     backgroundColor: Colors.transparent,
+//                     elevation: 0,
+//                     title: Text(title, style: const TextStyle(color: Colors.white)),
+//                     leading: IconButton(
+//                       icon: const Icon(Icons.close, color: Colors.white),
+//                       onPressed: () => Navigator.pop(context),
+//                     ),
+//                   ),
+//                   Expanded(
+//                     child: InteractiveViewer(
+//                       transformationController: controller,
+//                       panEnabled: true,
+//                       minScale: 0.5,
+//                       maxScale: 4.0,
+//                       child: file != null ? Image.file(file, fit: BoxFit.contain) : Image.network(url!, fit: BoxFit.contain),
+//                     ),
+//                   ),
+//                   Padding(
+//                     padding: EdgeInsets.symmetric(vertical: 20.h),
+//                     child: Row(
+//                       mainAxisAlignment: MainAxisAlignment.center,
+//                       children: [
+//                         _zoomButtonReview(
+//                           icon: Icons.remove,
+//                           onTap: () {
+//                             final current = controller.value.getMaxScaleOnAxis();
+//                             final next = (current - 0.5).clamp(0.5, 4.0);
+//                             controller.value = Matrix4.diagonal3Values(next, next, 1.0);
+//                           },
+//                         ),
+//                         SizedBox(width: 24.w),
+//                         _zoomButtonReview(
+//                           icon: Icons.add,
+//                           onTap: () {
+//                             final current = controller.value.getMaxScaleOnAxis();
+//                             final next = (current + 0.5).clamp(0.5, 4.0);
+//                             controller.value = Matrix4.diagonal3Values(next, next, 1.0);
+//                           },
+//                         ),
+//                       ],
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ],
+//           ),
+//         );
+//       },
+//     );
+//   }
+//
+//   Widget _zoomButtonReview({required IconData icon, required VoidCallback onTap}) {
+//     return GestureDetector(
+//       onTap: onTap,
+//       child: Container(
+//         padding: EdgeInsets.all(8.w),
+//         decoration: BoxDecoration(
+//           color: Colors.black54,
+//           shape: BoxShape.circle,
+//         ),
+//         child: Icon(icon, color: Colors.white, size: 24.sp),
+//       ),
+//     );
+//   }
+//
 //   Widget _reviewSection(String title, List<Widget> rows) {
 //     return Card(
 //       margin: const EdgeInsets.only(bottom: 12),
@@ -1120,9 +1211,7 @@
 //         child: Column(
 //           crossAxisAlignment: CrossAxisAlignment.start,
 //           children: [
-//             Text(title,
-//                 style:
-//                     const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+//             Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
 //             const Divider(height: 16),
 //             ...rows,
 //           ],
@@ -1139,8 +1228,7 @@
 //         children: [
 //           SizedBox(
 //             width: 110,
-//             child: Text(label,
-//                 style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+//             child: Text(label, style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
 //           ),
 //           Expanded(
 //             child: Text(
@@ -1200,9 +1288,7 @@
 //             child: Column(
 //               crossAxisAlignment: CrossAxisAlignment.start,
 //               children: [
-//                 Text(title,
-//                     style: const TextStyle(
-//                         fontWeight: FontWeight.w500, fontSize: 13)),
+//                 Text(title, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13)),
 //                 if (file != null)
 //                   Text(
 //                     p.basename(file.path),

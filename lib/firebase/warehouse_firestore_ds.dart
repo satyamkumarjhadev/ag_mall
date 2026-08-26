@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 import 'package:ag_mall/models/warehouse_model.dart';
 
@@ -14,7 +15,14 @@ abstract class WarehouseFirestoreDs {
 }
 
 class WarehouseFirestoreDsImpl implements WarehouseFirestoreDs {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseFirestore _firestore;
+
+  WarehouseFirestoreDsImpl({FirebaseFirestore? firestore})
+      : _firestore = firestore ??
+            FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId: 'ag-mall',
+            );
 
   CollectionReference get _col => _firestore.collection(Collections.warehouses);
 

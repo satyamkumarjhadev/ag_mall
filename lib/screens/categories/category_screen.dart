@@ -11,6 +11,9 @@ import 'package:ag_mall/notifiers/category_notifier.dart';
 import 'package:ag_mall/widgets/image_builder.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
 
+import '../../notifiers/product_notifier.dart';
+import '../../widgets/Product_Card_Widget.dart';
+
 class CategoryScreen extends ConsumerStatefulWidget {
   const CategoryScreen({super.key});
 
@@ -19,7 +22,6 @@ class CategoryScreen extends ConsumerStatefulWidget {
 }
 
 class _CategoryScreenState extends ConsumerState<CategoryScreen> {
-  int _selectedIndex = 0;
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
   StateController<String>? _searchNotifier;
@@ -52,19 +54,25 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
   void _openCategory(BuildContext context, CategoryModel category) {
     if (category.hasParent) {
+      // It's a sub-category: go to products page with sub-category filter
       context.push(
         '/category-items/${category.parentId}',
         extra: {
           'categoryName': category.name,
-          'subcategoryId': category.id,
+          'subcategoryId': category.docId,
+          'sortBy': 'Popularity',
         },
       );
       return;
     }
 
+    // It's a root category: show everything in it
     context.push(
       '/category-items/${category.docId}',
-      extra: {'categoryName': category.name},
+      extra: {
+        'categoryName': category.name,
+        'sortBy': 'Popularity',
+      },
     );
   }
 
@@ -94,14 +102,11 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
               style: TextStyle(fontSize: 13.sp, color: scheme.onSurface),
               decoration: InputDecoration(
                 hintText: 'Search categories...',
-                hintStyle:
-                    TextStyle(color: scheme.onSurfaceVariant, fontSize: 13.sp),
-                prefixIcon: Icon(Icons.search_rounded,
-                    color: scheme.primary, size: 20.sp),
+                hintStyle: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13.sp),
+                prefixIcon: Icon(Icons.search_rounded, color: scheme.primary, size: 20.sp),
                 suffixIcon: searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: Icon(Icons.clear,
-                            size: 18.sp, color: scheme.onSurfaceVariant),
+                        icon: Icon(Icons.clear, size: 18.sp, color: scheme.onSurfaceVariant),
                         onPressed: _clearSearch,
                       )
                     : null,
@@ -143,11 +148,9 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.search_off_rounded,
-                        size: 48.sp, color: scheme.onSurfaceVariant),
+                    Icon(Icons.search_off_rounded, size: 48.sp, color: scheme.onSurfaceVariant),
                     SizedBox(height: 12.h),
-                    Text('No results for "$searchQuery"',
-                        style: theme.textTheme.bodyMedium),
+                    Text('No results for "$searchQuery"', style: theme.textTheme.bodyMedium),
                   ],
                 ),
               );
@@ -155,8 +158,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             return ListView.separated(
               padding: EdgeInsets.symmetric(vertical: 8.h),
               itemCount: results.length,
-              separatorBuilder: (_, __) =>
-                  Divider(height: 1, color: scheme.outlineVariant),
+              separatorBuilder: (_, __) => Divider(height: 1, color: scheme.outlineVariant),
               itemBuilder: (context, i) {
                 final cat = results[i];
                 return ListTile(
@@ -169,16 +171,11 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                       fit: BoxFit.cover,
                     ),
                   ),
-                  title: Text(cat.name,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  title: Text(cat.name, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                   subtitle: cat.parentName != null
-                      ? Text(cat.parentName!,
-                          style: theme.textTheme.labelSmall
-                              ?.copyWith(color: scheme.onSurfaceVariant))
+                      ? Text(cat.parentName!, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant))
                       : null,
-                  trailing:
-                      Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+                  trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                   onTap: () => _openCategory(context, cat),
                 );
               },
@@ -190,17 +187,16 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.category_outlined,
-                      size: 48.sp, color: scheme.onSurfaceVariant),
+                  Icon(Icons.category_outlined, size: 48.sp, color: scheme.onSurfaceVariant),
                   SizedBox(height: 12.h),
-                  Text('No categories found',
-                      style: theme.textTheme.bodyMedium),
+                  Text('No categories found', style: theme.textTheme.bodyMedium),
                 ],
               ),
             );
           }
 
-          final safeIndex = _selectedIndex.clamp(0, rootCategories.length - 1);
+          final selectedIndex = ref.watch(selectedRootCategoryIndexProvider);
+          final safeIndex = selectedIndex.clamp(0, rootCategories.length - 1);
 
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,12 +206,11 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                 selectedIndex: safeIndex,
                 onTap: (i) {
                   final cat = rootCategories[i];
-                  final hasChildren = cat.children?.isNotEmpty == true ||
-                      ref.read(subcategoriesProvider(cat.docId)).isNotEmpty;
+                  final hasChildren = cat.children?.isNotEmpty == true || ref.read(subcategoriesProvider(cat.docId)).isNotEmpty;
                   if (!hasChildren) {
                     _openCategory(context, cat);
                   } else {
-                    setState(() => _selectedIndex = i);
+                    ref.read(selectedRootCategoryIndexProvider.notifier).state = i;
                   }
                 },
               ),
@@ -268,9 +263,7 @@ class _CategoryRail extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               padding: EdgeInsets.symmetric(vertical: 8.h), // tighter
               decoration: BoxDecoration(
-                color: isSelected
-                    ? scheme.primary.withValues(alpha: 0.08)
-                    : Colors.transparent,
+                color: isSelected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
                 border: isSelected
                     ? Border(
                         left: BorderSide(
@@ -287,9 +280,7 @@ class _CategoryRail extends StatelessWidget {
                     width: 42.w,
                     height: 42.w,
                     decoration: BoxDecoration(
-                      color: isSelected
-                          ? scheme.primary.withValues(alpha: 0.10)
-                          : scheme.surfaceContainerHighest,
+                      color: isSelected ? scheme.primary.withValues(alpha: 0.10) : scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                     child: ClipRRect(
@@ -307,11 +298,8 @@ class _CategoryRail extends StatelessWidget {
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: isSelected
-                              ? scheme.primary
-                              : scheme.onSurfaceVariant,
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.w400,
+                          color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
+                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                           fontSize: 9.sp,
                           height: 1.2,
                         ),
@@ -347,57 +335,92 @@ class _ContentPanel extends ConsumerWidget {
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 4.h),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  selectedCategory.name,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
-                  ),
-                ),
-              ),
-              if (subcategories.isEmpty)
-                TextButton(
-                  onPressed: () => context.push(
-                    '/category-items/${selectedCategory.docId}',
-                    extra: selectedCategory.name,
-                  ),
-                  child: const Text('See all'),
-                ),
-            ],
+          child: Text(
+            selectedCategory.name,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurface,
+            ),
           ),
         ),
-
-        SizedBox(height: 4.h), // ✅ key fix
-
+        SizedBox(height: 4.h),
         Expanded(
-          child: GridView.builder(
-            padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 12.h),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              mainAxisSpacing: 6.h,
-              crossAxisSpacing: 6.w,
-              childAspectRatio: 0.74,
-            ),
-            itemCount: subcategories.length,
-            itemBuilder: (context, i) {
-              final sub = subcategories[i];
-              return _SubcategoryCard(
-                category: sub,
-                onTap: () => context.push(
-                  '/category-items/${selectedCategory.docId}',
-                  extra: {
-                    'categoryName': sub.name,
-                    'subcategoryId': sub.id,
+          child: subcategories.isNotEmpty
+              ? GridView.builder(
+                  padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 12.h),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 6.h,
+                    crossAxisSpacing: 6.w,
+                    childAspectRatio: 0.74,
+                  ),
+                  itemCount: subcategories.length,
+                  itemBuilder: (context, i) {
+                    final sub = subcategories[i];
+                    return _SubcategoryCard(
+                      category: sub,
+                      onTap: () => context.push(
+                        '/category-items/${selectedCategory.docId}',
+                        extra: {
+                          'categoryName': sub.name,
+                          'subcategoryId': sub.docId,
+                          'sortBy': 'Popularity',
+                        },
+                      ),
+                    );
                   },
-                ),
-              );
-            },
-          ),
+                )
+              : _CategoryProductsGrid(categoryId: selectedCategory.docId),
         ),
       ],
+    );
+  }
+}
+
+class _CategoryProductsGrid extends ConsumerWidget {
+  final String categoryId;
+  const _CategoryProductsGrid({required this.categoryId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final productsAsync = ref.watch(productsByCategoryStreamProvider(categoryId));
+
+    return productsAsync.when(
+      loading: () => const Center(child: AppLoader(size: 24)),
+      error: (e, _) => const Center(child: Text('Empty', style: TextStyle(fontSize: 10))),
+      data: (products) {
+        if (products.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.inventory_2_outlined, color: Colors.grey.shade300, size: 40.sp),
+                SizedBox(height: 8.h),
+                Text(
+                  'No products found',
+                  style: TextStyle(color: Colors.grey, fontSize: 11.sp),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return GridView.builder(
+          padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 20.h),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12.h,
+            crossAxisSpacing: 10.w,
+            childAspectRatio: 0.72,
+          ),
+          itemCount: products.length,
+          itemBuilder: (context, index) {
+            return ProductCardWidget(
+              product: products[index],
+            );
+          },
+        );
+      },
     );
   }
 }

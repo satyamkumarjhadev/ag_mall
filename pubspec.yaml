@@ -28,7 +28,7 @@ dependencies:
   url_launcher: ^6.3.2
   permission_handler: ^12.0.1
   flutter_screenutil: ^5.9.3
-  fade_shimmer: ^2.4.0
+  flutter_dotenv: ^6.0.0
   water_drop_nav_bar: ^2.2.2
   loading_animation_widget: ^1.3.0
   photo_view: ^0.15.0
@@ -40,9 +40,12 @@ dependencies:
   location: ^8.0.1
   geocoding: ^3.0.0
   flutter_native_splash: ^2.4.7
-  intl: ^0.20.2  
+  intl: ^0.20.2
+  firebase_in_app_messaging: ^0.9.0+6
+  firebase_analytics: ^12.1.2
   firebase_app_installations: ^0.4.0+6
   timezone: ^0.11.0
+  cloud_functions: ^6.2.0
   flutter_animate: ^4.5.2
   flutter_timezone: ^5.0.1
   awesome_notifications: ^0.10.1
@@ -57,13 +60,17 @@ dependencies:
   flutter_foreground_task: ^9.2.2
   razorpay_flutter: ^1.4.4
   package_info_plus: ^9.0.1
-  firebase_remote_config: ^6.5.1
+  firebase_remote_config: ^6.4.0
   pdf: ^3.11.0
   printing: ^5.13.4
-  path: ^1.9.0
   path_provider: ^2.1.5
-  file_picker: ^11.0.0
-  stepper_a: ^1.3.1
+  change_package_name: ^1.1.1
+  fade_shimmer:
+  pinput: ^6.0.2
+  file_picker: ^11.0.3
+  smart_auth:
+  share_plus:
+
 
  
 

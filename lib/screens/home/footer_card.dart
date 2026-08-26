@@ -1,9 +1,9 @@
-import 'package:ag_mall/core/constants/app_config.dart';
-import 'package:ag_mall/core/constants/asset_constants.dart';
-import 'package:ag_mall/core/routing/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
+import 'package:ag_mall/core/constants/asset_constants.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DesktopFooterCard extends StatelessWidget {
@@ -131,11 +131,40 @@ class MobileFooterCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(50.r),
-            child: Image.asset(
-              AssetConstants.appLogoCleanBg,
-              width: 100.w,
+          Container(
+            decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(20)),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 20,
+                ),
+                Image.asset(
+                  AssetConstants.appLogoCleanBg,
+                  width: 100.w,
+                ),
+                SizedBox(width: 12.h),
+                Column(
+                  children: [
+                    Text(
+                      AppConfig.appName,
+                      style: TextStyle(
+                        fontSize: 20.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      "Your trusted shopping partner",
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           SizedBox(height: 16.h),

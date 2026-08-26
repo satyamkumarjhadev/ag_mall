@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 import 'package:ag_mall/core/data_push/catalog_seed_data.dart';
@@ -7,7 +8,7 @@ class StockAlertDataPush {
   final FirebaseFirestore _firestore;
 
   StockAlertDataPush({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+      : _firestore = firestore ?? FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall');
 
   Future<void> pushStockAlerts() async {
     await clearStockAlerts();

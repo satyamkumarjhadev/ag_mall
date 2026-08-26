@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:ag_mall/utils/image_url_utils.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
 
@@ -73,16 +74,19 @@ class ImageBuilder extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        // Adding a short fade-in for premium feel
+        fadeInDuration: const Duration(milliseconds: 300),
         placeholder: (_, __) =>
             placeholder ??
             Container(
               width: width,
               height: height,
-              color: scheme.surfaceContainerHighest,
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
               child: Center(
                 child: AppLoader(
+                  size: 20,
                   strokeWidth: 2,
-                  color: scheme.primary,
+                  color: scheme.primary.withValues(alpha: 0.5),
                 ),
               ),
             ),
@@ -91,9 +95,14 @@ class ImageBuilder extends StatelessWidget {
             Container(
               width: width,
               height: height,
-              color: scheme.errorContainer,
-              child: Icon(Icons.broken_image_outlined,
-                  color: scheme.onErrorContainer),
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
+              child: Center(
+                child: Icon(
+                  Icons.image_not_supported_outlined,
+                  size: (width != null && width! < 50) ? 16.sp : 24.sp,
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
+                ),
+              ),
             ),
       );
     } else if (provider != null) {

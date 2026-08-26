@@ -123,18 +123,15 @@ class CatalogSeedData {
   static const String _faceImg =
       'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400';
 
-
 // ───────────────── VARIANTS ─────────────────
 
-
   static final List<PackVariant> variants = [
-
     // Apple iPhone
     _v(
       'iphone_128',
       'prod_iphone',
       'IPH15-128',
-      {'storage':'128GB','color':'Black'},
+      {'storage': '128GB', 'color': 'Black'},
       69999,
       79999,
       200,
@@ -146,7 +143,7 @@ class CatalogSeedData {
       'iphone_256',
       'prod_iphone',
       'IPH15-256',
-      {'storage':'256GB','color':'Blue'},
+      {'storage': '256GB', 'color': 'Blue'},
       79999,
       89999,
       200,
@@ -154,14 +151,12 @@ class CatalogSeedData {
       _iphoneImg,
     ),
 
-
-
     // Samsung Laptop
     _v(
       'laptop_8',
       'prod_laptop',
       'GALBOOK-8',
-      {'ram':'8GB','storage':'512GB'},
+      {'ram': '8GB', 'storage': '512GB'},
       54999,
       64999,
       1500,
@@ -173,7 +168,7 @@ class CatalogSeedData {
       'laptop_16',
       'prod_laptop',
       'GALBOOK-16',
-      {'ram':'16GB','storage':'1TB'},
+      {'ram': '16GB', 'storage': '1TB'},
       69999,
       79999,
       1500,
@@ -181,14 +176,12 @@ class CatalogSeedData {
       _laptopImg,
     ),
 
-
-
     // Sony Headphone
     _v(
       'sony_headphone',
       'prod_headphone',
       'SONY-WH1000',
-      {'type':'Wireless'},
+      {'type': 'Wireless'},
       8999,
       11999,
       300,
@@ -196,14 +189,12 @@ class CatalogSeedData {
       _headphoneImg,
     ),
 
-
-
     // Nike Shoes
     _v(
       'nike_42',
       'prod_shoes',
       'NIKE-42',
-      {'size':'42'},
+      {'size': '42'},
       4999,
       6999,
       800,
@@ -211,14 +202,12 @@ class CatalogSeedData {
       _shoeImg,
     ),
 
-
-
     // Samsung Watch
     _v(
       'watch_black',
       'prod_watch',
       'WATCH-BLK',
-      {'color':'Black'},
+      {'color': 'Black'},
       4999,
       6999,
       100,
@@ -226,14 +215,12 @@ class CatalogSeedData {
       _watchImg,
     ),
 
-
-
     // IKEA Chair
     _v(
       'chair_grey',
       'prod_chair',
       'IKEA-CHAIR',
-      {'color':'Grey'},
+      {'color': 'Grey'},
       7999,
       9999,
       5000,
@@ -241,180 +228,166 @@ class CatalogSeedData {
       _chairImg,
     ),
 
-
-
     // Loreal Beauty
     _v(
       'facewash',
       'prod_facewash',
       'LOR-FACE',
-      {'size':'100ml'},
+      {'size': '100ml'},
       499,
       699,
       100,
       1,
       _faceImg,
     ),
-
   ];
-
 
   // ── Products ───────────────────────────────────────────────────────────────
 
 // ───────────────── PRODUCTS ─────────────────
 
-
   static final List<ProductModel> products = [
-
-
-
 // Electronics > Mobiles > Apple
 
     _p(
-      id:'prod_iphone',
-      name:'Apple iPhone 15',
-      sku:'IPH15',
-      cat:'cat_electronics',
-      sub:'mobiles',
-      brandId:'brand_apple',
-      brandName:'Apple',
-      desc:'Latest Apple smartphone.',
-      img:_iphoneImg,
-      tags:['iphone','mobile','smartphone'],
-      opts:{
-        'storage':['128GB','256GB'],
-        'color':['Black','Blue']
-      }, categoryName: 'cat_electronics', subCategoryName: 'mobile',
+      id: 'prod_iphone',
+      name: 'Apple iPhone 15',
+      sku: 'IPH15',
+      cat: 'cat_electronics',
+      sub: 'mobiles',
+      brandId: 'brand_apple',
+      brandName: 'Apple',
+      desc: 'Latest Apple smartphone.',
+      img: _iphoneImg,
+      tags: ['iphone', 'mobile', 'smartphone'],
+      opts: {
+        'storage': ['128GB', '256GB'],
+        'color': ['Black', 'Blue']
+      },
+      categoryName: 'cat_electronics',
+      subCategoryName: 'mobile',
     ),
-
-
-
 
 // Electronics > Laptop > Samsung
 
     _p(
-      id:'prod_laptop',
-      name:'Samsung Galaxy Book',
-      sku:'GALBOOK',
-      cat:'cat_electronics',
-      sub:'laptops',
-      brandId:'brand_samsung',
-      brandName:'Samsung',
-      desc:'Premium performance laptop.',
-      img:_laptopImg,
-      tags:['laptop','computer'],
-      opts:{
-        'ram':['8GB','16GB'],
-        'storage':['512GB','1TB']
-      }, categoryName: 'electronics', subCategoryName: 'laptops',
+      id: 'prod_laptop',
+      name: 'Samsung Galaxy Book',
+      sku: 'GALBOOK',
+      cat: 'cat_electronics',
+      sub: 'laptops',
+      brandId: 'brand_samsung',
+      brandName: 'Samsung',
+      desc: 'Premium performance laptop.',
+      img: _laptopImg,
+      tags: ['laptop', 'computer'],
+      opts: {
+        'ram': ['8GB', '16GB'],
+        'storage': ['512GB', '1TB']
+      },
+      categoryName: 'electronics',
+      subCategoryName: 'laptops',
     ),
-
-
-
 
 // Electronics > Accessories > Sony
 
     _p(
-      id:'prod_headphone',
-      name:'Sony Wireless Headphone',
-      sku:'SONY-WH',
-      cat:'cat_electronics',
-      sub:'accessories',
-      brandId:'brand_sony',
-      brandName:'Sony',
-      desc:'Noise cancellation headphones.',
-      img:_headphoneImg,
-      tags:['audio','headphone'],
-      opts:{
-        'type':['Wireless']
-      }, categoryName: 'Electronics', subCategoryName: 'Accessories',
+      id: 'prod_headphone',
+      name: 'Sony Wireless Headphone',
+      sku: 'SONY-WH',
+      cat: 'cat_electronics',
+      sub: 'accessories',
+      brandId: 'brand_sony',
+      brandName: 'Sony',
+      desc: 'Noise cancellation headphones.',
+      img: _headphoneImg,
+      tags: ['audio', 'headphone'],
+      opts: {
+        'type': ['Wireless']
+      },
+      categoryName: 'Electronics',
+      subCategoryName: 'Accessories',
     ),
-
-
-
 
 // Fashion > Footwear > Nike
 
     _p(
-      id:'prod_shoes',
-      name:'Nike Air Shoes',
-      sku:'NIKE-AIR',
-      cat:'cat_fashion',
-      sub:'footwear',
-      brandId:'brand_nike',
-      brandName:'Nike',
-      desc:'Sports running shoes.',
-      img:_shoeImg,
-      tags:['shoes','fashion'],
-      opts:{
-        'size':['42']
-      }, categoryName: 'Fashion', subCategoryName: 'Footwear',
+      id: 'prod_shoes',
+      name: 'Nike Air Shoes',
+      sku: 'NIKE-AIR',
+      cat: 'cat_fashion',
+      sub: 'footwear',
+      brandId: 'brand_nike',
+      brandName: 'Nike',
+      desc: 'Sports running shoes.',
+      img: _shoeImg,
+      tags: ['shoes', 'fashion'],
+      opts: {
+        'size': ['42']
+      },
+      categoryName: 'Fashion',
+      subCategoryName: 'Footwear',
     ),
-
-
-
 
 // Electronics > Wearables > Samsung
 
     _p(
-      id:'prod_watch',
-      name:'Samsung Smart Watch',
-      sku:'SM-WATCH',
-      cat:'cat_electronics',
-      sub:'wearables',
-      brandId:'brand_samsung',
-      brandName:'Samsung',
-      desc:'Smart health watch.',
-      img:_watchImg,
-      tags:['watch','smart'],
-      opts:{
-        'color':['Black']
-      }, categoryName: 'Electronics', subCategoryName: 'Wearables',
+      id: 'prod_watch',
+      name: 'Samsung Smart Watch',
+      sku: 'SM-WATCH',
+      cat: 'cat_electronics',
+      sub: 'wearables',
+      brandId: 'brand_samsung',
+      brandName: 'Samsung',
+      desc: 'Smart health watch.',
+      img: _watchImg,
+      tags: ['watch', 'smart'],
+      opts: {
+        'color': ['Black']
+      },
+      categoryName: 'Electronics',
+      subCategoryName: 'Wearables',
     ),
-
-
-
 
 // Home > Furniture > IKEA
 
     _p(
-      id:'prod_chair',
-      name:'IKEA Office Chair',
-      sku:'IKEA-CHAIR',
-      cat:'cat_home',
-      sub:'furniture',
-      brandId:'brand_ikea',
-      brandName:'IKEA',
-      desc:'Ergonomic office chair.',
-      img:_chairImg,
-      tags:['chair','furniture'],
-      opts:{
-        'color':['Grey']
-      }, categoryName: 'Home', subCategoryName: 'Furniture',
+      id: 'prod_chair',
+      name: 'IKEA Office Chair',
+      sku: 'IKEA-CHAIR',
+      cat: 'cat_home',
+      sub: 'furniture',
+      brandId: 'brand_ikea',
+      brandName: 'IKEA',
+      desc: 'Ergonomic office chair.',
+      img: _chairImg,
+      tags: ['chair', 'furniture'],
+      opts: {
+        'color': ['Grey']
+      },
+      categoryName: 'Home',
+      subCategoryName: 'Furniture',
     ),
-
-
-
 
 // Beauty > Skincare > Loreal
 
     _p(
-      id:'prod_facewash',
-      name:'Loreal Face Wash',
-      sku:'LOR-FACE',
-      cat:'cat_beauty',
-      sub:'skincare',
-      brandId:'brand_loreal',
-      brandName:'L’Oreal',
-      desc:'Daily skincare cleanser.',
-      img:_faceImg,
-      tags:['beauty','skincare'],
-      opts:{
-        'size':['100ml']
-      }, categoryName: 'Beauty', subCategoryName: 'Skincare',
+      id: 'prod_facewash',
+      name: 'Loreal Face Wash',
+      sku: 'LOR-FACE',
+      cat: 'cat_beauty',
+      sub: 'skincare',
+      brandId: 'brand_loreal',
+      brandName: 'L’Oreal',
+      desc: 'Daily skincare cleanser.',
+      img: _faceImg,
+      tags: ['beauty', 'skincare'],
+      opts: {
+        'size': ['100ml']
+      },
+      categoryName: 'Beauty',
+      subCategoryName: 'Skincare',
     ),
-
-
   ];
 
   // ── Builders & Helpers ────────────────────────────────────────────────────
@@ -446,7 +419,7 @@ class CatalogSeedData {
         ],
         moq: moq,
         isActive: true,
-        inventory:   null,
+        inventory: null,
         packSize: 1,
         stock: 100,
         minStockAlert: 10,
@@ -488,10 +461,13 @@ class CatalogSeedData {
         tags: tags,
         specifications: const {'Shelf Life': '6 Months', 'Origin': 'India'},
         selectableOptions: opts,
-        variantIds: variants.where((v) => v.productId == id).map((v) => v.id).toList(),
+        variantIds:
+            variants.where((v) => v.productId == id).map((v) => v.id).toList(),
         packVariants: const [],
         createdAt: _now,
-        updatedAt: _now, categoryName: categoryName, subCategoryName: subCategoryName,
+        updatedAt: _now,
+        categoryName: categoryName,
+        subCategoryName: subCategoryName,
       );
 
   static final List<Inventory> inventories = [
@@ -519,12 +495,6 @@ class CatalogSeedData {
       updatedAt: _now,
     );
   }
-
-
-
-
-
-
 
   static Warehouse _w({
     required String id,

@@ -197,15 +197,15 @@ class HorizontalProductStripState
             // ── Product cards ────────────────────────────────────
             if (state.isLoading && products.isEmpty)
               SizedBox(
-                height: 240.h,
+                height: ProductCardWidget.gridHeight + 10.h,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: 12.w),
                   itemCount: 4,
                   separatorBuilder: (_, __) => SizedBox(width: 10.w),
                   itemBuilder: (context, index) => AppShimmer.productSkeleton(
-                    width: 155.w,
-                    height: 240.h,
+                    width: ProductCardWidget.gridWidth,
+                    height: ProductCardWidget.gridHeight,
                   ),
                 ),
               )
@@ -222,14 +222,14 @@ class HorizontalProductStripState
               )
             else
               SizedBox(
-                height: 240.h,
+                height: ProductCardWidget.gridHeight + 10.h,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: 12.w),
                   itemCount: products.length,
                   separatorBuilder: (_, __) => SizedBox(width: 10.w),
                   itemBuilder: (context, index) => SizedBox(
-                    width: 155.w,
+                    width: ProductCardWidget.gridWidth,
                     child: ProductCardWidget(product: products[index]),
                   ),
                 ),

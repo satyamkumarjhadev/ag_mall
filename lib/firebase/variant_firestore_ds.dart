@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 import 'package:ag_mall/models/inventory_model.dart';
 import 'package:ag_mall/models/pack_variant_model.dart';
@@ -41,9 +42,16 @@ abstract class VariantFirestoreDs {
 }
 
 class VariantFirestoreDsImpl implements VariantFirestoreDs {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseFirestore _firestore;
   final String _collection = Collections.variants;
   final String _inventoryCollection = Collections.inventories;
+
+  VariantFirestoreDsImpl({FirebaseFirestore? firestore})
+      : _firestore = firestore ??
+            FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId: 'ag-mall',
+            );
 
   CollectionReference get _variantCollection =>
       _firestore.collection(_collection);

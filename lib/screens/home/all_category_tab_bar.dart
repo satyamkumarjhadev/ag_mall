@@ -1,33 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:ag_mall/models/category_model.dart';
 import 'package:ag_mall/widgets/Product_Card_Widget.dart';
-import 'package:ag_mall/models/delivery_model.dart';
-import 'package:ag_mall/core/routing/app_router.dart';
-import 'package:ag_mall/core/routing/app_routes.dart';
-import 'package:ag_mall/utils/locationProviders.dart' as loc;
-import 'package:ag_mall/widgets/SlidersWidget.dart';
-import 'package:ag_mall/widgets/app_loader.dart';
-import 'package:ag_mall/notifiers/coupon_notifier.dart';
-import 'package:ag_mall/models/coupon_model.dart';
-import 'package:ag_mall/notifiers/story_notifier.dart';
-import 'package:ag_mall/models/story_item_model.dart';
-import 'package:ag_mall/notifiers/brand_notifier.dart';
-import 'package:ag_mall/models/brand_model.dart';
-import 'package:ag_mall/notifiers/flash_sale_notifier.dart';
-import 'package:ag_mall/notifiers/buy_again_notifier.dart';
-import 'package:ag_mall/notifiers/order_notifier.dart';
-import 'package:ag_mall/notifiers/user_notifier.dart';
 import 'package:ag_mall/widgets/image_builder.dart';
+import 'package:ag_mall/notifiers/category_notifier.dart';
+import 'package:ag_mall/screens/navigation/NavigationButton.dart';
+
+import '../../core/routing/app_routes.dart';
 
 class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
+  final WidgetRef ref;
   final List<CategoryModel> rootCategories;
   final bool isLoading;
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
 
   const CategoryTabBarDelegate({
+    required this.ref,
     required this.rootCategories,
     required this.isLoading,
     required this.selectedIndex,
@@ -35,30 +28,27 @@ class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  double get minExtent => 100;
+  double get minExtent => 100.h;
 
   @override
-  double get maxExtent => 100;
+  double get maxExtent => 100.h;
 
   @override
   bool shouldRebuild(CategoryTabBarDelegate old) =>
-      old.selectedIndex != selectedIndex ||
-      old.rootCategories.length != rootCategories.length ||
-      old.isLoading != isLoading;
+      old.selectedIndex != selectedIndex || old.rootCategories.length != rootCategories.length || old.isLoading != isLoading;
 
   @override
-  Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      height: 100,
+      height: 100.h,
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: overlapsContent
             ? [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
+                  blurRadius: 6.r,
+                  offset: Offset(0, 3.h),
                 ),
               ]
             : null,
@@ -67,51 +57,58 @@ class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
           ? _buildLoadingTabs()
           : ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              // +1 for the "All" tab
-              itemCount: rootCategories.length + 1,
+              padding: EdgeInsets.symmetric(horizontal: 6.w),
+              itemCount: rootCategories.length,
               itemBuilder: (context, index) {
                 final isSelected = index == selectedIndex;
+                final category = rootCategories[index];
                 return GestureDetector(
-                  onTap: () => onTabSelected(index),
+                  onTap: () {
+                    onTabSelected(index);
+                    context.push(
+                      '/category-items/${category.docId}',
+                      extra: {
+                        'categoryName': category.name,
+                        'sortBy': 'Popularity',
+                      },
+                    );
+                  },
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: EdgeInsets.symmetric(horizontal: 10.w),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         // Icon / image
-                        if (index == 0)
-                          _AllTabIcon(isSelected: isSelected)
-                        else
-                          _CategoryTabIcon(
-                            category: rootCategories[index - 1],
-                            isSelected: isSelected,
-                          ),
-                        const SizedBox(height: 3),
+                        _CategoryTabIcon(
+                          category: category,
+                          isSelected: isSelected,
+                        ),
+                        SizedBox(height: 6.h),
                         // Label
                         Text(
-                          index == 0
-                              ? 'All'
-                              : _shortName(rootCategories[index - 1].name),
+                          _shortName(category.name),
                           style: TextStyle(
-                            fontSize: 12,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w400,
-                            color: isSelected
-                                ? AppColors.brandSeed
-                                : AppColors.grey600,
+                            fontSize: 11.sp,
+                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                            color: isSelected ? AppColors.brandSeed : AppColors.textSecondary,
+                            letterSpacing: -0.2,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 4.h),
                         // Animated underline
                         AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: isSelected ? 22 : 0,
-                          height: 2.5,
+                          duration: const Duration(milliseconds: 250),
+                          width: isSelected ? 24.w : 0,
+                          height: 3.h,
                           decoration: BoxDecoration(
-                            color: AppColors.brandSeed,
-                            borderRadius: BorderRadius.circular(2),
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.brandSeed,
+                                AppColors.brandSeed.withValues(alpha: 0.6),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(10.r),
                           ),
                         ),
                       ],
@@ -126,15 +123,15 @@ class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
   Widget _buildLoadingTabs() {
     return ListView.builder(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 12.h),
       itemCount: 6,
       itemBuilder: (_, __) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        padding: EdgeInsets.symmetric(horizontal: 10.w),
         child: Container(
-          width: 40,
+          width: 40.w,
           decoration: BoxDecoration(
             color: AppColors.shimmerBase,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(8.r),
           ),
         ),
       ),
@@ -149,27 +146,6 @@ class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
-class _AllTabIcon extends StatelessWidget {
-  final bool isSelected;
-  const _AllTabIcon({required this.isSelected});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: isSelected ? AppColors.brandSeed : Colors.transparent,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        Icons.shopping_basket,
-        size: 22,
-        color: isSelected ? Colors.white : AppColors.grey600,
-      ),
-    );
-  }
-}
-
 class _CategoryTabIcon extends StatelessWidget {
   final CategoryModel category;
   final bool isSelected;
@@ -178,28 +154,21 @@ class _CategoryTabIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 52,
-      height: 52,
+      width: 52.w,
+      height: 52.w, // Fixed: use w for height of a circle too or just keep it square
       decoration: BoxDecoration(
-        color: isSelected
-            ? AppColors.brandSeed.withValues(alpha: 0.1)
-            : AppColors.grey100,
+        color: isSelected ? AppColors.brandSeed.withValues(alpha: 0.1) : AppColors.grey100,
         shape: BoxShape.circle,
-        border: isSelected
-            ? Border.all(color: AppColors.brandSeed, width: 1.5)
-            : null,
+        border: isSelected ? Border.all(color: AppColors.brandSeed, width: 1.5.w) : null,
       ),
       clipBehavior: Clip.antiAlias,
       child: category.imageUrl != null
           ? ImageBuilder(
               url: category.imageUrl,
               fit: BoxFit.cover,
-              errorWidget: Icon(Icons.category_outlined,
-                  size: 20, color: AppColors.grey500),
+              errorWidget: Icon(Icons.category_outlined, size: 20.sp, color: AppColors.grey500),
             )
-          : Icon(Icons.category_outlined,
-              size: 20,
-              color: isSelected ? AppColors.brandSeed : AppColors.grey500),
+          : Icon(Icons.category_outlined, size: 20.sp, color: isSelected ? AppColors.brandSeed : AppColors.grey500),
     );
   }
 }

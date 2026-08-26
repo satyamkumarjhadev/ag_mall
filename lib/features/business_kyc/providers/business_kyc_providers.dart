@@ -1,11 +1,18 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
-import 'package:ag_mall/features/business_kyc/models/business_kyc_model.dart';
-import 'package:ag_mall/generics/generic_firestore.dart';
+
+import '../../../core/constants/app_constants.dart';
+import '../../../generics/generic_firestore.dart';
+import '../models/business_kyc_model.dart';
 
 final businessKycRepositoryProvider =
     Provider<FirestoreRepository<BusinessKycModel>>(
   (ref) => FirestoreRepository<BusinessKycModel>(
+    firestore: FirebaseFirestore.instanceFor(
+      app: Firebase.app(),
+      databaseId: 'ag-mall',
+    ),
     collectionPath: AppCollections.businessKyc,
     fromFirestore: (doc) => BusinessKycModel.fromMap(
         doc.data() as Map<String, dynamic>

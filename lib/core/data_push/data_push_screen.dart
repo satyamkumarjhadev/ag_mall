@@ -1,3 +1,4 @@
+import 'package:ag_mall/core/data_push/settings_data_push.dart';
 import 'package:fade_shimmer/fade_shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:ag_mall/core/data_push/brand_data_push.dart';
@@ -9,6 +10,7 @@ import 'package:ag_mall/core/data_push/pushandcleardata.dart';
 import 'package:ag_mall/core/data_push/slider_data_push.dart';
 import 'package:ag_mall/core/data_push/stock_alert_data_push.dart';
 import 'package:ag_mall/core/data_push/warehouse_data_push.dart';
+import 'package:go_router/go_router.dart';
 
 class DataPushScreen extends StatefulWidget {
   const DataPushScreen({super.key});
@@ -89,6 +91,10 @@ class _DataPushScreenState extends State<DataPushScreen> {
         _log('Pushing stock alerts...');
         await StockAlertDataPush().pushStockAlerts();
         _log('Stock alerts done', type: _LogType.success);
+
+        _log('Pushing order settings...');
+        await SettingsDataPush().seedOrderSettings();
+        _log('Order settings done', type: _LogType.success);
       });
 
   Future<void> _clearAll() => _runWithGuard(() async {
@@ -214,6 +220,15 @@ class _DataPushScreenState extends State<DataPushScreen> {
                           _log('Pushing coupons...');
                           await CouponDataPush().pushCoupons();
                         }),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _SectionButton(
+                        label: 'Settings',
+                        icon: Icons.settings_applications_outlined,
+                        disabled: _isRunning,
+                        onTap: () => context.push('/admin-order-settings'),
                       ),
                     ),
                   ],

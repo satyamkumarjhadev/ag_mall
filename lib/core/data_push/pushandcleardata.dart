@@ -6,7 +6,7 @@ import 'package:ag_mall/core/data_push/coupon_data_push.dart';
 import 'package:ag_mall/core/data_push/inventory_data_push.dart';
 import 'package:ag_mall/core/data_push/product_data_push.dart';
 import 'package:ag_mall/core/data_push/slider_data_push.dart';
-import 'package:ag_mall/core/data_push/stock_alert_data_push.dart'; 
+import 'package:ag_mall/core/data_push/stock_alert_data_push.dart';
 import 'package:ag_mall/core/data_push/warehouse_data_push.dart';
 
 class Pushandcleardata {
@@ -43,8 +43,6 @@ class Pushandcleardata {
       await SliderDataPush().pushData();
 
       debugPrint('[9/9] Pushing wallet data...');
-
-     
 
       debugPrint('=== Full data push completed successfully ===');
     } catch (e, st) {

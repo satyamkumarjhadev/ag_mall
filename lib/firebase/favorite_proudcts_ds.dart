@@ -1,10 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 
 class FavoriteProductsDataSource {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseFirestore _firestore;
   final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  FavoriteProductsDataSource({FirebaseFirestore? firestore})
+      : _firestore = firestore ??
+            FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId: 'ag-mall',
+            );
 
   String? get _uid => _auth.currentUser?.uid;
 

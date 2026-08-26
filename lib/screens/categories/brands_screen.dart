@@ -39,8 +39,7 @@ class _BrandsScreenState extends ConsumerState<BrandsScreen> {
           elevation: 0,
           leading: IconButton(
             onPressed: () => context.pop(),
-            icon: Icon(Icons.arrow_back_ios_new_rounded,
-                color: theme.primaryColor),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, color: theme.primaryColor),
           ),
           backgroundColor: scheme.surface,
           foregroundColor: scheme.onSurface,
@@ -75,8 +74,7 @@ class _BrandsScreenState extends ConsumerState<BrandsScreen> {
             child: brands.when(
               loading: () => const Center(child: AppLoader()),
               error: (error, stackTrace) {
-                if (kDebugMode == true)
-                  debugPrint('BrandsScreen error: $error');
+                if (kDebugMode == true) debugPrint('BrandsScreen error: $error');
                 return Center(
                   child: Text(
                     'Something went wrong',
@@ -85,37 +83,30 @@ class _BrandsScreenState extends ConsumerState<BrandsScreen> {
                 );
               },
               data: (data) {
-                final filteredBrands = data
-                    .where((brand) => brand.name
-                        .toLowerCase()
-                        .contains(_searchQuery.toLowerCase()))
-                    .toList();
+                final filteredBrands = data.where((brand) => brand.name.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
 
                 if (filteredBrands.isEmpty) {
                   return Center(
                     child: Text(
-                      _searchQuery.isEmpty
-                          ? 'No brands found'
-                          : 'No results for "$_searchQuery"',
+                      _searchQuery.isEmpty ? 'No brands found' : 'No results for "$_searchQuery"',
                       style: theme.textTheme.bodyMedium,
                     ),
                   );
                 }
 
                 return GridView.builder(
-                  padding: const EdgeInsets.all(14),
+                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
                   itemCount: filteredBrands.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 14,
-                    crossAxisSpacing: 14,
-                    childAspectRatio: 0.72,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 16.h,
+                    crossAxisSpacing: 12.w,
+                    childAspectRatio: 0.75,
                   ),
                   itemBuilder: (context, index) {
                     final brand = filteredBrands[index];
 
                     return InkWell(
-                      borderRadius: BorderRadius.circular(16),
                       onTap: () {
                         context.push(
                           AppRoutes.categoryItemsPath('all'),
@@ -126,88 +117,37 @@ class _BrandsScreenState extends ConsumerState<BrandsScreen> {
                           },
                         );
                       },
-                      child: Stack(
+                      child: Column(
                         children: [
-                          /// 🔹 Card
-                          Container(
-                            decoration: BoxDecoration(
-                              color: scheme.surface,
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: scheme.shadow.withOpacity(0.08),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                /// 🔹 Image
-                                Expanded(
-                                  child: ClipRRect(
-                                    borderRadius: const BorderRadius.vertical(
-                                      top: Radius.circular(16),
-                                    ),
-                                    child: Stack(
-                                      children: [
-                                        Positioned.fill(
-                                          child: brand.logoUrl != null &&
-                                                  brand.logoUrl!
-                                                      .trim()
-                                                      .isNotEmpty &&
-                                                  brand.logoUrl!
-                                                      .startsWith('http')
-                                              ? Image.network(
-                                                  brand.logoUrl!,
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (_, __, ___) =>
-                                                      _imageFallback(scheme),
-                                                )
-                                              : _imageFallback(scheme),
-                                        ),
-                                        Positioned.fill(
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              gradient: LinearGradient(
-                                                begin: Alignment.topCenter,
-                                                end: Alignment.bottomCenter,
-                                                colors: [
-                                                  AppColors.transparentColor,
-                                                  scheme.scrim
-                                                      .withOpacity(0.45),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Text(
-                                    brand.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style:
-                                        theme.textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: scheme.onSurface,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          AspectRatio(
+                            aspectRatio: 1,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                                borderRadius: BorderRadius.circular(16.r),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16.r),
+                                child: brand.logoUrl != null && brand.logoUrl!.trim().isNotEmpty && brand.logoUrl!.startsWith('http')
+                                    ? Image.network(
+                                        brand.logoUrl!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => _imageFallback(scheme),
+                                      )
+                                    : _imageFallback(scheme),
+                              ),
                             ),
                           ),
-                          Positioned(
-                            top: 12,
-                            right: 12,
-                            child: _statusChip(
-                              context,
-                              isActive: brand.isActive,
+                          SizedBox(height: 6.h),
+                          Text(
+                            brand.name,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: scheme.onSurface,
+                              height: 1.2,
                             ),
                           ),
                         ],
@@ -219,30 +159,6 @@ class _BrandsScreenState extends ConsumerState<BrandsScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  /// 🔹 Status chip (theme-based)
-  Widget _statusChip(BuildContext context, {required bool isActive}) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    final bgColor = isActive ? scheme.primary : scheme.error;
-    final fgColor = isActive ? scheme.onPrimary : scheme.onError;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        isActive ? 'Available' : 'Unavailable',
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: fgColor,
-          fontWeight: FontWeight.w600,
-        ),
       ),
     );
   }

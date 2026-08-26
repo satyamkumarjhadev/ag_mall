@@ -1,39 +1,33 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:ag_mall/models/admin_settings_model.dart';
+import 'package:ag_mall/notifiers/admin_settings_notifier.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/core/constants/app_status.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
 import 'package:ag_mall/features/invoicePdfService/InvoicePdfService.dart';
-import 'package:ag_mall/models/warehouse_model.dart';
-import 'package:ag_mall/notifiers/user_notifier.dart';
-import 'package:ag_mall/screens/cart/repeat_schedule_card.dart';
-
 import 'package:ag_mall/models/address_model.dart';
 import 'package:ag_mall/models/coupon_model.dart';
 import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/models/order_summary_args.dart';
 import 'package:ag_mall/models/pack_variant_model.dart';
 import 'package:ag_mall/models/product_model.dart';
+import 'package:ag_mall/models/warehouse_model.dart';
 import 'package:ag_mall/notifiers/cart_notifier.dart';
 import 'package:ag_mall/notifiers/coupon_notifier.dart';
 import 'package:ag_mall/notifiers/order_notifier.dart';
-import 'package:ag_mall/notifiers/subscription_notifier.dart';
-import 'package:ag_mall/models/subscription_model.dart';
-import 'package:ag_mall/models/order_summary_args.dart';
 import 'package:ag_mall/notifiers/product_notifier.dart';
 import 'package:ag_mall/notifiers/warehouse_notifier.dart';
+import 'package:ag_mall/screens/cart/repeat_schedule_card.dart';
+import 'package:ag_mall/services/razorpay_helper.dart';
 import 'package:ag_mall/services/whatsapp_api_service.dart';
-import 'package:ag_mall/services/warehouse_service.dart';
-import 'package:ag_mall/utils/locationProviders.dart';
-import 'package:ag_mall/widgets/Product_Card_Widget.dart';
-import 'package:ag_mall/widgets/image_builder.dart';
-import 'package:tuple/tuple.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/image_builder.dart';
 
 import '../../utils/location_base_classes/location_utils.dart';
 
@@ -52,8 +46,7 @@ class _DeliveryCalc {
     required this.extraKm,
   });
 
-  static const unknown =
-      _DeliveryCalc(charge: 0, distanceKm: 0, model: 'Unknown', extraKm: 0);
+  static const unknown = _DeliveryCalc(charge: 0, distanceKm: 0, model: 'Unknown', extraKm: 0);
 }
 
 // ─── charge computation ────────────────────────────────────────────────────────
@@ -65,11 +58,13 @@ class _OrderCharges {
   final double couponDiscount;
   final double deliveryFee;
   final bool deliveryFree;
-  final double handlingFee;
   final double platformFee;
+  final double extraOrderCharge;
   final double gstAmount;
+  final double codCharge;
   final double gatewayFee;
   final double total;
+  final int pointsEarned;
 
   const _OrderCharges({
     required this.totalMrp,
@@ -78,11 +73,13 @@ class _OrderCharges {
     required this.couponDiscount,
     required this.deliveryFee,
     required this.deliveryFree,
-    required this.handlingFee,
     required this.platformFee,
+    required this.extraOrderCharge,
     required this.gstAmount,
+    required this.codCharge,
     required this.gatewayFee,
     required this.total,
+    required this.pointsEarned,
   });
 
   static _OrderCharges compute({
@@ -93,37 +90,48 @@ class _OrderCharges {
     required DeliveryChargeProfile deliveryConfig,
     required WarehouseTaxConfig taxConfig,
     required String paymentMethod,
+    required OrderSettingsModel adminSettings,
   }) {
-    final mrpDiscount =
-        (totalMrp - totalSellingPrice).clamp(0.0, double.infinity);
-    final deliveryFree = deliveryConfig.freeDeliveryThreshold > 0 &&
-        totalSellingPrice >= deliveryConfig.freeDeliveryThreshold;
-    final deliveryFee = deliveryFree ? 0.0 : delivery.charge;
+    final mrpDiscount = (totalMrp - totalSellingPrice).clamp(0.0, double.infinity);
+    final deliveryFree = true; // Set to true as delivery fee is now disabled
+    final deliveryFee = 0.0; // Delivery fee is disabled
 
     // Subtotal after coupon discount
-    final netProductAmount =
-        (totalSellingPrice - couponSavings).clamp(0.0, double.infinity);
+    final netProductAmount = (totalSellingPrice - couponSavings).clamp(0.0, double.infinity);
 
-    // Intermediate total before tax
-    final taxableAmount = netProductAmount +
-        deliveryFee +
-        taxConfig.handlingCharge +
-        taxConfig.platformCharge;
+    // Platform Fee from Admin Settings
+    final platformFee =
+        adminSettings.platformCharge * 100; // Assuming input is in Rupees, convert to Subunits if needed, but model uses double.
+    // In this app, prices seem to be handled as subunits (e.g. 500.0 for ₹5.00).
+    // Let's assume adminSettings fields are in Rupees and convert.
+    final platformFeeSubunits = adminSettings.platformCharge * 100;
 
-    // GST on the entire taxable amount
-    final gstAmount = taxConfig.gstPercentage > 0
-        ? taxableAmount * taxConfig.gstPercentage / 100
-        : 0.0;
+    // GST Calculation from Admin Settings
+    final gstAmount = (netProductAmount * adminSettings.gstPercentage) / 100;
 
-    // Subtotal including GST
-    final subtotalWithTax = taxableAmount + gstAmount;
+    // COD Charge from Admin Settings
+    final codCharge = (paymentMethod == PaymentMethod.cod && adminSettings.isCodChargeEnabled) ? adminSettings.codChargeAmount * 100 : 0.0;
 
-    // Gateway fee as percentage of subtotalWithTax
-    final gatewayFee = paymentMethod != PaymentMethod.cod
-        ? subtotalWithTax * taxConfig.paymentGatewayChargePercentage / 100
-        : 0.0;
+    // Extra Order Charge logic
+    final double extraOrderCharge;
+    if (totalSellingPrice > 200000) {
+      extraOrderCharge = 2000.0;
+    } else if (totalSellingPrice > 100000) {
+      extraOrderCharge = 1000.0;
+    } else {
+      extraOrderCharge = 0.0;
+    }
 
-    final total = (subtotalWithTax + gatewayFee).clamp(0.0, double.infinity);
+    // Intermediate total before gateway fee
+    final baseTotal = netProductAmount + deliveryFee + platformFeeSubunits + extraOrderCharge + gstAmount + codCharge;
+
+    // Gateway fee as percentage of total
+    final gatewayFee = paymentMethod != PaymentMethod.cod ? baseTotal * taxConfig.paymentGatewayChargePercentage / 100 : 0.0;
+
+    final total = (baseTotal + gatewayFee).clamp(0.0, double.infinity);
+
+    // Points calculation
+    final pointsEarned = (AppConfig.getCleanPrice(total) * adminSettings.pointsPerRupee).floor();
 
     return _OrderCharges(
       totalMrp: totalMrp,
@@ -132,11 +140,13 @@ class _OrderCharges {
       couponDiscount: couponSavings,
       deliveryFee: deliveryFee,
       deliveryFree: deliveryFree,
-      handlingFee: taxConfig.handlingCharge,
-      platformFee: taxConfig.platformCharge,
+      platformFee: platformFeeSubunits,
+      extraOrderCharge: extraOrderCharge,
       gstAmount: gstAmount,
+      codCharge: codCharge,
       gatewayFee: gatewayFee,
       total: total,
+      pointsEarned: pointsEarned,
     );
   }
 }
@@ -148,11 +158,8 @@ class _PaymentOption {
   final String label;
   final String subtitle;
   final IconData icon;
-  const _PaymentOption(
-      {required this.id,
-      required this.label,
-      required this.subtitle,
-      required this.icon});
+
+  const _PaymentOption({required this.id, required this.label, required this.subtitle, required this.icon});
 }
 
 const _kPaymentMethods = [
@@ -162,18 +169,19 @@ const _kPaymentMethods = [
     subtitle: 'Pay when your order arrives',
     icon: Icons.payments_outlined,
   ),
-  // _PaymentOption(
-  //   id: PaymentMethod.online,
-  //   label: 'Online Payment',
-  //   subtitle: 'UPI · Cards · Net Banking',
-  //   icon: Icons.account_balance_wallet_outlined,
-  // ),
+  _PaymentOption(
+    id: PaymentMethod.online,
+    label: 'Online Payment',
+    subtitle: 'UPI · Cards · Net Banking',
+    icon: Icons.account_balance_wallet_outlined,
+  ),
 ];
 
 // ─── screen ────────────────────────────────────────────────────────────────────
 
 class OrderSummaryScreen extends ConsumerStatefulWidget {
   final OrderSummaryArgs orderSummaryArgs;
+
   const OrderSummaryScreen({super.key, required this.orderSummaryArgs});
 
   @override
@@ -185,10 +193,13 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
   bool _isSubscriptionPayment = false;
   bool _isConfigErrorDialogVisible = false;
   String _selectedPaymentMethod = PaymentMethod.cod;
-  // OrderModel? _pendingOnlineOrder;
+
+  OrderModel? _pendingOnlineOrder;
+  List<dynamic>? _itemsToClear; // Store items to remove from cart after payment
   final _upiController = TextEditingController();
   final _couponController = TextEditingController();
-  // RazorPayHelper? _razorPay;
+
+  RazorPayHelper? _razorPay;
 
   _DeliveryCalc _deliveryCalc = _DeliveryCalc.unknown;
   bool _calculatingDelivery = true;
@@ -197,50 +208,60 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _initDeliveryCharge());
-    // _razorPay = RazorPayHelper(
-    //   onSuccess: (pId, oId, sig) => _handlePaymentSuccess(),
-    //   onError: (err) => _handlePaymentError(err),
-    //   onExternalWallet: (_) {},
-    // );
+    _razorPay = RazorPayHelper(
+      onSuccess: (pId, oId, sig) => _handlePaymentSuccess(),
+      onError: (err) => _handlePaymentError(err),
+      onExternalWallet: (_) {},
+    );
   }
 
   @override
   void dispose() {
     _upiController.dispose();
     _couponController.dispose();
-    // _razorPay?.dispose();
+    _razorPay?.dispose();
     super.dispose();
   }
 
-  // Future<void> _handlePaymentSuccess() async {
-  //   if (!mounted) return;
-  //   final pendingOrder = _pendingOnlineOrder;
+  Future<void> _handlePaymentSuccess() async {
+    if (!mounted) return;
+    final pendingOrder = _pendingOnlineOrder;
 
-  //   if (pendingOrder?.id != null) {
-  //     try {
-  //       await ref.read(orderRepositoryProvider).updateOrder(
-  //             pendingOrder!.id!,
-  //             pendingOrder.copyWith(paymentStatus: PaymentStatus.paid),
-  //           );
-  //     } catch (e) {
-  //       if (kDebugMode) debugPrint('Failed to update payment status: $e');
-  //     }
-  //   }
+    if (pendingOrder?.id != null) {
+      try {
+        await ref.read(orderRepositoryProvider).updateOrder(
+              pendingOrder!.id!,
+              pendingOrder.copyWith(paymentStatus: PaymentStatus.paid),
+            );
+      } catch (e) {
+        if (kDebugMode) debugPrint('Failed to update payment status: $e');
+      }
+    }
 
-  //   _pendingOnlineOrder = null;
-  //   _clearCartAndNavigate();
-  // }
+    await _performCartCleanup();
+    _pendingOnlineOrder = null;
+    _clearCartAndNavigate();
+  }
 
-  // void _handlePaymentError(String error) {
-  //   if (!mounted) return;
-  //   setState(() => _isPlacingOrder = false);
-  //   ScaffoldMessenger.of(context)
-  //       .showSnackBar(SnackBar(content: Text("Payment failed: $error")));
-  // }
+  Future<void> _performCartCleanup() async {
+    if (_itemsToClear == null) return;
+    final cartNotifier = ref.read(cartProvider.notifier);
+    for (var item in _itemsToClear!) {
+      try {
+        await cartNotifier.removeFromCart(item);
+      } catch (_) {}
+    }
+    _itemsToClear = null;
+  }
+
+  void _handlePaymentError(String error) {
+    if (!mounted) return;
+    setState(() => _isPlacingOrder = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Payment failed: $error")));
+  }
 
   void _clearCartAndNavigate() {
-    ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Order placed successfully!")));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Order placed successfully!")));
     context.go(AppRoutes.home);
   }
 
@@ -280,20 +301,17 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       ref.read(removeCouponProvider)();
       return;
     }
-    final coupon = coupons.firstWhere((c) => c.code == code,
-        orElse: () => CouponModel.empty());
+    final coupon = coupons.firstWhere((c) => c.code == code, orElse: () => CouponModel.empty());
     if (coupon.code.isEmpty) return;
     final reason = coupon.rejectReason(cartTotal, 0);
     if (reason == null) {
       ref.read(appliedCouponProvider.notifier).apply(coupon);
     } else {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(reason)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(reason)));
     }
   }
 
-  Warehouse? _resolveWarehouse(
-      List<Warehouse> warehouses, String? warehouseId) {
+  Warehouse? _resolveWarehouse(List<Warehouse> warehouses, String? warehouseId) {
     if (warehouses.isEmpty) return null;
     for (final warehouse in warehouses) {
       if (warehouse.id == warehouseId) return warehouse;
@@ -306,37 +324,10 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     DeliveryType deliveryType,
   ) async {
     final address = widget.orderSummaryArgs.deliveryAddress.address;
-    final userLatLng = LatLng(address.latitude, address.longitude);
-    final config = warehouse.deliveryProfileFor(deliveryType);
 
     if ((warehouse.id ?? '').isEmpty) {
-      return _DeliveryCalc(
-          charge: config.baseDeliveryCharge,
-          distanceKm: 0,
-          model: 'Base rate',
-          extraKm: 0);
+      return const _DeliveryCalc(charge: 1700.0, distanceKm: 0, model: 'Distance-based', extraKm: 0);
     }
-
-    final warehouseLatLng = LatLng(warehouse.latitude, warehouse.longitude);
-
-    // // Add a timeout to prevent being stuck if the distance provider hangs
-    // final distanceMeters = await ref
-    //     .read(roadDistanceBetweenCoordinatesProvider(
-    //             Tuple2(userLatLng, warehouseLatLng))
-    //         .future)
-    //     .timeout(const Duration(seconds: 10), onTimeout: () => showDialog(context: context, builder: (context) {
-    //       return AlertDialog(
-    //         title: Text("Timeout"),
-    //       );
-    //     },)
-    // );
-    //
-    //
-    //
-    //
-    //
-    // final distanceKm = (distanceMeters !) / 1000;
-
 
     final distanceKm = await LocationUtils.distanceInKm(
       warehouse.latitude,
@@ -345,22 +336,22 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       address.longitude,
     );
 
-
-    if (config.fixedDeliveryChargeForKm > 0 &&
-        distanceKm! <= config.fixedDeliveryChargeForKm) {
-      return _DeliveryCalc(
-          charge: config.fixedDeliveryCharge,
-          distanceKm: distanceKm,
-          model: 'Fixed',
-          extraKm: 0);
+    final dist = distanceKm ?? 0.0;
+    final double charge;
+    if (dist <= 3.0) {
+      charge = 1700.0;
+    } else if (dist <= 6.0) {
+      charge = 3400.0;
     } else {
-      return _DeliveryCalc(
-          charge: config.baseDeliveryCharge +
-              (distanceKm! * config.deliveryChargePerKm),
-          distanceKm: distanceKm,
-          model: 'Distance-based',
-          extraKm: 0);
+      charge = 5100.0;
     }
+
+    return _DeliveryCalc(
+      charge: charge,
+      distanceKm: dist,
+      model: 'Distance-based',
+      extraKm: 0,
+    );
   }
 
   void _showConfigErrorDialog([String? message]) {
@@ -375,8 +366,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
           title: const Text("Configuration Error"),
-          content: Text(message ??
-              "Unable to fetch tax and delivery settings. Please try again later or contact support."),
+          content: Text(message ?? "Unable to fetch tax and delivery settings. Please try again later or contact support."),
           actions: [
             TextButton(
               onPressed: () {
@@ -409,8 +399,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       }
     } catch (e) {
       debugPrint("Delivery calculation error: $e");
-      _showConfigErrorDialog(
-          "Failed to calculate delivery distance. Please check your internet.");
+      _showConfigErrorDialog("Failed to calculate delivery distance. Please check your internet.");
     } finally {
       if (mounted) {
         setState(() => _calculatingDelivery = false);
@@ -441,9 +430,8 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     final products = widget.orderSummaryArgs.products;
     final cartAsync = ref.watch(cartProvider);
     final appliedCoupon = ref.watch(appliedCouponProvider);
-    final availableCoupons = ref
-        .watch(couponsStreamProvider)
-        .maybeWhen(data: (c) => c, orElse: () => <CouponModel>[]);
+    final availableCoupons = ref.watch(couponsStreamProvider).maybeWhen(data: (c) => c, orElse: () => <CouponModel>[]);
+    final adminSettingsAsync = ref.watch(adminSettingsProvider);
 
     ref.listen<AsyncValue<List<Warehouse>>>(warehouseProvider, (prev, next) {
       if (next.hasError) {
@@ -451,21 +439,18 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
         _showConfigErrorDialog("System configuration could not be loaded.");
       }
       next.whenData((warehouses) {
-        final warehouse =
-            _resolveWarehouse(warehouses, widget.orderSummaryArgs.warehouseId);
+        final warehouse = _resolveWarehouse(warehouses, widget.orderSummaryArgs.warehouseId);
         if (warehouse != null) {
           _updateDeliveryCharge(warehouse);
         } else if (!next.isLoading) {
-          _showConfigErrorDialog(
-              "Warehouse configuration is missing in the database.");
+          _showConfigErrorDialog("Warehouse configuration is missing in the database.");
         }
       });
     });
 
     ref.listen(selectedWarehousesProvider, (prev, next) {
       final warehouses = ref.read(warehouseProvider).value ?? [];
-      final warehouse =
-          _resolveWarehouse(warehouses, widget.orderSummaryArgs.warehouseId);
+      final warehouse = _resolveWarehouse(warehouses, widget.orderSummaryArgs.warehouseId);
       if (warehouse != null) _updateDeliveryCharge(warehouse);
     });
 
@@ -480,8 +465,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       appBar: AppBar(
         title: Text(
           "Order Summary",
-          style:
-              theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+          style: theme.textTheme.titleLarge?.copyWith(color: AppColors.onBrand, fontWeight: FontWeight.w500),
         ),
         centerTitle: true,
         backgroundColor: theme.appBarTheme.backgroundColor,
@@ -507,12 +491,10 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
                 child: Text("Technical Error: Warehouse config missing."),
               );
             }
-            final deliveryConfig =
-                warehouse.deliveryProfileFor(selectedDeliveryType);
+            final deliveryConfig = warehouse.deliveryProfileFor(selectedDeliveryType);
             final taxConfig = warehouse.taxConfig;
             final filteredCartItems = cart.items.where((item) {
-              final itemDeliveryType =
-                  item.selectedDeliveryType ?? DeliveryType.quick;
+              final itemDeliveryType = item.selectedDeliveryType ?? DeliveryType.quick;
               return item.warehouseId == widget.orderSummaryArgs.warehouseId &&
                   itemDeliveryType == selectedDeliveryType &&
                   item.isSubscription == selectedIsSubscription;
@@ -531,9 +513,8 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
               totalMrp += mrp * item.quantity;
             }
 
-            final couponSavings = appliedCoupon != null
-                ? appliedCoupon.calculateDiscount(totalSellingPrice)
-                : 0.0;
+            final couponSavings = appliedCoupon != null ? appliedCoupon.calculateDiscount(totalSellingPrice) : 0.0;
+            final adminSettings = adminSettingsAsync.value ?? OrderSettingsModel.defaultSettings();
 
             final charges = _OrderCharges.compute(
               totalMrp: totalMrp,
@@ -543,6 +524,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
               deliveryConfig: deliveryConfig,
               taxConfig: taxConfig,
               paymentMethod: _selectedPaymentMethod,
+              adminSettings: adminSettings,
             );
 
             final deliveryType = selectedDeliveryType;
@@ -550,31 +532,28 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
 
             return Column(
               children: [
-                if (_calculatingDelivery)
-                  LinearProgressIndicator(minHeight: 2, color: scheme.primary),
+                if (_calculatingDelivery) LinearProgressIndicator(minHeight: 2, color: scheme.primary),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
                     children: [
-                      const SizedBox(height: 32),
+                      SizedBox(height: 32.h),
                       _AppBarContent(
                         summary: widget.orderSummaryArgs,
                         deliveryType: deliveryType,
                         isSubscription: isSubscription,
                         address: address,
                       ),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14.h),
                       ...filteredCartItems.map((item) {
                         final p = productMap[item.productId];
                         if (p == null) return const SizedBox.shrink();
                         return Padding(
-                          padding: const EdgeInsets.all(5.0),
-                          child: _ProductCard(p,
-                              quantity: item.quantity,
-                              variant: p.getPackVariant(item.packVariantId)),
+                          padding: EdgeInsets.all(5.w),
+                          child: _ProductCard(p, quantity: item.quantity, variant: p.getPackVariant(item.packVariantId)),
                         );
                       }),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14.h),
                       _BillDetailsCard(
                         charges: charges,
                         delivery: _deliveryCalc,
@@ -584,15 +563,14 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
                         paymentMethod: _selectedPaymentMethod,
                         calculatingDelivery: _calculatingDelivery,
                       ),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14.h),
                       _PaymentCard(
                         selected: _selectedPaymentMethod,
                         totalAmount: charges.total,
                         upiController: _upiController,
-                        onChanged: (m) =>
-                            setState(() => _selectedPaymentMethod = m),
+                        onChanged: (m) => setState(() => _selectedPaymentMethod = m),
                       ),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14.h),
                     ],
                   ),
                 ),
@@ -606,8 +584,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
                     availableCoupons: availableCoupons,
                     appliedCoupon: appliedCoupon,
                     cartTotal: totalSellingPrice,
-                    onCouponTap: (code) =>
-                        _onCouponTap(code, totalSellingPrice, availableCoupons),
+                    onCouponTap: (code) => _onCouponTap(code, totalSellingPrice, availableCoupons),
                   ),
                   onPlaceOrder: () => _placeOrder(products, address, charges),
                 ),
@@ -621,8 +598,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
 
   Widget _loadingIndicator(ColorScheme scheme) {
     return Center(
-      child: LoadingAnimationWidget.staggeredDotsWave(
-          color: scheme.primary, size: 40),
+      child: LoadingAnimationWidget.staggeredDotsWave(color: scheme.primary, size: 40),
     );
   }
 
@@ -632,8 +608,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     _OrderCharges charges,
   ) async {
     if (_selectedPaymentMethod == 'UPI' && !_upiValid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please enter a valid UPI ID')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter a valid UPI ID')));
       return;
     }
 
@@ -647,11 +622,12 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     }
 
     final selectedDeliveryType = widget.orderSummaryArgs.deliveryType;
-    final selectedDeliveryConfig =
-        warehouse.deliveryProfileFor(selectedDeliveryType);
-    final selectedDeliveryBoyConfig =
-        warehouse.deliveryBoyProfileFor(selectedDeliveryType);
+    final selectedDeliveryConfig = warehouse.deliveryProfileFor(selectedDeliveryType);
+    final selectedDeliveryBoyConfig = warehouse.deliveryBoyProfileFor(selectedDeliveryType);
     final freshCalc = await _calculateDelivery(warehouse, selectedDeliveryType);
+
+    final adminSettings = ref.read(adminSettingsProvider).value ?? OrderSettingsModel.defaultSettings();
+
     final freshCharges = _OrderCharges.compute(
       totalMrp: charges.subtotal + charges.mrpDiscount,
       totalSellingPrice: charges.subtotal,
@@ -660,6 +636,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       deliveryConfig: selectedDeliveryConfig,
       taxConfig: warehouse.taxConfig,
       paymentMethod: _selectedPaymentMethod,
+      adminSettings: adminSettings,
     );
 
     setState(() => _isPlacingOrder = true);
@@ -673,8 +650,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       // Subscription order placement disabled.
       const selectedIsSubscription = false;
       final filteredCartItems = currentCart.items.where((item) {
-        final itemDeliveryType =
-            item.selectedDeliveryType ?? DeliveryType.quick;
+        final itemDeliveryType = item.selectedDeliveryType ?? DeliveryType.quick;
         return item.warehouseId == widget.orderSummaryArgs.warehouseId &&
             itemDeliveryType == selectedDeliveryType &&
             item.isSubscription == selectedIsSubscription;
@@ -686,8 +662,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
         baseDeliveryCharge: selectedDeliveryConfig.baseDeliveryCharge,
         deliveryChargePerKm: selectedDeliveryConfig.deliveryChargePerKm,
         fixedDeliveryCharge: selectedDeliveryConfig.fixedDeliveryCharge,
-        fixedDeliveryChargeForKm:
-            selectedDeliveryConfig.fixedDeliveryChargeForKm,
+        fixedDeliveryChargeForKm: selectedDeliveryConfig.fixedDeliveryChargeForKm,
         freeDeliveryThreshold: selectedDeliveryConfig.freeDeliveryThreshold,
         freeDeliveryDays: selectedDeliveryConfig.freeDeliveryDays,
       );
@@ -695,8 +670,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
         baseDeliveryCharge: selectedDeliveryBoyConfig.baseDeliveryCharge,
         deliveryChargePerKm: selectedDeliveryBoyConfig.deliveryChargePerKm,
         fixedDeliveryCharge: selectedDeliveryBoyConfig.fixedDeliveryCharge,
-        fixedDeliveryChargeForKm:
-            selectedDeliveryBoyConfig.fixedDeliveryChargeForKm,
+        fixedDeliveryChargeForKm: selectedDeliveryBoyConfig.fixedDeliveryChargeForKm,
         deliveryCharge: freshCalc.charge,
         estimatedDeliveryBoyPayout: freshCalc.charge,
       );
@@ -709,20 +683,40 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
         final variant = product.getPackVariant(cartItem.packVariantId);
         final price = variant?.price ?? product.price;
         final mrp = variant?.mrp ?? product.mrp;
-        productDetails['${product.id}_${cartItem.packVariantId}'] =
-            OrderProductDetail(
+
+        // Correct label for order detail
+        String variantUnit = product.unit;
+        if (variant != null) {
+          final attrPart = variant.attributes.values.join(' / ');
+          final packPart = variant.packSize > 1 ? 'Pack of ${variant.packSize}' : '';
+          if (attrPart.isNotEmpty && packPart.isNotEmpty) {
+            variantUnit = '$attrPart · $packPart';
+          } else if (attrPart.isNotEmpty) {
+            variantUnit = attrPart;
+          } else if (packPart.isNotEmpty) {
+            variantUnit = packPart;
+          }
+        }
+
+        productDetails['${product.id}_${cartItem.packVariantId}'] = OrderProductDetail(
           finalAmount: price * cartItem.quantity,
           packVariantId: cartItem.packVariantId,
+          name: product.name,
+          unit: variantUnit,
+          imageUrl: product.imageUrls.isNotEmpty ? product.imageUrls.first : null,
           packSize: variant?.packSize ?? 1,
           pricePerPack: price,
           mrpPerPack: mrp,
           quantity: cartItem.quantity,
+          returnPolicyType: product.returnPolicyType,
         );
       }
 
       final paymentMethodValue = _selectedPaymentMethod;
 
       final snapshotWarehouseId = warehouse.id ?? warehouseId ?? '';
+
+      _itemsToClear = filteredCartItems;
 
       // ── REGULAR ORDER PATH ───────────────────────────────────────────────
       final order = OrderModel(
@@ -735,11 +729,16 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
         discount: freshCharges.mrpDiscount + freshCharges.couponDiscount,
         deliveryCharge: freshCharges.deliveryFee,
         total: freshCharges.total,
+        platformFee: freshCharges.platformFee,
+        parkingFee: 0.0,
+        extraOrderCharge: freshCharges.extraOrderCharge,
+        codCharge: freshCharges.codCharge,
+        gstAmount: freshCharges.gstAmount,
+        taxAndCharges: freshCharges.gatewayFee, // Using gateway fee for now
+        pointsEarned: freshCharges.pointsEarned,
         status: OrderStatus.pending,
         paymentMethod: paymentMethodValue,
-        paymentStatus: _selectedPaymentMethod == PaymentMethod.cod
-            ? PaymentStatus.pending
-            : PaymentStatus.awaitingPayment,
+        paymentStatus: _selectedPaymentMethod == PaymentMethod.cod ? PaymentStatus.pending : PaymentStatus.awaitingPayment,
         user: address.user,
         deliveryAddress: address.address,
         products: items,
@@ -754,20 +753,29 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       final persistedOrder = order.copyWith(id: orderId);
       await _sendOrderBillToWhatsApp(persistedOrder);
 
-      final cartNotifier = ref.read(cartProvider.notifier);
-      for (var item in filteredCartItems) {
-        try {
-          await cartNotifier.removeFromCart(item);
-        } catch (_) {}
+      if (paymentMethodValue == PaymentMethod.online) {
+        _pendingOnlineOrder = persistedOrder;
+        _razorPay?.initiatePayment(
+          amount: freshCharges.total,
+          name: AppConfig.appName,
+          description: 'Payment for Order ${persistedOrder.orderNumber}',
+          prefill: {
+            'contact': address.user.mobileNo,
+            'email': address.user.email ?? '',
+          },
+          orderId: null, // If using Razorpay Orders API, generate and pass here
+        );
+        return; // Wait for payment callback
       }
+
+      await _performCartCleanup();
 
       _clearCartAndNavigate();
     } catch (e) {
       if (mounted) {
         print(e.toString());
         if (kDebugMode) debugPrint(e.toString());
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text("Failed to place order: $e")));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to place order: $e")));
       }
     } finally {
       if (mounted) setState(() => _isPlacingOrder = false);
@@ -799,7 +807,7 @@ class _BillDetailsCard extends StatelessWidget {
     required this.calculatingDelivery,
   });
 
-  static String _f(double v) => "₹${v.toStringAsFixed(2)}";
+  static String _f(double v) => AppConfig.formatPrice(v);
 
   @override
   Widget build(BuildContext context) {
@@ -815,8 +823,8 @@ class _BillDetailsCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
+            blurRadius: 15.r,
+            offset: Offset(0, 5.h),
           )
         ],
       ),
@@ -832,23 +840,19 @@ class _BillDetailsCard extends StatelessWidget {
                   color: scheme.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.receipt_long_rounded,
-                    size: 18.sp, color: scheme.primary),
+                child: Icon(Icons.receipt_long_rounded, size: 18.sp, color: scheme.primary),
               ),
               SizedBox(width: 12.w),
               Text(
                 "Bill Details",
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
             ]),
             SizedBox(height: 20.h),
             _sectionLabel(context, "ITEMS"),
             SizedBox(height: 10.h),
             _row(context, "Items Total (MRP)", _f(charges.totalMrp)),
-            if (charges.mrpDiscount > 0)
-              _row(context, "Product Discount", "−${_f(charges.mrpDiscount)}",
-                  color: AppColors.success),
+            if (charges.mrpDiscount > 0) _row(context, "Product Discount", "−${_f(charges.mrpDiscount)}", color: AppColors.success),
             if (charges.couponDiscount > 0)
               _row(
                 context,
@@ -858,27 +862,21 @@ class _BillDetailsCard extends StatelessWidget {
               ),
             SizedBox(height: 8.h),
             _row(context, "Items Subtotal", _f(charges.subtotal), isBold: true),
-            SizedBox(height: 16.h),
-            const Divider(height: 1, thickness: 0.5),
-            SizedBox(height: 16.h),
-            _sectionLabel(context, "DELIVERY"),
-            SizedBox(height: 10.h),
+            // SizedBox(height: 16.h),
+            // const Divider(height: 1, thickness: 0.5),
+            // SizedBox(height: 16.h),
+            // _sectionLabel(context, "DELIVERY"),
+            // SizedBox(height: 10.h),
             _deliverySection(context, scheme, theme),
-            SizedBox(height: 16.h),
-            const Divider(height: 1, thickness: 0.5),
-            SizedBox(height: 16.h),
+            // SizedBox(height: 16.h),
+            // const Divider(height: 1, thickness: 0.5),
+            SizedBox(height: 10.h),
             _sectionLabel(context, "TAXES & CHARGES"),
             SizedBox(height: 10.h),
-            if (tax.platformCharge > 0)
-              _row(context, "Platform Fee", _f(charges.platformFee)),
-            if (tax.handlingCharge > 0)
-              _row(context, "Handling Charge", _f(charges.handlingFee)),
-            if (tax.gstPercentage > 0)
-              _row(
-                context,
-                "GST (${tax.gstPercentage.toStringAsFixed(1)}%)",
-                _f(charges.gstAmount),
-              ),
+            if (charges.platformFee > 0) _row(context, "Platform Fee", _f(charges.platformFee)),
+            if (charges.gstAmount > 0) _row(context, "GST", _f(charges.gstAmount)),
+            if (charges.codCharge > 0) _row(context, "COD Charge", _f(charges.codCharge)),
+            if (charges.extraOrderCharge > 0) _row(context, "Extra Order Charge", _f(charges.extraOrderCharge)),
             if (charges.gatewayFee > 0)
               _row(
                 context,
@@ -892,21 +890,41 @@ class _BillDetailsCard extends StatelessWidget {
                 color: scheme.primary.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(12.r),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
                 children: [
-                  Text(
-                    "Total Payable",
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "Total Payable",
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        _f(charges.total),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    _f(charges.total),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: scheme.primary,
+                  if (charges.pointsEarned > 0) ...[
+                    const Divider(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.stars_rounded, size: 16.sp, color: Colors.amber),
+                        SizedBox(width: 8.w),
+                        Text(
+                          "You will earn ${charges.pointsEarned} Points",
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: scheme.primary,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -922,8 +940,7 @@ class _BillDetailsCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.savings_rounded,
-                        size: 16, color: AppColors.success),
+                    const Icon(Icons.savings_rounded, size: 16, color: AppColors.success),
                     SizedBox(width: 8.w),
                     Text(
                       "You're saving ${_f(totalSavings)} on this order!",
@@ -942,86 +959,79 @@ class _BillDetailsCard extends StatelessWidget {
     );
   }
 
-  Widget _deliverySection(
-      BuildContext context, ColorScheme scheme, ThemeData theme) {
+  Widget _deliverySection(BuildContext context, ColorScheme scheme, ThemeData theme) {
     if (calculatingDelivery) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: EdgeInsets.symmetric(vertical: 6.h),
           child: Row(children: [
             SizedBox(
-              height: 14,
+              height: 14.h,
               child: AppLoader(strokeWidth: 1.5, color: scheme.primary),
             ),
-            const SizedBox(width: 30),
-            // Text("Calculating delivery charge…",
-            //     style: theme.textTheme.bodySmall
-            //         ?.copyWith(color: scheme.onSurfaceVariant)),
+            SizedBox(width: 30.w),
           ]),
         ),
       );
     }
 
-    final isDistanceBased = delivery.model == 'Distance-based';
     final isFree = charges.deliveryFree;
+    final isDistanceValid = delivery.distanceKm > 0 && delivery.distanceKm < 1000;
+
+    final String rangeText;
+    if (!isDistanceValid) {
+      rangeText = "Location not set";
+    } else if (delivery.distanceKm <= 3.0) {
+      rangeText = "0 - 3 KM range (₹17)";
+    } else if (delivery.distanceKm <= 6.0) {
+      rangeText = "3 - 6 KM range (₹34)";
+    } else {
+      rangeText = "6 - 10 KM range (₹51)";
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        /*
         // distance + model chips
         if (delivery.distanceKm > 0) ...[
-          Wrap(spacing: 8, runSpacing: 6, children: [
+          Wrap(spacing: 8.w, runSpacing: 6.h, children: [
             _chip(context,
                 icon: Icons.route_outlined,
-                label: "${delivery.distanceKm.toStringAsFixed(2)} km away"),
-            _chip(context,
-                icon: Icons.local_shipping_outlined, label: delivery.model),
+                label: isDistanceValid ? "${delivery.distanceKm.toStringAsFixed(2)} km away" : "Invalid Distance (Check Store Lat/Long)"),
+            _chip(context, icon: Icons.local_shipping_outlined, label: rangeText),
           ]),
-          const SizedBox(height: 10),
-        ],
-
-        // pricing rows
-        if (delivery.model == 'Fixed')
-          _row(
-            context,
-            "Fixed Rate (<= ${deliveryConfig.fixedDeliveryChargeForKm.toStringAsFixed(1)} km)",
-            _f(deliveryConfig.fixedDeliveryCharge),
-          ),
-        if (isDistanceBased) ...[
-          if (deliveryConfig.baseDeliveryCharge > 0)
-            _row(context, "Base Delivery Charge",
-                _f(deliveryConfig.baseDeliveryCharge)),
-          if (delivery.distanceKm > 0 && deliveryConfig.deliveryChargePerKm > 0)
-            _row(
-              context,
-              "Distance Charge (${delivery.distanceKm.toStringAsFixed(2)} km x ${_f(deliveryConfig.deliveryChargePerKm)}/km)",
-              _f(delivery.distanceKm * deliveryConfig.deliveryChargePerKm),
+          if (!isDistanceValid)
+            Padding(
+              padding: EdgeInsets.only(top: 4.h),
+              child: Text(
+                "Warning: Store or Address coordinates are 0.0 in Database.",
+                style: TextStyle(color: Colors.red, fontSize: 10.sp, fontWeight: FontWeight.bold),
+              ),
             ),
+          SizedBox(height: 10.h),
         ],
-        if (delivery.model == 'Base rate')
-          _row(context, "Base Delivery Charge",
-              _f(deliveryConfig.baseDeliveryCharge)),
+        */
 
         // free delivery banner
         if (isFree && deliveryConfig.freeDeliveryThreshold > 0) ...[
-          const SizedBox(height: 6),
+          SizedBox(height: 6.h),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
             decoration: BoxDecoration(
               color: AppColors.success.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(6),
-              border:
-                  Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+              borderRadius: BorderRadius.circular(6.r),
+              border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
             ),
             child: Text(
               "Free delivery - order >= ${_f(deliveryConfig.freeDeliveryThreshold)}",
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.successDark, fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.successDark, fontWeight: FontWeight.w600),
             ),
           ),
         ],
 
-        const SizedBox(height: 6),
+        /*
+        SizedBox(height: 6.h),
         _row(
           context,
           "Delivery Fee",
@@ -1029,6 +1039,7 @@ class _BillDetailsCard extends StatelessWidget {
           color: isFree ? AppColors.success : null,
           isBold: true,
         ),
+        */
       ],
     );
   }
@@ -1036,18 +1047,17 @@ class _BillDetailsCard extends StatelessWidget {
   Widget _sectionLabel(BuildContext context, String title) {
     final scheme = Theme.of(context).colorScheme;
     return Text(title,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: scheme.onSurfaceVariant,
-            letterSpacing: 0.8));
+        style: Theme.of(context)
+            .textTheme
+            .labelSmall
+            ?.copyWith(fontWeight: FontWeight.bold, color: scheme.onSurfaceVariant, letterSpacing: 0.8));
   }
 
-  Widget _row(BuildContext context, String label, String value,
-      {Color? color, bool isBold = false, String? hint}) {
+  Widget _row(BuildContext context, String label, String value, {Color? color, bool isBold = false, String? hint}) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: EdgeInsets.symmetric(vertical: 3.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1061,40 +1071,32 @@ class _BillDetailsCard extends StatelessWidget {
                       color: isBold ? null : scheme.onSurfaceVariant,
                     )),
               ),
-              const SizedBox(width: 16),
-              Text(value,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
-                      color: color)),
+              SizedBox(width: 16.w),
+              Text(value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: isBold ? FontWeight.bold : FontWeight.w500, color: color)),
             ],
           ),
           if (hint != null)
             Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: Text(hint,
-                  style: theme.textTheme.labelSmall
-                      ?.copyWith(color: scheme.onSurfaceVariant)),
+              padding: EdgeInsets.only(top: 1.h),
+              child: Text(hint, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
             ),
         ],
       ),
     );
   }
 
-  Widget _chip(BuildContext context,
-      {required IconData icon, required String label}) {
+  Widget _chip(BuildContext context, {required IconData icon, required String label}) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(20.r),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 13, color: scheme.onSurfaceVariant),
-        const SizedBox(width: 4),
-        Text(label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: scheme.onSurfaceVariant, fontWeight: FontWeight.w500)),
+        Icon(icon, size: 13.sp, color: scheme.onSurfaceVariant),
+        SizedBox(width: 4.w),
+        Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w500)),
       ]),
     );
   }
@@ -1111,15 +1113,12 @@ class _PaymentCard extends ConsumerWidget {
 
   late String selectedOnlinePaymentMethod;
   final _formKey = GlobalKey<FormState>();
+
   // from key value
 
   final ValueChanged<String> onChanged;
 
-  _PaymentCard(
-      {required this.selected,
-      required this.upiController,
-      required this.totalAmount,
-      required this.onChanged});
+  _PaymentCard({required this.selected, required this.upiController, required this.totalAmount, required this.onChanged});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1128,24 +1127,20 @@ class _PaymentCard extends ConsumerWidget {
 
     return Card(
       surfaceTintColor: scheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(Icons.lock_outlined, size: 18, color: scheme.primary),
-              const SizedBox(width: 8),
-              Text('Payment Method',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600)),
+              Icon(Icons.lock_outlined, size: 18.sp, color: scheme.primary),
+              SizedBox(width: 8.w),
+              Text('Payment Method', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             ]),
-            const SizedBox(height: 4),
-            Text('All transactions are encrypted & secure',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: scheme.onSurfaceVariant)),
-            const SizedBox(height: 14),
+            SizedBox(height: 4.h),
+            Text('All transactions are encrypted & secure', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            SizedBox(height: 14.h),
             ..._kPaymentMethods.map((m) => _PaymentTile(
                 method: m,
                 isSelected: selected == m.id,
@@ -1177,8 +1172,7 @@ class _PaymentTile extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _PaymentTile(
-      {required this.method, required this.isSelected, required this.onTap});
+  const _PaymentTile({required this.method, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1187,60 +1181,44 @@ class _PaymentTile extends StatelessWidget {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: EdgeInsets.only(bottom: 10.h),
       decoration: BoxDecoration(
-        color: isSelected
-            ? scheme.primary.withValues(alpha: 0.06)
-            : scheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-            color: isSelected ? scheme.primary : scheme.outlineVariant,
-            width: isSelected ? 1.8 : 1),
+        color: isSelected ? scheme.primary.withValues(alpha: 0.06) : scheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(10.r),
+        border: Border.all(color: isSelected ? scheme.primary : scheme.outlineVariant, width: isSelected ? 1.8.w : 1.w),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(10.r),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
           child: Row(children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 40.w,
+              height: 40.w,
               decoration: BoxDecoration(
-                color: isSelected
-                    ? scheme.primary.withValues(alpha: 0.12)
-                    : scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
+                color: isSelected ? scheme.primary.withValues(alpha: 0.12) : scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(8.r),
               ),
-              child: Icon(method.icon,
-                  size: 22,
-                  color: isSelected ? scheme.primary : scheme.onSurfaceVariant),
+              child: Icon(method.icon, size: 22.sp, color: isSelected ? scheme.primary : scheme.onSurfaceVariant),
             ),
-            const SizedBox(width: 14),
+            SizedBox(width: 14.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(method.label,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: isSelected ? scheme.primary : null)),
-                  const SizedBox(height: 2),
-                  Text(method.subtitle,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: isSelected ? scheme.primary : null)),
+                  SizedBox(height: 2.h),
+                  Text(method.subtitle, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
               ),
             ),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: isSelected
-                  ? Icon(Icons.check_circle,
-                      key: const ValueKey('c'), color: scheme.primary, size: 22)
-                  : Icon(Icons.radio_button_unchecked,
-                      key: const ValueKey('u'),
-                      color: scheme.outlineVariant,
-                      size: 22),
+                  ? Icon(Icons.check_circle, key: const ValueKey('c'), color: scheme.primary, size: 22.sp)
+                  : Icon(Icons.radio_button_unchecked, key: const ValueKey('u'), color: scheme.outlineVariant, size: 22.sp),
             ),
           ]),
         ),
@@ -1251,6 +1229,7 @@ class _PaymentTile extends StatelessWidget {
 
 class _UpiInput extends StatelessWidget {
   final TextEditingController controller;
+
   const _UpiInput({required this.controller});
 
   @override
@@ -1330,8 +1309,7 @@ class _BottomBar extends StatelessWidget {
             child: couponWidget,
           ),
           Container(
-            padding: EdgeInsets.fromLTRB(
-                20.w, 8.h, 20.w, MediaQuery.of(context).padding.bottom + 12.h),
+            padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, MediaQuery.of(context).padding.bottom + 12.h),
             child: Row(
               children: [
                 Expanded(
@@ -1348,7 +1326,7 @@ class _BottomBar extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "₹${charges.total.toStringAsFixed(2)}",
+                        AppConfig.formatPrice(charges.total),
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w900,
                           color: theme.colorScheme.primary,
@@ -1362,8 +1340,7 @@ class _BottomBar extends StatelessWidget {
                   height: 54.h,
                   width: 160.w,
                   child: ElevatedButton(
-                    onPressed:
-                        (isPlacingOrder || !canPlace) ? null : onPlaceOrder,
+                    onPressed: (isPlacingOrder || !canPlace) ? null : onPlaceOrder,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.colorScheme.primary,
                       foregroundColor: theme.colorScheme.onPrimary,
@@ -1373,15 +1350,9 @@ class _BottomBar extends StatelessWidget {
                       ),
                     ),
                     child: isPlacingOrder
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child:
-                                AppLoader(strokeWidth: 2, color: Colors.white))
+                        ? const SizedBox(width: 20, height: 20, child: AppLoader(strokeWidth: 2, color: Colors.white))
                         : Text(
-                            paymentMethod == PaymentMethod.cod
-                                ? 'PLACE ORDER'
-                                : 'PAY NOW',
+                            paymentMethod == PaymentMethod.cod ? 'PLACE ORDER' : 'PAY NOW',
                             style: TextStyle(
                               fontSize: 15.sp,
                               fontWeight: FontWeight.w900,
@@ -1421,70 +1392,57 @@ class _AppBarContent extends StatelessWidget {
           '', // 'Arrives in ~10 minutes',
           Icons.flash_on
         ),
-      DeliveryType.scheduled => (
-          'Scheduled Delivery',
-          'Choose delivery time',
-          Icons.schedule
-        ),
+      DeliveryType.scheduled => ('Scheduled Delivery', 'Choose delivery time', Icons.schedule),
     };
 
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(14.w),
           decoration: BoxDecoration(
             color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border:
-                Border.all(color: theme.dividerColor.withValues(alpha: 0.08)),
+            borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(color: theme.dividerColor.withValues(alpha: 0.08)),
           ),
           child: Row(children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: EdgeInsets.all(10.w),
               decoration: BoxDecoration(
                 color: deliveryType.color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(10.r),
               ),
               child: Icon(icon, color: deliveryType.color),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 3),
-                  Text(eta,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.white, fontWeight: FontWeight.w500)),
-                  const SizedBox(height: 2),
+                  Text(label, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  SizedBox(height: 3.h),
+                  Text(eta, style: theme.textTheme.bodySmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w500)),
+                  SizedBox(height: 2.h),
                   Text("Review your order before placing it",
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
 
 // if Scheduled deliver  then show this widget to show recurring  schdule
                 ],
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
               decoration: BoxDecoration(
                 color: deliveryType.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(20.r),
               ),
-              child: Text(label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600, color: deliveryType.color)),
+              child: Text(label, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: deliveryType.color)),
             ),
           ]),
         ),
         SizedBox(
           height: 10.h,
         ),
-        if (summary.repeatSchedule != null)
-          RepeatScheduleCard(schedule: summary.repeatSchedule!),
+        if (summary.repeatSchedule != null) RepeatScheduleCard(schedule: summary.repeatSchedule!),
         _DeliveryAddressCard(address),
       ],
     );
@@ -1493,6 +1451,7 @@ class _AppBarContent extends StatelessWidget {
 
 class _DeliveryAddressCard extends StatelessWidget {
   final FullDeliveryAddress address;
+
   const _DeliveryAddressCard(this.address);
 
   @override
@@ -1503,41 +1462,34 @@ class _DeliveryAddressCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14.w),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
               color: scheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(8.r),
             ),
-            child: Icon(Icons.location_on_outlined,
-                color: scheme.primary, size: 20),
+            child: Icon(Icons.location_on_outlined, color: scheme.primary, size: 20.sp),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Deliver to",
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: scheme.onSurfaceVariant)),
-                const SizedBox(height: 4),
-                Text(address.user.userName,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
-                Text(address.address.fullAddress(),
-                    style: theme.textTheme.bodySmall),
-                const SizedBox(height: 4),
+                Text("Deliver to", style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                SizedBox(height: 4.h),
+                Text(address.user.userName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                SizedBox(height: 2.h),
+                Text(address.address.fullAddress(), style: theme.textTheme.bodySmall),
+                SizedBox(height: 4.h),
                 Row(children: [
-                  Icon(Icons.phone_outlined,
-                      size: 13, color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
+                  Icon(Icons.phone_outlined, size: 13.sp, color: scheme.onSurfaceVariant),
+                  SizedBox(width: 4.w),
                   Text(address.user.mobileNo, style: theme.textTheme.bodySmall),
                 ]),
               ],
@@ -1549,7 +1501,7 @@ class _DeliveryAddressCard extends StatelessWidget {
   }
 }
 
-class _ProductCard extends StatelessWidget {
+class _ProductCard extends ConsumerWidget {
   final ProductModel product;
   final int quantity;
   final PackVariant? variant;
@@ -1557,98 +1509,101 @@ class _ProductCard extends StatelessWidget {
   const _ProductCard(this.product, {required this.quantity, this.variant});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final price = variant?.price ?? product.price;
     final mrp = variant?.mrp ?? product.mrp;
-    final packLabel =
-        variant != null ? 'Pack of ${variant!.packSize}' : product.unit;
+
+    // Enhanced Label logic to show both Size/Attributes AND Pack Size
+    String unitLabel = product.unit;
+    if (variant != null) {
+      final attrPart = variant!.attributes.values.join(' / ');
+      final packPart = variant!.packSize > 1 ? 'Pack of ${variant!.packSize}' : '';
+      if (attrPart.isNotEmpty && packPart.isNotEmpty) {
+        unitLabel = '$attrPart · $packPart';
+      } else if (attrPart.isNotEmpty) {
+        unitLabel = attrPart;
+      } else if (packPart.isNotEmpty) {
+        unitLabel = packPart;
+      }
+    }
+
     final lineTotal = price * quantity;
 
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: scheme.shadow.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            blurRadius: 8.r,
+            offset: Offset(0, 2.h),
           )
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: EdgeInsets.all(10.w),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(8.r),
             child: Container(
-              height: 70,
-              width: 70,
+              height: 70.w,
+              width: 70.w,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(8.r),
                 color: scheme.surfaceContainerHighest,
               ),
               child: product.imageUrls.isNotEmpty
                   ? ImageBuilder(
                       url: product.imageUrls.first,
-                      width: 70,
-                      height: 70,
+                      width: 70.w,
+                      height: 70.w,
                       fit: BoxFit.cover,
                     )
-                  : Icon(Icons.image_not_supported,
-                      color: scheme.onSurfaceVariant),
+                  : Icon(Icons.image_not_supported, color: scheme.onSurfaceVariant),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(product.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(packLabel, style: theme.textTheme.bodySmall),
-                const SizedBox(height: 2),
-                Text("Qty: $quantity  ·  ₹${price.toStringAsFixed(2)} each",
-                    style: theme.textTheme.bodySmall),
-                const SizedBox(height: 8),
+                    maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+                SizedBox(height: 4.h),
+                Text(unitLabel, style: theme.textTheme.bodySmall),
+                SizedBox(height: 2.h),
+                Text("Qty: $quantity  ·  ${AppConfig.formatPrice(price)} each", style: theme.textTheme.bodySmall),
+                SizedBox(height: 8.h),
+                _buildReturnPolicyBadge(context, product.returnPolicyType, ref),
+                SizedBox(height: 8.h),
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
                     color: scheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Column(children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text("Item Total",
-                            style: theme.textTheme.labelSmall
-                                ?.copyWith(fontWeight: FontWeight.bold)),
-                        Text("₹${lineTotal.toStringAsFixed(2)}",
-                            style: theme.textTheme.labelSmall
-                                ?.copyWith(fontWeight: FontWeight.bold)),
+                        Text("Item Total", style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold)),
+                        Text(AppConfig.formatPrice(lineTotal), style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold)),
                       ],
                     ),
                     if (mrp != null && (mrp * quantity) > lineTotal)
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: EdgeInsets.only(top: 2.h),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text("MRP",
+                            Text("MRP", style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                            Text(AppConfig.formatPrice(mrp * quantity),
                                 style: theme.textTheme.labelSmall
-                                    ?.copyWith(color: scheme.onSurfaceVariant)),
-                            Text("₹${(mrp * quantity).toStringAsFixed(2)}",
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                    decoration: TextDecoration.lineThrough,
-                                    color: scheme.onSurfaceVariant)),
+                                    ?.copyWith(decoration: TextDecoration.lineThrough, color: scheme.onSurfaceVariant)),
                           ],
                         ),
                       ),
@@ -1658,6 +1613,45 @@ class _ProductCard extends StatelessWidget {
             ),
           ),
         ]),
+      ),
+    );
+  }
+
+  Widget _buildReturnPolicyBadge(BuildContext context, String policy, WidgetRef ref) {
+    final adminSettings = ref.watch(adminSettingsProvider).value;
+    final days = adminSettings?.returnWindowDays ?? 5;
+    final defaultPolicy = adminSettings?.defaultReturnPolicy ?? 'no_return';
+
+    // Fallback to default if product policy is 'no_return'
+    final effectivePolicy = policy != 'no_return' ? policy : defaultPolicy;
+
+    final (label, icon, color) = switch (effectivePolicy) {
+      '5_days_exchange' => ('$days-Day Exchange', Icons.sync_rounded, Colors.orange),
+      '5_days_return' => ('$days-Day Return', Icons.assignment_return_rounded, Colors.blue),
+      _ => ('No Return', Icons.block_rounded, Colors.grey),
+    };
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(6.r),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12.sp, color: color),
+          SizedBox(width: 4.w),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10.sp,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1686,40 +1680,35 @@ class _CouponCard extends StatelessWidget {
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          left: 16,
-          right: 16,
-          top: 24,
+          left: 16.w,
+          right: 16.w,
+          top: 24.h,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text("Enter Coupon Code",
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
+            Text("Enter Coupon Code", style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            SizedBox(height: 16.h),
             TextField(
               controller: couponController,
               autofocus: true,
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
                 hintText: 'e.g. ECO50',
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r)),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear),
                   onPressed: () => couponController.clear(),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
-                TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    child: const Text('Cancel')),
-                const SizedBox(width: 8),
+                TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+                SizedBox(width: 8.w),
                 FilledButton(
                   onPressed: () {
                     final code = couponController.text.trim().toUpperCase();
@@ -1730,7 +1719,7 @@ class _CouponCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
           ],
         ),
       ),
@@ -1745,51 +1734,41 @@ class _CouponCard extends StatelessWidget {
 
     return Card(
       surfaceTintColor: scheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       child: InkWell(
         onTap: isApplied
             ? null
             : () => _showBottomSheet(
                   context,
                 ),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12.r),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
           child: Row(children: [
-            Icon(Icons.local_offer_outlined,
-                color: isApplied ? AppColors.success : scheme.primary,
-                size: 22),
-            const SizedBox(width: 12),
+            Icon(Icons.local_offer_outlined, color: isApplied ? AppColors.success : scheme.primary, size: 22.sp),
+            SizedBox(width: 12.w),
             Expanded(
               child: isApplied
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('${appliedCoupon!.code} applied',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.successDark)),
-                        Text(
-                            'Saving ₹${appliedCoupon!.calculateDiscount(cartTotal).toStringAsFixed(2)}',
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: AppColors.success)),
+                            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.successDark)),
+                        Text('Saving ${AppConfig.formatPrice(appliedCoupon!.calculateDiscount(cartTotal))}',
+                            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.success)),
                       ],
                     )
-                  : Text('Have a coupon code?',
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                  : Text('Have a coupon code?', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
             ),
             if (isApplied)
               IconButton(
-                icon: const Icon(Icons.close, size: 18),
+                icon: Icon(Icons.close, size: 18.sp),
                 color: scheme.onSurfaceVariant,
                 onPressed: () => onCouponTap(appliedCoupon!.code),
                 visualDensity: VisualDensity.compact,
               )
             else
-              Text('Apply',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.primary, fontWeight: FontWeight.w600)),
+              Text('Apply', style: theme.textTheme.labelMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600)),
           ]),
         ),
       ),

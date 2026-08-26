@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:ag_mall/core/constants/asset_constants.dart';
-export 'package:ag_mall/core/constants/app_colors.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'asset_constants.dart';
+
+export 'app_colors.dart';
 
 // =============================================================
 // APP CONSTANTS  —  Single source of truth for all client config
@@ -25,8 +28,7 @@ class AppConfig {
   static const String tagline = 'Big Savings. Bigger Supply.';
 
   /// App description (used in pubspec / store listings)
-  static const String description =
-      'A premium wholesale e-commerce app for bulk supply.';
+  static const String description = 'A premium wholesale e-commerce app for bulk supply.';
 
   /// Android package name / iOS bundle ID
   static const String bundleId = 'com.agmall.app';
@@ -40,34 +42,44 @@ class AppConfig {
   /// Currency symbol used across the app — also see formatPrice() below
   static const String currencySymbol = '₹';
 
-  /// Firestore collection prefix — ALL Ag Mall* collections are composed from this.
+  /// Firestore collection prefix — ALL agmall_* collections are composed from this.
   /// Change to e.g. 'freshmart_' and every collection name updates automatically.
   static const String collectionPrefix = '';
 
   /// Company / support contact
-  static const String supportEmail = 'agmall0401@gmail.com';
-  static const String supportPhone = '+916200343192';
+  static const String supportEmail = 'agmall@gmail.com';
+  static const String supportPhone = '+916205358681';
   static const String legalCompanyName = 'AG Mall';
   static const String splashSubtitle = ' Big Savings. Bigger Supply.';
   static const String launcherIconResource = 'resource://mipmap/ic_launcher';
-  // static const String businessAddress = '';
+  static const String businessAddress = 'Bagmali Sanchi patti Hajijpur , Vaishali , Bihar 844123';
 
   // ignore: non_constant_identifier_names
-  static var RAZ_KEY = "rzp_test_ ";
+  static var RAZ_KEY = "rzp_test_ebaOKw4xjzfhCR";
+
+  /// Hard Fix for 100x issue:
+  /// The database stores prices in Paisa (subunits).
+  /// We always divide by 100 to get the Rupee value.
+  static double getCleanPrice(num amount) {
+    return amount.toDouble() / 100;
+  }
 
   /// Format a price value with the client's currency symbol.
-  /// Use this instead of hardcoding '₹' in screens.
-  static String formatPrice(num amount, {int decimals = 2}) =>
-      '$currencySymbol${amount.toStringAsFixed(decimals)}';
+  static String formatPrice(num amount, {int decimals = 2}) {
+    double value = getCleanPrice(amount);
 
-  static String formatPriceWithLabel(String label, num amount,
-          {int decimals = 2}) =>
-      '$label ${formatPrice(amount, decimals: decimals)}';
+    final formatter = intl.NumberFormat.decimalPattern('en_IN');
+    formatter.minimumFractionDigits = decimals;
+    formatter.maximumFractionDigits = decimals;
 
-  static String privacyPolicyUrl = 'https://privacy.appcmid.com/ag-mall-app-privacy-policy/';
-  static String termsOfServiceUrl = 'https://privacy.appcmid.com/ag-mall-app-terms-and-conditions/';
+    return '$currencySymbol ${formatter.format(value)}';
+  }
 
-  static String termsOfServiceLastUpdatedDate = "June 26, 2026";
+  static String formatPriceWithLabel(String label, num amount, {int decimals = 2}) => '$label ${formatPrice(amount, decimals: decimals)}';
+
+  static String privacyPolicyUrl = 'https://privacy.ezyknotcareers.com/ag-mall-app-privacy-policy/';
+  static String termsOfServiceUrl = 'https://privacy.ezyknotcareers.com/ag-mall-app-terms-and-conditions/';
+  static String disclaimerUrl = 'https://privacy.ezyknotcareers.com/ag-mall-app-disclaimer/';
 }
 
 // -------------------------------------------------------------
@@ -97,20 +109,21 @@ class NotificationChannels {
 // -------------------------------------------------------------
 class AppCollections {
   static const String _p = AppConfig.collectionPrefix;
+  static String productCampaign = '${_p}product_campaigns';
 
   static const String admin = '${_p}admin';
   static const String users = '${_p}users';
   static const String products = '${_p}products';
   static const String variants = '${_p}variants';
-  static const String inventories = '${_p}inventories';
-  static const String warehouses = '${_p}warehouses';
+  static const String inventories = '${_p}inventory';
+  static const String warehouses = '${_p}stores';
   static const String orders = '${_p}orders';
-  static const String cart = '${_p}cart';
+  static const String cart = '${_p}carts';
   static const String categories = '${_p}categories';
   static const String brands = 'brands'; // shared / unnamespaced
   static const String sliders = '${_p}sliders';
   static const String addresses = '${_p}addresses';
-  static const String notifications = '${_p}notifications';
+  static const String notifications = '${_p}broadcastNotifications';
   static const String coupon = '${_p}coupon';
   static const String couponUsages = '${_p}coupon_usages';
   static const String stockAlerts = '${_p}stock_alerts';
@@ -124,6 +137,7 @@ class AppCollections {
   static const String popularSearches = '${_p}popular_searches';
 
   static String get businessKyc => '${_p}business_kyc';
+
   static String get credentials => '${_p}credentials';
 }
 
@@ -133,6 +147,7 @@ class AppCollections {
 class AppDimensions {
   /// Base design canvas fed to flutter_screenutil
   static const Size designSize = Size(392, 850);
+  static const Size desktopDesignSize = Size(1440, 900);
 
   static const double borderRadiusSmall = 8;
   static const double borderRadiusMedium = 12;
@@ -163,8 +178,7 @@ class AppStrings {
   static const String regionalBrandsSubtitle = 'Local specialties';
 
   // Auth screen
-  static const String otpSentMessage =
-      'We have sent a verification code to your mobile number.';
+  static const String otpSentMessage = 'We have sent a verification code to your mobile number.';
   static const String loginButtonLabel = 'Login';
   static const String verifyButtonLabel = 'Verify OTP';
   static const String resendOtpLabel = 'Resend OTP';
@@ -195,23 +209,17 @@ class FirestoreFields {
 }
 
 class IntroductionScreenConstants {
-  // Images
-  static final String img1 = AssetConstants.illuStore;
-  static final String img2 = AssetConstants.illuDelivery;
-  static final String img3 = AssetConstants.illuSavings;
+  static const String img1 = AssetConstants.illuFreshGroceries;
+  static const String page1Title = " Wholesale Supplies\nDelivered";
+  static const String page1Body = "High-quality wholesale goods and business essentials delivered straight to your location.";
 
-  // Page 1
-  static const String page1Title = "Shop Everything\nYou Need";
-  static const String page1Body =
-      "Discover millions of products across fashion, electronics, home, beauty, groceries, and more.";
+  static const String page2Title = "Fast & Reliable\nDelivery";
+  static const String page2Body = "Quick delivery from nearby warehouses with live order tracking and instant updates.";
 
-  // Page 2
-  static const String page2Title = "Fast & Secure\nDelivery";
-  static const String page2Body =
-      "Enjoy quick doorstep delivery, real-time order tracking, and secure payments for every purchase.";
+  static const String img2 = AssetConstants.illuDelivery;
 
-  // Page 3
-  static const String page3Title = "Best Deals\nEvery Day";
-  static const String page3Body =
-      "Save more with exclusive offers, daily deals, coupons, and exciting rewards every time you shop.";
+  static const String page3Title = "Save More\nEvery Day";
+  static const String page3Body = "Exclusive bulk offers, business savings, rewards and unbeatable wholesale deals.";
+
+  static const String img3 = AssetConstants.illuSavings;
 }

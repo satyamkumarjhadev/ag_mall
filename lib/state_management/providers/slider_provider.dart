@@ -4,14 +4,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ag_mall/core/constants/app_status.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 import 'package:ag_mall/models/slider_model.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-// सभी sliders लाने के लिए FutureProvider
 final imageSliderProvider = FutureProvider<List<SliderModel>>((ref) async {
   try {
-    final snapshot = await FirebaseFirestore.instance
-        .collection(Collections.sliders)
-        .orderBy('createdAt', descending: true)
-        .get();
+    final snapshot = await FirebaseFirestore.instanceFor(
+      app: Firebase.app(),
+      databaseId: 'ag-mall',
+    ).collection(Collections.sliders).orderBy('sortOrder', descending: false).get();
 
     return snapshot.docs.map((doc) => SliderModel.fromFirestore(doc)).toList();
   } catch (e) {
@@ -27,9 +27,7 @@ final activeUpcomingSlidersProvider = Provider<List<SliderModel>>((ref) {
   return allSliders.when(
     data: (sliders) {
       // Expired status वाले filter करें
-      return sliders
-          .where((slider) => slider.status != SliderStatus.expired)
-          .toList();
+      return sliders.where((slider) => slider.status != SliderStatus.expired).toList();
     },
     loading: () => [],
     error: (error, stackTrace) {

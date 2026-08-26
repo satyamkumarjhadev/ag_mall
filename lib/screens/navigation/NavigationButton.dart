@@ -1,31 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ag_mall/core/app_version_config/remote_config_service.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:ag_mall/models/cart_model.dart';
-import 'package:ag_mall/models/delivery_model.dart';
 import 'package:ag_mall/screens/cart/Cart_Screen.dart';
 import 'package:ag_mall/screens/categories/category_screen.dart';
 import 'package:ag_mall/screens/home/home_screen.dart';
 import 'package:ag_mall/screens/profile/Profile_Screen.dart';
 import 'package:ag_mall/notifiers/cart_notifier.dart';
-import 'package:ag_mall/notifiers/product_notifier.dart';
 
 final navIndexProvider = StateProvider<int>((ref) => 0);
 
 final regularCartCountProvider = Provider<int>((ref) {
   final cart = ref.watch(cartProvider).value;
   if (cart == null) return 0;
-  final activeWarehouseId =
-      ref.watch(selectedWarehousesProvider).firstOrNull ?? cart.warehouseId;
-  return _cartQuantity(
-    _visibleWarehouseItems(cart, activeWarehouseId).where((item) =>
-        !item.isSubscription &&
-        item.selectedDeliveryType == DeliveryType.scheduled),
-  );
+  
+  // Return total quantity of all items in cart (regardless of delivery type)
+  // as we bypassed warehouse filtering
+  return cart.totalQuantity;
 });
 
 // Subscription cart count disabled project-wide.
@@ -49,9 +43,7 @@ Iterable<CartItem> _visibleWarehouseItems(
   String? activeWarehouseId,
 ) {
   if (activeWarehouseId == null) return cart.items;
-  return cart.warehouseItems.entries
-      .where((entry) => entry.key == activeWarehouseId)
-      .expand((entry) => entry.value);
+  return cart.warehouseItems.entries.where((entry) => entry.key == activeWarehouseId).expand((entry) => entry.value);
 }
 
 class NavigationButton extends ConsumerStatefulWidget {
@@ -78,14 +70,8 @@ class _NavigationButtonState extends ConsumerState<NavigationButton> {
       icon: Icons.grid_view_outlined,
       activeIcon: Icons.grid_view_rounded,
     ),
-    _NavItem(
-        label: 'Cart',
-        icon: Icons.local_mall_outlined,
-        activeIcon: Icons.local_mall),
-    _NavItem(
-        label: 'Profile',
-        icon: Icons.account_circle_outlined,
-        activeIcon: Icons.account_circle),
+    _NavItem(label: 'Cart', icon: Icons.local_mall_outlined, activeIcon: Icons.local_mall),
+    _NavItem(label: 'Profile', icon: Icons.account_circle_outlined, activeIcon: Icons.account_circle),
   ];
 
   @override
@@ -110,6 +96,13 @@ class _NavigationButtonState extends ConsumerState<NavigationButton> {
   @override
   Widget build(BuildContext context) {
     final selectedIndex = ref.watch(navIndexProvider);
+
+    // Sync page controller when index changes from outside (e.g. Home categories)
+    ref.listen(navIndexProvider, (prev, next) {
+      if (pageController.hasClients && pageController.page?.round() != next) {
+        pageController.jumpToPage(next);
+      }
+    });
 
     return WillPopScope(
       onWillPop: () async {
@@ -196,9 +189,7 @@ class _FloatingNavBar extends ConsumerWidget {
                           Icon(
                             selected ? item.activeIcon : item.icon,
                             size: 24,
-                            color: selected
-                                ? scheme.primary
-                                : scheme.onSurfaceVariant,
+                            color: selected ? scheme.primary : scheme.onSurfaceVariant,
                           ),
                           if (index == 2 && regularCartCount > 0)
                             Positioned(
@@ -211,9 +202,7 @@ class _FloatingNavBar extends ConsumerWidget {
                                   shape: BoxShape.circle,
                                 ),
                                 child: Text(
-                                  regularCartCount > 99
-                                      ? '99+'
-                                      : regularCartCount.toString(),
+                                  regularCartCount > 99 ? '99+' : regularCartCount.toString(),
                                   style: const TextStyle(
                                     fontSize: 8,
                                     color: Colors.white,

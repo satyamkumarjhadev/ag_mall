@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import '../constants/app_colors.dart';
 
 /// =======================================================
 /// APP THEME (Production Ready • Material 3 • Clean)
@@ -26,8 +26,14 @@ class AppTheme {
   /// -------------------------------------------------------
   static ThemeData _buildTheme(Brightness brightness) {
     final scheme = ColorScheme.fromSeed(
-      seedColor: seed,
+      seedColor: AppColors.brandSeed,
       brightness: brightness,
+    ).copyWith(
+      primary: AppColors.brandSeed, // Using Deep Navy as Primary
+      onPrimary: Colors.white,
+      secondary: AppColors.brandAccent, // Using Vibrant Blue as Secondary
+      onSecondary: Colors.white,
+      surface: brightness == Brightness.light ? Colors.white : const Color(0xFF0F172A),
     );
 
     return ThemeData(
@@ -93,8 +99,8 @@ class AppTheme {
       /// ===============================
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
+          backgroundColor: AppColors.brandAccent, // Vibrant Blue for Buttons
+          foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(
             horizontal: 24,
             vertical: 14,
@@ -102,6 +108,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(25),
           ),
+          elevation: 0,
         ),
       ),
 

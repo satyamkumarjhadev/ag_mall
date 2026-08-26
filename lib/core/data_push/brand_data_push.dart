@@ -1,18 +1,17 @@
 import 'package:ag_mall/core/constants/collections.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-
+import 'package:firebase_core/firebase_core.dart';
 import '../../models/brand_model.dart';
 
 class BrandDataPush {
   final FirebaseFirestore _firestore;
 
   BrandDataPush({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+      : _firestore = firestore ?? FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall');
 
   // IDs must match _toBrandId() logic in CatalogSeedData
   final List<BrandModel> brands = [
-
     // ── Electronics ──
     _b(
       'brand_apple',
@@ -37,7 +36,6 @@ class BrandDataPush {
       'Bose',
       'Premium audio headphones and speakers',
     ),
-
 
     // ── Fashion ──
     _b(
@@ -64,7 +62,6 @@ class BrandDataPush {
       'Modern fashion and clothing',
     ),
 
-
     // ── Home & Living ──
     _b(
       'brand_ikea',
@@ -78,7 +75,6 @@ class BrandDataPush {
       'Home appliances and technology',
     ),
 
-
     // ── Beauty ──
     _b(
       'brand_loreal',
@@ -91,7 +87,6 @@ class BrandDataPush {
       'Nivea',
       'Skin care and personal care products',
     ),
-
 
     // ── General Marketplace ──
     _b(
@@ -107,8 +102,7 @@ class BrandDataPush {
     ),
   ];
 
-  static BrandModel _b(String id, String name, String description) =>
-      BrandModel(
+  static BrandModel _b(String id, String name, String description) => BrandModel(
         id: id,
         name: name,
         description: description,
@@ -146,9 +140,7 @@ class BrandDataPush {
     const chunkSize = 400;
     for (var i = 0; i < snapshot.docs.length; i += chunkSize) {
       final batch = _firestore.batch();
-      final end = (i + chunkSize > snapshot.docs.length)
-          ? snapshot.docs.length
-          : i + chunkSize;
+      final end = (i + chunkSize > snapshot.docs.length) ? snapshot.docs.length : i + chunkSize;
       for (final doc in snapshot.docs.sublist(i, end)) {
         batch.delete(doc.reference);
       }

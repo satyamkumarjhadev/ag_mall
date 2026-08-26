@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 import 'package:ag_mall/firebase/order_firestore_ds.dart';
 import 'package:ag_mall/models/order_model.dart';
 import 'package:ag_mall/repositories/order_repository.dart';
+
+import '../core/constants/app_status.dart';
 
 /// Repository provider
 final orderRepositoryProvider = Provider<OrderRepository>((ref) {
@@ -46,12 +49,12 @@ final confirmedOrdersProvider = Provider<List<OrderModel>>((ref) {
 
 final processingOrdersProvider = Provider<List<OrderModel>>((ref) {
   final orders = ref.watch(_ordersBaseProvider);
-  return orders.where((o) => o.isProcessing).toList();
+  return orders.where((o) => o.status == OrderStatus.packed).toList();
 });
 
 final shippedOrdersProvider = Provider<List<OrderModel>>((ref) {
   final orders = ref.watch(_ordersBaseProvider);
-  return orders.where((o) => o.isShipped).toList();
+  return orders.where((o) => o.status == OrderStatus.outForDelivery).toList();
 });
 
 final deliveredOrdersProvider = Provider<List<OrderModel>>((ref) {
@@ -70,19 +73,20 @@ final activeOrdersProvider = Provider<List<OrderModel>>((ref) {
 });
 
 /// Real-time stream of orders created by the Cloud Function for a specific subscription.
-final ordersForSubscriptionProvider =
-    StreamProvider.family<List<OrderModel>, String>((ref, subscriptionId) {
+final ordersForSubscriptionProvider = StreamProvider.family<List<OrderModel>, String>((ref, subscriptionId) {
   final uid = FirebaseAuth.instance.currentUser?.uid;
   if (uid == null) return const Stream.empty();
 
-  return FirebaseFirestore.instance
+  return FirebaseFirestore.instanceFor(
+    app: Firebase.app(),
+    databaseId: 'ag-mall',
+  )
       .collection(Collections.orders)
       .where('subscriptionId', isEqualTo: subscriptionId)
       .where('userId', isEqualTo: uid)
       .snapshots()
       .map((snap) {
-    final list =
-        snap.docs.map((d) => OrderModel.fromMap(d.data(), d.id)).toList();
+    final list = snap.docs.map((d) => OrderModel.fromMap(d.data(), d.id)).toList();
     list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return list;
   });
@@ -96,8 +100,7 @@ final orderByIdProvider = Provider.family<OrderModel?, String>((ref, orderId) {
       );
 });
 
-final orderByIdStreamProvider =
-    StreamProvider.family<OrderModel?, String>((ref, orderId) {
+final orderByIdStreamProvider = StreamProvider.family<OrderModel?, String>((ref, orderId) {
   final repository = ref.read(orderRepositoryProvider);
   return repository.watchOrderById(orderId);
 });
@@ -108,8 +111,7 @@ final orderStatusFilterProvider = StateProvider<String?>((ref) => null);
 
 enum OrderDeliveryFilter { all, quick, scheduled }
 
-final orderDeliveryFilterProvider =
-    StateProvider<OrderDeliveryFilter>((ref) => OrderDeliveryFilter.all);
+final orderDeliveryFilterProvider = StateProvider<OrderDeliveryFilter>((ref) => OrderDeliveryFilter.all);
 
 final filteredOrdersProvider = Provider<List<OrderModel>>((ref) {
   final orders = ref.watch(orderProvider).value ?? [];

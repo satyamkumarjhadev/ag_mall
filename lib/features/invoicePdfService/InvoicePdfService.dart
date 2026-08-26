@@ -7,7 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/models/order_model.dart';
 import 'package:ag_mall/models/subscription_model.dart';
 
@@ -56,8 +56,7 @@ class _Pdf {
               color: _pdfBrand,
               margin: const pw.EdgeInsets.only(right: 6),
             ),
-            pw.Text(title,
-                style: style(size: 13, color: _pdfBrand, isBold: true)),
+            pw.Text(title, style: style(size: 13, color: _pdfBrand, isBold: true)),
           ],
         ),
       );
@@ -78,9 +77,7 @@ class _Pdf {
 
   static pw.Widget divider() => pw.Divider(color: PdfColors.grey300, height: 1);
 
-  static pw.Widget summaryRow(String label, String value,
-          {bool isBold = false, PdfColor? valueColor}) =>
-      pw.Padding(
+  static pw.Widget summaryRow(String label, String value, {bool isBold = false, PdfColor? valueColor}) => pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 3),
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -96,15 +93,13 @@ class _Pdf {
         child: pw.Text(text, style: style(size: 9, isBold: true)),
       );
 
-  static pw.Widget tableCell(String text, {pw.Alignment? align}) =>
-      pw.Container(
+  static pw.Widget tableCell(String text, {pw.Alignment? align}) => pw.Container(
         padding: const pw.EdgeInsets.all(6),
         alignment: align,
         child: pw.Text(text, style: style(size: 9)),
       );
 
-  static pw.Widget tableCellRight(String text) =>
-      tableCell(text, align: pw.Alignment.centerRight);
+  static pw.Widget tableCellRight(String text) => tableCell(text, align: pw.Alignment.centerRight);
 
   static pw.Widget footer(pw.Context ctx) => pw.Column(
         children: [
@@ -156,21 +151,18 @@ class OrderBillGenerator {
     final couponDiscount = (order.discount - mrpDiscount).clamp(0.0, double.infinity);
     final netProductAmount = (totalSellingPrice - couponDiscount).clamp(0.0, double.infinity);
 
-    final taxableAmount = netProductAmount +
-        order.deliveryCharge +
-        order.taxConfig.handlingCharge +
-        order.taxConfig.platformCharge;
+    final platformFee = order.platformFee;
+    final parkingFee = order.parkingFee;
+    final extraOrderCharge = order.extraOrderCharge;
 
-    final gstAmount = order.taxConfig.gstPercentage > 0
-        ? taxableAmount * order.taxConfig.gstPercentage / 100
-        : 0.0;
+    final baseTotal = netProductAmount + order.deliveryCharge + platformFee + parkingFee + extraOrderCharge;
 
-    final subtotalWithTax = taxableAmount + gstAmount;
+    const gstAmount = 0.0;
 
     final gatewayFee = (order.paymentMethod != null &&
             order.paymentMethod!.toLowerCase() != 'cod' &&
             order.paymentMethod!.toLowerCase() != 'cash on delivery')
-        ? subtotalWithTax * order.taxConfig.paymentGatewayChargePercentage / 100
+        ? baseTotal * order.taxConfig.paymentGatewayChargePercentage / 100
         : 0.0;
 
     final statusColor = order.status.toLowerCase() == 'delivered'
@@ -202,8 +194,7 @@ class OrderBillGenerator {
                   children: [
                     pw.Text(
                       'ORDER BILL',
-                      style: _Pdf.style(
-                          size: 22, color: PdfColors.white, isBold: true),
+                      style: _Pdf.style(size: 22, color: PdfColors.white, isBold: true),
                     ),
                     pw.SizedBox(height: 4),
                     pw.Text(
@@ -221,23 +212,20 @@ class OrderBillGenerator {
                   crossAxisAlignment: pw.CrossAxisAlignment.end,
                   children: [
                     pw.Container(
-                      padding: const pw.EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                      padding: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: pw.BoxDecoration(
                         color: PdfColors.white,
                         borderRadius: pw.BorderRadius.circular(6),
                       ),
                       child: pw.Text(
                         order.status.toUpperCase(),
-                        style: _Pdf.style(
-                            size: 11, color: statusColor, isBold: true),
+                        style: _Pdf.style(size: 11, color: statusColor, isBold: true),
                       ),
                     ),
                     pw.SizedBox(height: 8),
                     pw.Text(
                       'Order #${order.orderNumber}',
-                      style: _Pdf.style(
-                          size: 10, color: PdfColors.white, isBold: true),
+                      style: _Pdf.style(size: 10, color: PdfColors.white, isBold: true),
                     ),
                     pw.Text(
                       dateFormat.format(order.createdAt),
@@ -257,11 +245,9 @@ class OrderBillGenerator {
           _Pdf.infoRow('Date', dateFormat.format(order.createdAt)),
           _Pdf.infoRow('Payment Method', order.paymentMethod ?? '-'),
           _Pdf.infoRow('Payment Status', order.paymentStatus ?? '-'),
-          if (order.appliedCouponCode != null &&
-              order.appliedCouponCode!.isNotEmpty)
+          if (order.appliedCouponCode != null && order.appliedCouponCode!.isNotEmpty)
             _Pdf.infoRow('Coupon Applied', order.appliedCouponCode!),
-          if (order.notes != null && order.notes!.isNotEmpty)
-            _Pdf.infoRow('Notes', order.notes!),
+          if (order.notes != null && order.notes!.isNotEmpty) _Pdf.infoRow('Notes', order.notes!),
 
           // ── CUSTOMER ─────────────────────────────────────────────────
           _Pdf.sectionTitle('Customer'),
@@ -270,15 +256,13 @@ class OrderBillGenerator {
 
           // ── DELIVERY ADDRESS ─────────────────────────────────────────
           _Pdf.sectionTitle('Delivery Address'),
-          _Pdf.infoRow('Contact',
-              '${order.deliveryAddress.name}  ·  ${order.deliveryAddress.phone}'),
+          _Pdf.infoRow('Contact', '${order.deliveryAddress.name}  ·  ${order.deliveryAddress.phone}'),
           _Pdf.infoRow(
               'Address',
               [
                 order.deliveryAddress.address,
                 order.deliveryAddress.locality,
-                if (order.deliveryAddress.subLocality.isNotEmpty)
-                  order.deliveryAddress.subLocality,
+                if (order.deliveryAddress.subLocality.isNotEmpty) order.deliveryAddress.subLocality,
                 order.deliveryAddress.city,
                 order.deliveryAddress.state,
                 order.deliveryAddress.pinCode,
@@ -319,9 +303,13 @@ class OrderBillGenerator {
                     finalAmount: 0,
                   ),
                 );
+
+                // Try to get the variant name/unit if detail doesn't have it
+                final String productDisplayName = detail.unit.isNotEmpty ? '${product.name} (${detail.unit})' : product.name;
+
                 return pw.TableRow(
                   children: [
-                    _Pdf.tableCell(product.name),
+                    _Pdf.tableCell(productDisplayName),
                     _Pdf.tableCellRight('${detail.packSize} pcs'),
                     _Pdf.tableCellRight(fmt(detail.mrpPerPack ?? 0)),
                     _Pdf.tableCellRight(fmt(detail.pricePerPack)),
@@ -346,9 +334,7 @@ class OrderBillGenerator {
             child: pw.Column(
               children: [
                 _Pdf.summaryRow('Items Total (MRP)', fmt(totalMrp)),
-                if (mrpDiscount > 0)
-                  _Pdf.summaryRow('Product Discount', '- ${fmt(mrpDiscount)}',
-                      valueColor: _pdfSuccess),
+                if (mrpDiscount > 0) _Pdf.summaryRow('Product Discount', '- ${fmt(mrpDiscount)}', valueColor: _pdfSuccess),
                 if (couponDiscount > 0)
                   _Pdf.summaryRow(
                     'Coupon (${order.appliedCouponCode ?? 'Savings'})',
@@ -361,19 +347,10 @@ class OrderBillGenerator {
                 _Pdf.divider(),
                 pw.SizedBox(height: 4),
                 _Pdf.summaryRow('Delivery Charge', fmt(order.deliveryCharge)),
-                if (order.taxConfig.platformCharge > 0)
-                  _Pdf.summaryRow(
-                      'Platform Fee', fmt(order.taxConfig.platformCharge)),
-                if (order.taxConfig.handlingCharge > 0)
-                  _Pdf.summaryRow(
-                      'Handling Charge', fmt(order.taxConfig.handlingCharge)),
-                if (order.taxConfig.gstPercentage > 0)
-                  _Pdf.summaryRow(
-                    'GST (${order.taxConfig.gstPercentage}%)',
-                    fmt(gstAmount),
-                  ),
-                if (gatewayFee > 0)
-                  _Pdf.summaryRow('Payment Gateway Fee', fmt(gatewayFee)),
+                if (platformFee > 0) _Pdf.summaryRow('Platform Fee', fmt(platformFee)),
+                if (parkingFee > 0) _Pdf.summaryRow('Parking Fee', fmt(parkingFee)),
+                if (extraOrderCharge > 0) _Pdf.summaryRow('Extra Order Charge', fmt(extraOrderCharge)),
+                if (gatewayFee > 0) _Pdf.summaryRow('Payment Gateway Fee', fmt(gatewayFee)),
                 pw.SizedBox(height: 4),
                 _Pdf.divider(),
                 pw.SizedBox(height: 4),
@@ -439,8 +416,7 @@ class SubscriptionPdfGenerator {
       symbol: AppConfig.currencySymbol,
     );
     String fmt(num v) => currency.format(v);
-    String fmtDate(DateTime? d) =>
-        d == null ? '-' : DateFormat('dd MMM yyyy, hh:mm a').format(d);
+    String fmtDate(DateTime? d) => d == null ? '-' : DateFormat('dd MMM yyyy, hh:mm a').format(d);
 
     pw.Widget section(String title, List<pw.Widget> children) => pw.Container(
           margin: const pw.EdgeInsets.only(bottom: 14),
@@ -487,20 +463,16 @@ class SubscriptionPdfGenerator {
                   children: [
                     pw.Text(
                       'SUBSCRIPTION REPORT',
-                      style:
-                          _Pdf.style(size: 22, color: _pdfBrand, isBold: true),
+                      style: _Pdf.style(size: 22, color: _pdfBrand, isBold: true),
                     ),
                     pw.SizedBox(height: 4),
-                    pw.Text(AppConfig.appName,
-                        style: _Pdf.style(size: 11, color: _pdfBrand)),
+                    pw.Text(AppConfig.appName, style: _Pdf.style(size: 11, color: _pdfBrand)),
                     pw.SizedBox(height: 2),
-                    pw.Text('ID: ${model.id ?? '-'}',
-                        style: _Pdf.style(size: 10)),
+                    pw.Text('ID: ${model.id ?? '-'}', style: _Pdf.style(size: 10)),
                   ],
                 ),
                 pw.Container(
-                  padding: const pw.EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 8),
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: pw.BoxDecoration(
                     color: PdfColors.white,
                     borderRadius: pw.BorderRadius.circular(8),
@@ -626,43 +598,28 @@ class SubscriptionPdfGenerator {
 
           section('Delivery Config', [
             _Pdf.infoRow('Type', model.deliveryConfig.deliveryTypeApplied),
-            _Pdf.infoRow(
-                'Base Charge', fmt(model.deliveryConfig.baseDeliveryCharge)),
-            _Pdf.infoRow(
-                'Per KM', fmt(model.deliveryConfig.deliveryChargePerKm)),
-            _Pdf.infoRow(
-                'Fixed Charge', fmt(model.deliveryConfig.fixedDeliveryCharge)),
-            _Pdf.infoRow('Fixed KM Charge',
-                fmt(model.deliveryConfig.fixedDeliveryChargeForKm)),
-            _Pdf.infoRow('Free Delivery Threshold',
-                fmt(model.deliveryConfig.freeDeliveryThreshold)),
-            _Pdf.infoRow('Free Delivery Days',
-                model.deliveryConfig.freeDeliveryDays.toString()),
+            _Pdf.infoRow('Base Charge', fmt(model.deliveryConfig.baseDeliveryCharge)),
+            _Pdf.infoRow('Per KM', fmt(model.deliveryConfig.deliveryChargePerKm)),
+            _Pdf.infoRow('Fixed Charge', fmt(model.deliveryConfig.fixedDeliveryCharge)),
+            _Pdf.infoRow('Fixed KM Charge', fmt(model.deliveryConfig.fixedDeliveryChargeForKm)),
+            _Pdf.infoRow('Free Delivery Threshold', fmt(model.deliveryConfig.freeDeliveryThreshold)),
+            _Pdf.infoRow('Free Delivery Days', model.deliveryConfig.freeDeliveryDays.toString()),
           ]),
 
           section('Delivery Boy Config', [
-            _Pdf.infoRow(
-                'Base Charge', fmt(model.deliveryBoyConfig.baseDeliveryCharge)),
-            _Pdf.infoRow(
-                'Delivery Charge', fmt(model.deliveryBoyConfig.deliveryCharge)),
-            _Pdf.infoRow(
-                'Per KM', fmt(model.deliveryBoyConfig.deliveryChargePerKm)),
-            _Pdf.infoRow('Fixed Charge',
-                fmt(model.deliveryBoyConfig.fixedDeliveryCharge)),
-            _Pdf.infoRow('Fixed KM Charge',
-                fmt(model.deliveryBoyConfig.fixedDeliveryChargeForKm)),
-            _Pdf.infoRow('Estimated Payout',
-                fmt(model.deliveryBoyConfig.estimatedDeliveryBoyPayout)),
+            _Pdf.infoRow('Base Charge', fmt(model.deliveryBoyConfig.baseDeliveryCharge)),
+            _Pdf.infoRow('Delivery Charge', fmt(model.deliveryBoyConfig.deliveryCharge)),
+            _Pdf.infoRow('Per KM', fmt(model.deliveryBoyConfig.deliveryChargePerKm)),
+            _Pdf.infoRow('Fixed Charge', fmt(model.deliveryBoyConfig.fixedDeliveryCharge)),
+            _Pdf.infoRow('Fixed KM Charge', fmt(model.deliveryBoyConfig.fixedDeliveryChargeForKm)),
+            _Pdf.infoRow('Estimated Payout', fmt(model.deliveryBoyConfig.estimatedDeliveryBoyPayout)),
           ]),
 
           section('Tax Configuration', [
             _Pdf.infoRow('GST', '${model.taxConfig.gstPercentage}%'),
-            _Pdf.infoRow(
-                'Handling Charge', fmt(model.taxConfig.handlingCharge)),
-            _Pdf.infoRow(
-                'Platform Charge', fmt(model.taxConfig.platformCharge)),
-            _Pdf.infoRow('Payment Gateway',
-                '${model.taxConfig.paymentGatewayChargePercentage}%'),
+            _Pdf.infoRow('Parking Fee', fmt(model.taxConfig.handlingCharge)),
+            _Pdf.infoRow('Platform Charge', fmt(model.taxConfig.platformCharge)),
+            _Pdf.infoRow('Payment Gateway', '${model.taxConfig.paymentGatewayChargePercentage}%'),
           ]),
         ],
       ),

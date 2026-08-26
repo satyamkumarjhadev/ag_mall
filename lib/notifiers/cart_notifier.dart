@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:ag_mall/firebase/cart_firestore_ds.dart';
@@ -34,7 +35,10 @@ final cartItemsProvider =
 
   if (cart == null || cart.items.isEmpty) return {};
 
-  final firestore = FirebaseFirestore.instance;
+  final firestore = FirebaseFirestore.instanceFor(
+    app: Firebase.app(),
+    databaseId: 'ag-mall',
+  );
   final variantDs = VariantFirestoreDsImpl();
   final productIds = cart.items.map((e) => e.productId).toSet().toList();
 
@@ -46,14 +50,12 @@ final cartItemsProvider =
         .map((id) => firestore.collection(Collections.products).doc(id).get()),
   );
 
-  // Fetch variants for each product in parallel, attach to product
   final Map<String, ProductModel> products = {};
-  await Future.wait(snapshots.map((doc) async {
-    if (!doc.exists || doc.data() == null) return;
-    final product = ProductModel.fromFirestore(doc);
-    final variants = await variantDs.getVariantsByProduct(doc.id).first;
-    products[doc.id] = product.withVariants(variants);
-  }));
+  for (var doc in snapshots) {
+    if (doc.exists && doc.data() != null) {
+      products[doc.id] = ProductModel.fromFirestore(doc);
+    }
+  }
 
   return products;
 });

@@ -1,12 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
+import 'package:firebase_core/firebase_core.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 
 class CartDataPush {
   final FirebaseFirestore _firestore;
 
   CartDataPush({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+      : _firestore = firestore ?? FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall');
 
   Future<void> clearCarts() async {
     final snapshot = await _firestore.collection(Collections.cart).get();

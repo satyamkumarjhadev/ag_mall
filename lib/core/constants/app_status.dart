@@ -5,8 +5,7 @@
 abstract final class OrderStatus {
   static const String pending = 'pending';
   static const String confirmed = 'confirmed';
-  static const String processing = 'processing';
-  static const String shipped = 'shipped';
+  static const String packed = 'packed';
   static const String outForDelivery = 'out_for_delivery';
   static const String delivered = 'delivered';
   static const String cancelled = 'cancelled';

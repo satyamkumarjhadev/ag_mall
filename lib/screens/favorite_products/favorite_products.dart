@@ -75,12 +75,12 @@ class FavoriteProductsScreen extends ConsumerWidget {
     return Consumer(
       builder: (context, ref, child) {
         return GridView.builder(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.fromLTRB(12.w, 16.h, 12.w, 20.h),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            childAspectRatio: 0.72,
+            mainAxisSpacing: 16.h,
             crossAxisSpacing: 12.w,
-            mainAxisSpacing: 12.h,
+            childAspectRatio: 0.72,
           ),
           itemCount: products.length,
           itemBuilder: (context, index) {
@@ -102,9 +102,7 @@ class FavoriteProductsScreen extends ConsumerWidget {
     final variant = activeVariants.first;
     if (variant.stock <= 0) return;
 
-    final deliveryType = variant.availableDeliveryTypes.isNotEmpty
-        ? variant.availableDeliveryTypes.first
-        : DeliveryType.quick;
+    final deliveryType = variant.availableDeliveryTypes.isNotEmpty ? variant.availableDeliveryTypes.first : DeliveryType.quick;
 
     final warehouseId = variant.inventory?.warehouseId ??
         ref.read(cartProvider).value?.warehouseId ??
@@ -154,27 +152,22 @@ class FavoriteButton extends ConsumerWidget {
         final isFav = ids.contains(productId);
         return InkWell(
           onTap: () async {
-            await ref
-                .read(favoritesNotifierProvider.notifier)
-                .toggle(productId);
+            await ref.read(favoritesNotifierProvider.notifier).toggle(productId);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
                   isFav ? 'Removed from favorites' : 'Added to favorites',
                 ),
+                behavior: SnackBarBehavior.floating,
               ),
             );
           },
           child: Container(
-            decoration: BoxDecoration(
-              // color: isFav ? AppColors.success : AppColors.textSecondary,
-              shape: BoxShape.circle,
-            ),
-            padding: const EdgeInsets.all(1),
+            padding: EdgeInsets.all(4.w),
             child: Icon(
-              Icons.favorite,
-              color: isFav ? AppColors.success : AppColors.textSecondary,
-              size: 24,
+              isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              color: isFav ? AppColors.error : AppColors.grey500,
+              size: size ?? 24.sp,
             ),
           ),
         );

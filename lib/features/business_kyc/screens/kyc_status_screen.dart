@@ -1,7 +1,6 @@
 // import 'package:cloud_firestore/cloud_firestore.dart';
 // import 'package:firebase_auth/firebase_auth.dart';
 // import 'package:flutter/material.dart';
-// import 'package:flutter_animate/flutter_animate.dart';
 // import 'package:flutter_riverpod/flutter_riverpod.dart';
 // import 'package:flutter_screenutil/flutter_screenutil.dart';
 // import 'package:go_router/go_router.dart';
@@ -11,13 +10,22 @@
 // import 'package:ag_mall/features/business_kyc/providers/business_kyc_providers.dart';
 // import 'package:ag_mall/models/UserModel.dart';
 //
-// class KycStatusScreen extends ConsumerWidget {
-//   final UserModel user;
+// import '../../../notifiers/user_notifier.dart';
 //
-//   const KycStatusScreen({super.key, required this.user});
+// class KycStatusScreen extends ConsumerWidget {
+//   final UserModel? user;
+//
+//   const KycStatusScreen({super.key, this.user});
 //
 //   @override
 //   Widget build(BuildContext context, WidgetRef ref) {
+//     final effectiveUser = user ?? ref.watch(userProvider).value;
+//
+//     if (effectiveUser == null) {
+//       return const Scaffold(
+//         body: Center(child: CircularProgressIndicator()),
+//       );
+//     }
 //     final uid = FirebaseAuth.instance.currentUser?.uid;
 //     if (uid == null) {
 //       return const Scaffold(
@@ -37,9 +45,7 @@
 //       ),
 //       data: (kyc) {
 //         return Scaffold(
-//           body: kyc == null
-//               ? _buildNoKycBody(context)
-//               : KycStatusScreenContent(kyc: kyc, user: user),
+//           body: kyc == null ? _buildNoKycBody(context) : KycStatusScreenContent(kyc: kyc, user: effectiveUser),
 //         );
 //       },
 //     );
@@ -93,51 +99,58 @@
 //   }
 // }
 //
-// class KycStatusScreenContent extends StatelessWidget {
+// class KycStatusScreenContent extends ConsumerWidget {
 //   final BusinessKycModel kyc;
 //   final UserModel? user;
 //
 //   const KycStatusScreenContent({super.key, required this.kyc, this.user});
 //
 //   @override
-//   Widget build(BuildContext context) {
-//     final status = kyc.verification.kycStatus;
-//     final theme = Theme.of(context);
-//     final scheme = theme.colorScheme;
+//   Widget build(BuildContext context, WidgetRef ref) {
+//     // Watch for live changes to this specific KYC record
+//     final liveKycAsync = ref.watch(businessKycByUserIdProvider(kyc.userId));
 //
-//     return Column(
-//       children: [
-//         Expanded(
-//           child: SingleChildScrollView(
-//             child: Column(
-//               children: [
-//                 _buildHeader(context),
-//                 Padding(
-//                   padding: EdgeInsets.all(16.r),
-//                   child: Column(
-//                     children: [
-//                       _buildStatusCard(context),
-//                       SizedBox(height: 16.h),
-//                       _buildTimeline(context),
-//                       SizedBox(height: 16.h),
-//                       _buildInfoSection(context),
-//                       SizedBox(height: 16.h),
-//                       _buildDocumentsSection(),
-//                     ],
-//                   ),
+//     return liveKycAsync.when(
+//       data: (liveKyc) {
+//         final currentKyc = liveKyc ?? kyc;
+//
+//         return Column(
+//           children: [
+//             Expanded(
+//               child: SingleChildScrollView(
+//                 child: Column(
+//                   children: [
+//                     _buildHeader(context, currentKyc),
+//                     Padding(
+//                       padding: EdgeInsets.all(16.r),
+//                       child: Column(
+//                         children: [
+//                           _buildStatusCard(context, currentKyc),
+//                           SizedBox(height: 16.h),
+//                           _buildTimeline(context, currentKyc),
+//                           SizedBox(height: 16.h),
+//                           _buildInfoSection(context, currentKyc),
+//                           SizedBox(height: 16.h),
+//                           _buildDocumentsSection(currentKyc),
+//                         ],
+//                       ),
+//                     ),
+//                   ],
 //                 ),
-//               ],
+//               ),
 //             ),
-//           ),
-//         ),
-//         _buildActionButton(context),
-//       ],
+//             _buildActionButton(context, currentKyc),
+//           ],
+//         );
+//       },
+//       loading: () => const Center(child: CircularProgressIndicator()),
+//       error: (_, __) => const Center(child: Text("Error syncing status")),
 //     );
 //   }
 //
-//   Widget _buildHeader(BuildContext context) {
+//   Widget _buildHeader(BuildContext context, BusinessKycModel currentKyc) {
 //     final scheme = Theme.of(context).colorScheme;
-//     final status = kyc.verification.kycStatus;
+//     final status = currentKyc.verification.kycStatus;
 //     final isApproved = status == KycStatus.approved;
 //
 //     return Container(
@@ -156,25 +169,17 @@
 //           CircleAvatar(
 //             radius: 70.r,
 //             backgroundColor: Colors.white24,
-//             backgroundImage: user?.userImg.isNotEmpty == true
-//                 ? NetworkImage(user!.userImg)
-//                 : null,
-//             child: user?.userImg.isEmpty != false
-//                 ? Icon(Icons.business, size: 40.r, color: Colors.white)
-//                 : null,
-//           ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
+//             backgroundImage: user?.userImg.isNotEmpty == true ? NetworkImage(user!.userImg) : null,
+//             child: user?.userImg.isEmpty != false ? Icon(Icons.business, size: 40.r, color: Colors.white) : null,
+//           ),
 //           SizedBox(height: 16.h),
 //           Text(
-//             kyc.identity.businessName,
-//             style: TextStyle(
-//                 fontSize: 22.sp,
-//                 fontWeight: FontWeight.bold,
-//                 color: Colors.white),
+//             currentKyc.identity.businessName,
+//             style: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold, color: Colors.white),
 //           ),
 //           Text(
-//             kyc.identity.ownerName,
-//             style: TextStyle(
-//                 fontSize: 14.sp, color: Colors.white.withOpacity(0.9)),
+//             currentKyc.identity.ownerName,
+//             style: TextStyle(fontSize: 14.sp, color: Colors.white.withValues(alpha: 0.9)),
 //           ),
 //           SizedBox(height: 16.h),
 //           Container(
@@ -210,8 +215,8 @@
 //     );
 //   }
 //
-//   Widget _buildStatusCard(BuildContext context) {
-//     final status = kyc.verification.kycStatus;
+//   Widget _buildStatusCard(BuildContext context, BusinessKycModel currentKyc) {
+//     final status = currentKyc.verification.kycStatus;
 //     final isRejected = status == KycStatus.rejected;
 //
 //     return Card(
@@ -239,17 +244,13 @@
 //             Text(
 //               _statusMessage(status),
 //               textAlign: TextAlign.center,
-//               style: TextStyle(
-//                   fontSize: 14.sp, fontWeight: FontWeight.w500, height: 1.5),
+//               style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500, height: 1.5),
 //             ),
-//             if (isRejected && kyc.verification.rejectionReason != null) ...[
+//             if (isRejected && currentKyc.verification.rejectionReason != null) ...[
 //               SizedBox(height: 8.h),
 //               Text(
-//                 "Reason: ${kyc.verification.rejectionReason}",
-//                 style: TextStyle(
-//                     color: Colors.red.shade700,
-//                     fontSize: 13.sp,
-//                     fontWeight: FontWeight.bold),
+//                 "Reason: ${currentKyc.verification.rejectionReason}",
+//                 style: TextStyle(color: Colors.red.shade700, fontSize: 13.sp, fontWeight: FontWeight.bold),
 //               ),
 //             ]
 //           ],
@@ -258,34 +259,24 @@
 //     );
 //   }
 //
-//   Widget _buildTimeline(BuildContext context) {
-//     final status = kyc.verification.kycStatus;
+//   Widget _buildTimeline(BuildContext context, BusinessKycModel currentKyc) {
+//     final status = currentKyc.verification.kycStatus;
 //     return Card(
 //       elevation: 0,
-//       shape: RoundedRectangleBorder(
-//           borderRadius: BorderRadius.circular(16.r),
-//           side: BorderSide(color: Colors.grey.shade200)),
+//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r), side: BorderSide(color: Colors.grey.shade200)),
 //       child: Padding(
 //         padding: EdgeInsets.all(20.r),
 //         child: Column(
 //           crossAxisAlignment: CrossAxisAlignment.start,
 //           children: [
-//             Text("Verification Timeline",
-//                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp)),
+//             Text("Verification Timeline", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp)),
 //             SizedBox(height: 16.h),
-//             _timelineItem("Submitted", true, kyc.verification.submittedAt),
+//             _timelineItem("Submitted", true, currentKyc.verification.submittedAt),
+//             _timelineItem("Under Review", status != KycStatus.draft, currentKyc.updatedAt),
 //             _timelineItem(
-//                 "Under Review", status != KycStatus.draft, kyc.updatedAt),
-//             _timelineItem(
-//               status == KycStatus.approved
-//                   ? "Approved"
-//                   : (status == KycStatus.rejected
-//                       ? "Rejected"
-//                       : "Verification Complete"),
+//               status == KycStatus.approved ? "Approved" : (status == KycStatus.rejected ? "Rejected" : "Verification Complete"),
 //               status == KycStatus.approved || status == KycStatus.rejected,
-//               status == KycStatus.approved || status == KycStatus.rejected
-//                   ? kyc.updatedAt
-//                   : null,
+//               status == KycStatus.approved || status == KycStatus.rejected ? currentKyc.updatedAt : null,
 //             ),
 //           ],
 //         ),
@@ -298,20 +289,15 @@
 //       padding: EdgeInsets.only(bottom: 8.h),
 //       child: Row(
 //         children: [
-//           Icon(isDone ? Icons.check_circle : Icons.radio_button_unchecked,
-//               color: isDone ? Colors.green : Colors.grey, size: 20.sp),
+//           Icon(isDone ? Icons.check_circle : Icons.radio_button_unchecked, color: isDone ? Colors.green : Colors.grey, size: 20.sp),
 //           SizedBox(width: 12.w),
 //           Expanded(
 //             child: Column(
 //               crossAxisAlignment: CrossAxisAlignment.start,
 //               children: [
-//                 Text(title,
-//                     style: TextStyle(
-//                         fontWeight:
-//                             isDone ? FontWeight.bold : FontWeight.normal)),
+//                 Text(title, style: TextStyle(fontWeight: isDone ? FontWeight.bold : FontWeight.normal)),
 //                 if (ts != null)
-//                   Text(DateFormat.yMMMd().add_jm().format(ts.toDate()),
-//                       style: TextStyle(fontSize: 11.sp, color: Colors.grey)),
+//                   Text(DateFormat.yMMMd().add_jm().format(ts.toDate()), style: TextStyle(fontSize: 11.sp, color: Colors.grey)),
 //               ],
 //             ),
 //           ),
@@ -320,26 +306,20 @@
 //     );
 //   }
 //
-//   Widget _buildInfoSection(BuildContext context) {
+//   Widget _buildInfoSection(BuildContext context, BusinessKycModel currentKyc) {
 //     return Card(
 //       elevation: 0,
-//       shape: RoundedRectangleBorder(
-//           borderRadius: BorderRadius.circular(16.r),
-//           side: BorderSide(color: Colors.grey.shade200)),
+//       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r), side: BorderSide(color: Colors.grey.shade200)),
 //       child: Padding(
 //         padding: EdgeInsets.all(20.r),
 //         child: Column(
 //           crossAxisAlignment: CrossAxisAlignment.start,
 //           children: [
-//             Text("Business Information",
-//                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp)),
+//             Text("Business Information", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp)),
 //             const Divider(height: 24),
-//             _detailRow("GST No.", kyc.legalDocuments.gstNumber),
-//             _detailRow("PAN No.", kyc.legalDocuments.panNumber),
-//             _detailRow(
-//                 "Address",
-//                 kyc.address.fullAddress ??
-//                     "${kyc.address.addressLine1}, ${kyc.address.city}"),
+//             _detailRow("GST No.", currentKyc.legalDocuments.gstNumber),
+//             _detailRow("PAN No.", currentKyc.legalDocuments.panNumber),
+//             _detailRow("Address", currentKyc.address.fullAddress ?? "${currentKyc.address.addressLine1}, ${currentKyc.address.city}"),
 //           ],
 //         ),
 //       ),
@@ -347,28 +327,30 @@
 //   }
 //
 //   Widget _documentCard({
+//     required BuildContext context,
 //     required String title,
 //     String? imageUrl,
 //     required VoidCallback onTap,
 //   }) {
+//     final scheme = Theme.of(context).colorScheme;
 //     final uploaded = imageUrl != null && imageUrl.isNotEmpty;
 //
 //     return GestureDetector(
 //       onTap: onTap,
 //       child: Container(
-//         width: 140.w,
+//         width: 160.w, // Increased width for better visibility
 //         decoration: BoxDecoration(
-//           borderRadius: BorderRadius.circular(18.r),
+//           borderRadius: BorderRadius.circular(16.r),
 //           color: Colors.white,
 //           border: Border.all(
-//             color: uploaded
-//                 ? Colors.green.withValues(alpha: .3)
-//                 : Colors.red.withValues(alpha: .3),
+//             color: uploaded ? Colors.blue.withOpacity(0.3) : Colors.red.withOpacity(0.3),
+//             width: 1.5,
 //           ),
 //           boxShadow: [
 //             BoxShadow(
-//               blurRadius: 10,
-//               color: Colors.black.withValues(alpha: .05),
+//               blurRadius: 12,
+//               offset: const Offset(0, 4),
+//               color: Colors.black.withOpacity(0.05),
 //             ),
 //           ],
 //         ),
@@ -377,28 +359,54 @@
 //             Expanded(
 //               child: ClipRRect(
 //                 borderRadius: BorderRadius.vertical(
-//                   top: Radius.circular(18.r),
+//                   top: Radius.circular(16.r),
 //                 ),
 //                 child: uploaded
-//                     ? Image.network(
-//                         imageUrl,
-//                         width: double.infinity,
-//                         fit: BoxFit.cover,
+//                     ? Stack(
+//                         fit: StackFit.expand,
+//                         children: [
+//                           Image.network(
+//                             imageUrl,
+//                             fit: BoxFit.cover,
+//                             loadingBuilder: (context, child, progress) {
+//                               if (progress == null) return child;
+//                               return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+//                             },
+//                             errorBuilder: (context, _, __) => Container(
+//                               color: Colors.grey.shade100,
+//                               child: const Icon(Icons.picture_as_pdf, color: Colors.red, size: 40),
+//                             ),
+//                           ),
+//                           Positioned(
+//                             top: 8,
+//                             right: 8,
+//                             child: Container(
+//                               padding: const EdgeInsets.all(4),
+//                               decoration: const BoxDecoration(color: Colors.white70, shape: BoxShape.circle),
+//                               child: const Icon(Icons.zoom_in_rounded, size: 16, color: Colors.blue),
+//                             ),
+//                           ),
+//                         ],
 //                       )
 //                     : Container(
-//                         color: Colors.grey.shade100,
+//                         color: Colors.grey.shade50,
 //                         child: Center(
 //                           child: Icon(
 //                             Icons.image_not_supported_outlined,
-//                             size: 40.sp,
-//                             color: Colors.grey,
+//                             size: 32.sp,
+//                             color: Colors.grey.shade400,
 //                           ),
 //                         ),
 //                       ),
 //               ),
 //             ),
-//             Padding(
-//               padding: EdgeInsets.all(10.w),
+//             Container(
+//               width: double.infinity,
+//               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+//               decoration: BoxDecoration(
+//                 color: uploaded ? Colors.blue.withOpacity(0.03) : Colors.red.withOpacity(0.03),
+//                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(16.r)),
+//               ),
 //               child: Row(
 //                 children: [
 //                   Expanded(
@@ -408,14 +416,15 @@
 //                       overflow: TextOverflow.ellipsis,
 //                       style: TextStyle(
 //                         fontSize: 12.sp,
-//                         fontWeight: FontWeight.w600,
+//                         fontWeight: FontWeight.bold,
+//                         color: scheme.onSurface,
 //                       ),
 //                     ),
 //                   ),
 //                   Icon(
-//                     uploaded ? Icons.verified : Icons.error_outline,
-//                     size: 18.sp,
-//                     color: uploaded ? Colors.green : Colors.red,
+//                     uploaded ? Icons.check_circle : Icons.error_outline,
+//                     size: 16.sp,
+//                     color: uploaded ? Colors.blue : Colors.red,
 //                   ),
 //                 ],
 //               ),
@@ -426,129 +435,54 @@
 //     );
 //   }
 //
-//   Widget _buildDocumentsSection() {
+//   Widget _buildDocumentsSection(BusinessKycModel currentKyc) {
 //     final docs = [
-//       {
-//         'title': 'GST Certificate',
-//         'url': kyc.images.gstCertificateUrl,
-//       },
-//       {
-//         'title': 'PAN Card',
-//         'url': kyc.images.panCardUrl,
-//       },
-//       {
-//         'title': 'Owner Photo',
-//         'url': kyc.images.ownerPhotoUrl,
-//       },
-//       {
-//         'title': 'Shop Photo',
-//         'url': kyc.images.shopPhotoUrl,
-//       },
-//     ];
+//       {'title': 'GST Certificate', 'url': currentKyc.images.gstCertificateUrl},
+//       {'title': 'PAN Card', 'url': currentKyc.images.panCardUrl},
+//       {'title': 'Shop Photo', 'url': currentKyc.images.shopPhotoUrl},
+//       {'title': 'Owner Photo', 'url': currentKyc.images.ownerPhotoUrl},
+//     ].where((doc) => doc['url'] != null && doc['url']!.isNotEmpty).toList();
+//
+//     if (docs.isEmpty) return const SizedBox.shrink();
 //
 //     return Column(
 //       crossAxisAlignment: CrossAxisAlignment.start,
 //       children: [
-//         Text(
-//           'Uploaded Documents',
-//           style: TextStyle(
-//             fontSize: 16.sp,
-//             fontWeight: FontWeight.bold,
-//           ),
+//         Row(
+//           children: [
+//             Text(
+//               'Submitted Documents',
+//               style: TextStyle(
+//                 fontSize: 16.sp,
+//                 fontWeight: FontWeight.bold,
+//               ),
+//             ),
+//             const Spacer(),
+//             Text(
+//               'Tap to verify',
+//               style: TextStyle(fontSize: 11.sp, color: Colors.blue, fontWeight: FontWeight.w500),
+//             ),
+//           ],
 //         ),
 //         SizedBox(height: 12.h),
 //         SizedBox(
-//           height: 150.h,
+//           height: 180.h, // Increased height for better thumbnails
 //           child: ListView.separated(
 //             scrollDirection: Axis.horizontal,
 //             itemCount: docs.length,
-//             separatorBuilder: (_, __) => SizedBox(width: 12.w),
+//             padding: EdgeInsets.symmetric(vertical: 4.h),
+//             separatorBuilder: (_, __) => SizedBox(width: 14.w),
 //             itemBuilder: (context, index) {
 //               final doc = docs[index];
 //               final url = doc['url'];
 //
 //               return _documentCard(
+//                 context: context,
 //                 title: doc['title']!,
 //                 imageUrl: url,
 //                 onTap: () {
-//                   // Handle document tap
-//
-// // open full screen viewer or options to update document if rejected
 //                   if (url != null && url.isNotEmpty) {
-//                     showDialog(
-//                       context: context,
-//                       builder: (context) {
-//                         final controller = TransformationController();
-//                         return StatefulBuilder(
-//                           builder: (context, setState) => Dialog(
-//                             backgroundColor: Colors.transparent,
-//                             insetPadding: EdgeInsets.all(10.w),
-//                             child: Stack(
-//                               alignment: Alignment.topRight,
-//                               children: [
-//                                 SizedBox(
-//                                   width: MediaQuery.of(context).size.width,
-//                                   height:
-//                                       MediaQuery.of(context).size.height * 0.85,
-//                                   child: InteractiveViewer(
-//                                     transformationController: controller,
-//                                     panEnabled: true,
-//                                     minScale: 0.5,
-//                                     maxScale: 4.0,
-//                                     child: Image.network(
-//                                       url,
-//                                       fit: BoxFit.contain,
-//                                     ),
-//                                   ),
-//                                 ),
-//                                 // Close button
-//                                 IconButton(
-//                                   icon: const Icon(Icons.close,
-//                                       color: Colors.white, size: 30),
-//                                   onPressed: () => Navigator.pop(context),
-//                                 ),
-//                                 // Zoom controls
-//                                 Positioned(
-//                                   bottom: 16,
-//                                   left: 0,
-//                                   right: 0,
-//                                   child: Row(
-//                                     mainAxisAlignment: MainAxisAlignment.center,
-//                                     children: [
-//                                       _zoomButton(
-//                                         icon: Icons.remove,
-//                                         onTap: () {
-//                                           final current = controller.value
-//                                               .getMaxScaleOnAxis();
-//                                           final next =
-//                                               (current - 0.5).clamp(0.5, 4.0);
-//                                           controller.value =
-//                                               Matrix4.diagonal3Values(
-//                                                   next, next, 1.0);
-//                                         },
-//                                       ),
-//                                       SizedBox(width: 16.w),
-//                                       _zoomButton(
-//                                         icon: Icons.add,
-//                                         onTap: () {
-//                                           final current = controller.value
-//                                               .getMaxScaleOnAxis();
-//                                           final next =
-//                                               (current + 0.5).clamp(0.5, 4.0);
-//                                           controller.value =
-//                                               Matrix4.diagonal3Values(
-//                                                   next, next, 1.0);
-//                                         },
-//                                       ),
-//                                     ],
-//                                   ),
-//                                 ),
-//                               ],
-//                             ),
-//                           ),
-//                         );
-//                       },
-//                     );
+//                     _showFullscreenViewer(context, url, doc['title']!);
 //                   }
 //                 },
 //               );
@@ -556,6 +490,82 @@
 //           ),
 //         ),
 //       ],
+//     );
+//   }
+//
+//   void _showFullscreenViewer(BuildContext context, String url, String title) {
+//     showDialog(
+//       context: context,
+//       builder: (context) {
+//         final controller = TransformationController();
+//         return Dialog(
+//           backgroundColor: Colors.transparent,
+//           insetPadding: EdgeInsets.zero,
+//           child: Stack(
+//             fit: StackFit.expand,
+//             children: [
+//               GestureDetector(
+//                 onTap: () => Navigator.pop(context),
+//                 child: Container(color: Colors.black),
+//               ),
+//               Column(
+//                 children: [
+//                   AppBar(
+//                     backgroundColor: Colors.transparent,
+//                     elevation: 0,
+//                     title: Text(title, style: const TextStyle(color: Colors.white)),
+//                     leading: IconButton(
+//                       icon: const Icon(Icons.close, color: Colors.white),
+//                       onPressed: () => Navigator.pop(context),
+//                     ),
+//                   ),
+//                   Expanded(
+//                     child: InteractiveViewer(
+//                       transformationController: controller,
+//                       panEnabled: true,
+//                       minScale: 0.5,
+//                       maxScale: 4.0,
+//                       child: Image.network(
+//                         url,
+//                         fit: BoxFit.contain,
+//                         loadingBuilder: (_, child, progress) {
+//                           if (progress == null) return child;
+//                           return const Center(child: CircularProgressIndicator());
+//                         },
+//                       ),
+//                     ),
+//                   ),
+//                   Padding(
+//                     padding: EdgeInsets.symmetric(vertical: 20.h),
+//                     child: Row(
+//                       mainAxisAlignment: MainAxisAlignment.center,
+//                       children: [
+//                         _zoomButton(
+//                           icon: Icons.remove,
+//                           onTap: () {
+//                             final current = controller.value.getMaxScaleOnAxis();
+//                             final next = (current - 0.5).clamp(0.5, 4.0);
+//                             controller.value = Matrix4.diagonal3Values(next, next, 1.0);
+//                           },
+//                         ),
+//                         SizedBox(width: 24.w),
+//                         _zoomButton(
+//                           icon: Icons.add,
+//                           onTap: () {
+//                             final current = controller.value.getMaxScaleOnAxis();
+//                             final next = (current + 0.5).clamp(0.5, 4.0);
+//                             controller.value = Matrix4.diagonal3Values(next, next, 1.0);
+//                           },
+//                         ),
+//                       ],
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ],
+//           ),
+//         );
+//       },
 //     );
 //   }
 //
@@ -573,17 +583,15 @@
 //     );
 //   }
 //
-//   Widget _buildActionButton(BuildContext context) {
-//     final status = kyc.verification.kycStatus;
+//   Widget _buildActionButton(BuildContext context, BusinessKycModel currentKyc) {
+//     final status = currentKyc.verification.kycStatus;
 //     return Padding(
 //       padding: EdgeInsets.all(16.r),
 //       child: SizedBox(
 //         width: double.infinity,
 //         height: 50.h,
 //         child: ElevatedButton(
-//           style: ElevatedButton.styleFrom(
-//               shape: RoundedRectangleBorder(
-//                   borderRadius: BorderRadius.circular(25.r))),
+//           style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25.r))),
 //           onPressed: () {
 //             if (status == KycStatus.rejected) {
 //               context.go(AppRoutes.kycStepper);
@@ -591,9 +599,7 @@
 //               context.go(AppRoutes.home);
 //             }
 //           },
-//           child: Text(status == KycStatus.rejected
-//               ? 'Resubmit KYC'
-//               : 'Back to Profile'),
+//           child: Text(status == KycStatus.rejected ? 'Resubmit KYC' : 'Back to Profile'),
 //         ),
 //       ),
 //     );
@@ -607,8 +613,7 @@
 //         children: [
 //           Text(label, style: TextStyle(color: Colors.grey, fontSize: 12.sp)),
 //           SizedBox(height: 2.h),
-//           Text(value.isEmpty ? '—' : value,
-//               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp)),
+//           Text(value.isEmpty ? '—' : value, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp)),
 //         ],
 //       ),
 //     );

@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -8,7 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/core/services/inapp_messaging_service.dart';
 import 'package:ag_mall/core/services/notification_service.dart';
@@ -35,38 +35,40 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
 }
 
 void main() {
-  runZonedGuarded(_bootstrap, (error, stack) {
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    print("--- MAIN STARTED ---");
+    await _bootstrap();
+  }, (error, stack) {
     debugPrint('═══ Uncaught error ═══\n$error\n$stack');
   });
 }
 
 Future<void> _bootstrap() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  // Catch all Flutter framework errors (widget build, layout, etc.)
-  FlutterError.onError = (details) {
-    debugPrint(
-        '═══ FlutterError ═══\n${details.exceptionAsString()}\n${details.stack}');
-  };
-
-  // Catch asynchronous errors not caught by the Flutter framework
-  PlatformDispatcher.instance.onError = (error, stack) {
-    debugPrint('═══ PlatformDispatcher Error ═══\n$error\n$stack');
-    return true;
-  };
-
-  // Firebase
+  print("--- BOOTSTRAP STARTED ---");
   try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    if (Firebase.apps.isEmpty) {
+      print("--- INITIALIZING FIREBASE ---");
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+    print("--- FIREBASE INITIALIZED ---");
 
-    if (kDebugMode) debugPrint("Firebase initialized");
+    if (kDebugMode) {
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: AndroidProvider.debug,
+      );
+    } else {
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: AndroidProvider.playIntegrity,
+      );
+    }
   } catch (e) {
-    debugPrint("Firebase init error: $e");
+    debugPrint("--- FIREBASE INIT ERROR: $e ---");
   }
 
-  // Notifications — channels only; permission is requested after runApp
+// Notifications — channels only; permission is requested after runApp
   try {
     await AwesomeNotifications().initialize(
       AppConfig.launcherIconResource,
@@ -114,7 +116,11 @@ Future<void> _bootstrap() async {
     debugPrint("InAppMessaging init error: $e");
   }
 
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(SafeArea(
+      top: false,
+      child: const ProviderScope(
+        child: MyApp(),
+      )));
 }
 
 class MyApp extends StatefulWidget {
@@ -129,24 +135,90 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
 
-    // Request notification permission now that the UI context exists
+// Request notification permission now that the UI context exists
     AwesomeNotifications().isNotificationAllowed().then((isAllowed) {
       if (!isAllowed) {
         AwesomeNotifications().requestPermissionToSendNotifications();
       }
     });
 
-    // Set up AwesomeNotifications tap listener (foreground + background)
+// Set up AwesomeNotifications tap listener (foreground + background)
     NotificationService.setupActionListeners();
 
-    // Listen for background-to-foreground notification taps via FCM
+// Listen for background-to-foreground notification taps via FCM
     NotificationService.setupBackgroundTapListener();
 
-    // Check if app was opened from a terminated-state notification
-    // Delay to ensure the router is fully initialized
-    Future.delayed(const Duration(seconds: 1), () {
+// 1. Initial check after startup
+    Future.delayed(const Duration(seconds: 2), () {
       NotificationService.handleTerminatedState();
+      _checkLocationAndPermissions();
     });
+
+// 2. Real-time location service listener
+    Geolocator.getServiceStatusStream().listen((ServiceStatus status) {
+      if (status == ServiceStatus.disabled) {
+        _showLocationServiceDialog();
+      } else if (status == ServiceStatus.enabled) {
+        if (_isDialogShowing && mounted) {
+          Navigator.of(rootNavigatorKey.currentContext!).pop();
+          _isDialogShowing = false;
+        }
+      }
+    });
+  }
+
+  bool _isDialogShowing = false;
+
+  Future<void> _checkLocationAndPermissions() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      _showLocationServiceDialog();
+      return;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+  }
+
+  void _showLocationServiceDialog() {
+    if (_isDialogShowing) return;
+
+    final context = rootNavigatorKey.currentContext;
+    if (context == null) return;
+
+    _isDialogShowing = true;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
+        title: Row(
+          children: [
+            Icon(Icons.location_off_rounded, color: Colors.redAccent, size: 28.sp),
+            SizedBox(width: 10.w),
+            const Text('Location is Off'),
+          ],
+        ),
+        content: const Text(
+          'Your location is off. Please enable it for better service and accurate delivery tracking.',
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () async {
+              await Geolocator.openLocationSettings();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.brandSeed,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+            ),
+            child: const Text('ENABLE NOW'),
+          ),
+        ],
+      ),
+    ).then((_) => _isDialogShowing = false);
   }
 
   @override

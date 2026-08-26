@@ -1,31 +1,18 @@
-import 'dart:io';
-
-import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:ag_mall/core/constants/app_colors.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/core/theme/theme_extension.dart';
 import 'package:ag_mall/models/UserModel.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/notifiers/favorites_notifier.dart';
 import 'package:ag_mall/notifiers/user_notifier.dart';
 import 'package:ag_mall/widgets/image_builder.dart';
-
-Future<void> _launchTermsUrl() async {
-  final uri = Uri.parse(AppConfig.splashSubtitle);
-  if (await canLaunchUrl(uri)) {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
-}
+import 'package:url_launcher/url_launcher.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -77,66 +64,82 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 elevation: innerScrolled ? 1 : 0,
                 backgroundColor: scheme.surface,
                 surfaceTintColor: Colors.transparent,
-                flexibleSpace: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final expandRatio =
-                        (constraints.maxHeight - kToolbarHeight) /
-                            (310.h - kToolbarHeight);
-
-                    final showTitle = expandRatio < 0.4;
-
-                    return FlexibleSpaceBar(
-                      centerTitle: true,
-                      collapseMode: CollapseMode.parallax,
-                      title: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 200),
-                        opacity: showTitle ? 1 : 0,
-                        child: Text(
-                          user.userName,
-                          style: TextStyle(
-                            color: theme.primaryColor,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                flexibleSpace: FlexibleSpaceBar(
+                  collapseMode: CollapseMode.parallax,
+                  centerTitle: true,
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          scheme.primary.withOpacity(0.08),
+                          scheme.primaryContainer.withOpacity(0.18),
+                        ],
                       ),
-                      background: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              scheme.primary.withOpacity(0.08),
-                              scheme.primaryContainer.withOpacity(0.18),
-                            ],
-                          ),
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(34.r),
+                        bottomRight: Radius.circular(34.r),
+                      ),
+                    ),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20.w,
                         ),
-                        child: SafeArea(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              CircleAvatar(
-                                radius: 70.r,
-                                backgroundImage: user.userImg.isNotEmpty
-                                    ? NetworkImage(user.userImg)
-                                    : null,
-                              ),
-                              SizedBox(height: 18.h),
-                              Text(
-                                user.userName,
-                                style: theme.textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(height: 10.h),
+
+                            /// Profile Avatar
+                            Container(
+                              padding: EdgeInsets.all(5.w),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: scheme.primary.withOpacity(0.15),
+                                  width: 2,
                                 ),
                               ),
-                              Text(
-                                user.email ?? "",
+                              child: CircleAvatar(
+                                radius: 42.r,
+                                backgroundColor: scheme.primary.withOpacity(0.12),
+                                child: Icon(
+                                  Icons.person_rounded,
+                                  size: 42.sp,
+                                  color: scheme.primary,
+                                ),
                               ),
-                            ],
-                          ),
+                            ),
+
+                            SizedBox(height: 18.h),
+
+                            /// Username
+                            Text(
+                              user.userName,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+
+                            SizedBox(height: 6.h),
+
+                            /// Email
+                            Text(
+                              user.email ?? "",
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+
+                            SizedBox(height: 24.h),
+                          ],
                         ),
                       ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               );
             },
@@ -213,25 +216,19 @@ class _ProfileContent extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(12.w, 16.h, 12.w, 30.h),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(30.r),
-              topRight: Radius.circular(30.r),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(10.0),
+              child: Column(
+                children: [
+                  const QuickActions(),
+                  SizedBox(height: 10.h),
+                  const _MenuOptions(),
+                ],
+              ),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: Column(
-              children: [
-                QuickActions(),
-                SizedBox(height: 10.h),
-                _MenuOptions(
-                  user: user,
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );
@@ -279,12 +276,7 @@ class MenuSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  18.w,
-                  12.h,
-                  18.w,
-                  10.h,
-                ),
+                padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 10.h),
                 child: Text(
                   title.toUpperCase(),
                   style: TextStyle(
@@ -305,8 +297,14 @@ class MenuSection extends StatelessWidget {
 }
 
 class _MenuOptions extends StatelessWidget {
-  final UserModel user;
-  const _MenuOptions({super.key, required this.user});
+  const _MenuOptions();
+
+  Future<void> _launchUrl(String url) async {
+    final uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw Exception('Could not launch $url');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -321,13 +319,6 @@ class _MenuOptions extends StatelessWidget {
               subtitle: 'Edit your name, email and photo',
               onTap: () => context.push(AppRoutes.editProfile),
             ),
-            // _MenuTile(
-            //   icon: Icons.home_work_outlined,
-            //   title: 'Business KYC',
-            //   subtitle: 'Complete or track your business verification',
-            //   onTap: () => context.push(AppRoutes.kycStatus,
-            //       extra: user), // Pass user object as
-            // ),
             _MenuTile(
               icon: Icons.add_box_outlined,
               title: 'Manage Address',
@@ -345,12 +336,12 @@ class _MenuOptions extends StatelessWidget {
               subtitle: 'Your saved items',
               onTap: () => context.push(AppRoutes.favoriteProducts),
             ),
-            // _MenuTile(
-            //   icon: Icons.autorenew,
-            //   title: 'My Subscriptions',
-            //   subtitle: 'Manage your recurring orders',
-            //   onTap: () => context.push(AppRoutes.mySubscriptions),
-            // ),
+// _MenuTile(
+// icon: Icons.autorenew,
+// title: 'My Subscriptions',
+// subtitle: 'Manage your recurring orders',
+// onTap: () => context.push(AppRoutes.mySubscriptions),
+// ),
           ],
         ),
         MenuSection(
@@ -360,13 +351,19 @@ class _MenuOptions extends StatelessWidget {
               icon: Icons.privacy_tip_outlined,
               title: 'Privacy Policy',
               subtitle: 'Learn about our privacy practices',
-              onTap: () => context.push(AppRoutes.privacyPolicy),
+              onTap: () => _launchUrl('https://privacy.ezyknotcareers.com/ag-mall-app-privacy-policy/'),
             ),
             _MenuTile(
               icon: Icons.description_outlined,
-              title: 'Terms & Conditions',
-              subtitle: 'Read our terms of service',
-              onTap: _launchTermsUrl,
+              title: 'Terms and Conditions',
+              subtitle: 'Read our terms and conditions',
+              onTap: () => _launchUrl('https://privacy.ezyknotcareers.com/ag-mall-app-terms-and-conditions/'),
+            ),
+            _MenuTile(
+              icon: Icons.gavel_outlined,
+              title: 'Disclaimer',
+              subtitle: 'Legal disclaimer and notes',
+              onTap: () => _launchUrl('https://privacy.ezyknotcareers.com/ag-mall-app-disclaimer/'),
             ),
             _MenuTile(
               icon: Icons.help_outline,
@@ -379,20 +376,17 @@ class _MenuOptions extends StatelessWidget {
         MenuSection(
           title: "Account Actions",
           children: [
+            // _MenuTile(
+            //   onTap: () => context.push(AppRoutes.dataPush),
+            //   icon: Icons.cloud_upload_outlined,
+            //   title: 'Data Seed (Admin)',
+            //   subtitle: 'Push new categories & products to Firestore',
+            // ),
             _MenuTile(
               onTap: () => _showLogoutDialog(context),
               icon: Icons.logout,
               title: 'Log Out',
               subtitle: 'Sign out of your account',
-            ),
-            _MenuTile(
-              onTap: () {
-// data psuh to firestore
-                context.push(AppRoutes.dataPush);
-              },
-              icon: Icons.logout,
-              title: 'Data Seed',
-              subtitle: 'Seed new updated data to firestore',
             ),
           ],
         ),
@@ -496,11 +490,9 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline,
-                size: 64.sp, color: theme.colorScheme.error),
+            Icon(Icons.error_outline, size: 64.sp, color: theme.colorScheme.error),
             SizedBox(height: 16.h),
-            Text(message,
-                style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+            Text(message, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
             SizedBox(height: 16.h),
           ],
         ),
@@ -624,6 +616,12 @@ class QuickActions extends ConsumerWidget {
             "Orders",
             AppRoutes.orders,
           ),
+// _buildItem(
+// context,
+// Icons.account_balance_wallet_rounded,
+// "Wallet",
+// AppRoutes.walletHomeScreen,
+// ),
           _buildItem(
             context,
             Icons.location_on_rounded,

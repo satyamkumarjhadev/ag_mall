@@ -1,53 +1,55 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ag_mall/IntroductionScreen/onboarding_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/core/constants/collections.dart';
+import 'package:ag_mall/screens/admin/admin_order_settings_screen.dart';
+import 'package:ag_mall/core/data_push/data_push_screen.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/features/business_kyc/screens/business_kyc_stepper_screen.dart';
+import 'package:ag_mall/features/business_kyc/screens/kyc_status_screen.dart';
 import 'package:ag_mall/models/UserModel.dart';
-import 'package:ag_mall/models/order_model.dart';
-import 'package:ag_mall/models/product_model.dart';
 import 'package:ag_mall/models/delivery_model.dart';
+import 'package:ag_mall/models/order_model.dart';
+import 'package:ag_mall/models/order_summary_args.dart';
+import 'package:ag_mall/models/product_model.dart';
 import 'package:ag_mall/screens/addresses/address_screen.dart';
-import 'package:ag_mall/screens/auth/login_screen.dart';
 import 'package:ag_mall/screens/auth/OTP_Verification_Screen.dart';
 import 'package:ag_mall/screens/auth/UserScreen.dart';
+import 'package:ag_mall/screens/auth/login_screen.dart';
 import 'package:ag_mall/screens/cart/Cart_Screen.dart';
 import 'package:ag_mall/screens/cart/checkout_screen.dart';
-import 'package:ag_mall/models/order_summary_args.dart';
 import 'package:ag_mall/screens/cart/order_summary_screen.dart';
 import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
-import 'package:ag_mall/screens/categories/brands_screen.dart';
-import 'package:ag_mall/screens/categories/category_screen.dart';
-import 'package:ag_mall/screens/categories/category_items.dart';
+import 'package:ag_mall/screens/cart/schedule_screen.dart';
 import 'package:ag_mall/screens/categories/ItemStoryScreen.dart';
+import 'package:ag_mall/screens/categories/brands_screen.dart';
+import 'package:ag_mall/screens/categories/category_items.dart';
+import 'package:ag_mall/screens/categories/category_screen.dart';
 import 'package:ag_mall/screens/favorite_products/favorite_products.dart';
+import 'package:ag_mall/screens/home/new_products_sliver.dart';
 import 'package:ag_mall/screens/navigation/NavigationButton.dart';
 import 'package:ag_mall/screens/notifications/notification.dart';
 import 'package:ag_mall/screens/offer/Offer_Screen.dart';
 import 'package:ag_mall/screens/orders/Order_Screen.dart';
+import 'package:ag_mall/screens/orders/order_detail_by_id_screen.dart';
 import 'package:ag_mall/screens/orders/order_detail_screen.dart';
 import 'package:ag_mall/screens/product/product_details_screen.dart';
 import 'package:ag_mall/screens/profile/Edit_Profile_Screen.dart';
 import 'package:ag_mall/screens/profile/HelpAndSupportScreen.dart';
 import 'package:ag_mall/screens/profile/PrivacyPolicyScreen.dart';
 import 'package:ag_mall/screens/profile/Profile_Screen.dart';
-import 'package:ag_mall/core/routing/app_routes.dart';
-import 'package:ag_mall/screens/orders/order_detail_by_id_screen.dart';
 import 'package:ag_mall/screens/profile/terms_and_conditions.dart';
-import 'package:ag_mall/screens/stock_alert/stock_alert.dart';
 import 'package:ag_mall/screens/quick/quickDelivery.dart';
-import 'package:ag_mall/screens/cart/schedule_screen.dart';
-import 'package:ag_mall/screens/home/new_products_sliver.dart';
 import 'package:ag_mall/screens/scheduled/scheduled_screen.dart';
-import 'package:ag_mall/widgets/components.dart';
+import 'package:ag_mall/screens/stock_alert/stock_alert.dart';
 import 'package:ag_mall/widgets/Search_Icon_Widget.dart';
+import 'package:ag_mall/widgets/components.dart';
 import 'package:ag_mall/widgets/select_address_on_map.dart';
-import 'package:ag_mall/features/business_kyc/screens/business_kyc_stepper_screen.dart';
-import 'package:ag_mall/features/business_kyc/screens/kyc_status_screen.dart';
-import 'package:ag_mall/core/data_push/data_push_screen.dart';
 
 /// Global navigator key accessible for notification navigation
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -276,20 +278,6 @@ class AppRouter {
         ],
       ),
 
-      // GoRoute(
-      //   path: AppRoutes.kycStatus,
-      //   name: RouteNames.kycStatus,
-      //   builder: (context, state) {
-      //     final user = state.extra as UserModel?;
-      //
-      //     return KycStatusScreen(user: user!);
-      //   },
-      // ),
-      // GoRoute(
-      //   path: AppRoutes.kycStepper,
-      //   name: RouteNames.kycStepper,
-      //   builder: (context, state) => const BusinessKycStepperScreen(),
-      // ),
 
       GoRoute(
         path: AppRoutes.orders,
@@ -430,6 +418,11 @@ class AppRouter {
               subcategoryId: extra['subcategoryId'] as String?,
               brandId: extra['brandId'] as String?,
               brandName: extra['brandName'] as String?,
+              initialSortBy: extra['sortBy'] as String?,
+              initialMinDiscount: extra['minDiscount'] as int?,
+              initialInStock: extra['inStock'] as bool?,
+              initialExpressDelivery: extra['expressOnly'] as bool?,
+              initialPriceRange: extra['priceRange'] as RangeValues?,
             );
           }
 
@@ -481,6 +474,10 @@ class AppRouter {
         path: AppRoutes.dataPush,
         builder: (context, state) => const DataPushScreen(),
       ),
+      GoRoute(
+        path: '/admin-order-settings',
+        builder: (context, state) => const AdminOrderSettingsScreen(),
+      ),
     ],
   );
 
@@ -490,7 +487,7 @@ class AppRouter {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return false;
 
-    final doc = await FirebaseFirestore.instance
+    final doc = await FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall')
         .collection(Collections.users)
         .doc(user.uid)
         .get();
@@ -501,8 +498,9 @@ class AppRouter {
     if (data == null) return false;
 
     final isProfileCreated = data['isProfileCreated'] as bool? ?? false;
-    final userName = (data['userName'] as String? ?? '').trim();
-    final mobileNo = (data['mobileNo'] as String? ?? '').trim();
+    // Updated to check new project field names
+    final userName = (data['displayName'] as String? ?? data['userName'] as String? ?? '').trim();
+    final mobileNo = (data['phoneNumber'] as String? ?? data['mobileNo'] as String? ?? '').trim();
 
     return isProfileCreated && userName.isNotEmpty && mobileNo.isNotEmpty;
   }

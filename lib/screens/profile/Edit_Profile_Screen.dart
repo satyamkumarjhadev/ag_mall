@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,8 +14,7 @@ class EditProfileFormWidget extends ConsumerStatefulWidget {
   const EditProfileFormWidget({super.key});
 
   @override
-  ConsumerState<EditProfileFormWidget> createState() =>
-      _EditProfileFormWidgetState();
+  ConsumerState<EditProfileFormWidget> createState() => _EditProfileFormWidgetState();
 }
 
 class _EditProfileFormWidgetState extends ConsumerState<EditProfileFormWidget> {
@@ -70,8 +68,7 @@ class _EditProfileFormWidgetState extends ConsumerState<EditProfileFormWidget> {
     if (result != null) {
       userImgUrl = result;
     } else {
-      throw Exception(
-          'Image upload returned no URL. Check Firebase Storage rules.');
+      throw Exception('Image upload returned no URL. Check Firebase Storage rules.');
     }
   }
 
@@ -173,21 +170,14 @@ class _EditProfileFormWidgetState extends ConsumerState<EditProfileFormWidget> {
                               children: [
                                 CircleAvatar(
                                   radius: 70.r,
-                                  backgroundColor:
-                                      scheme.primary.withValues(alpha: 0.1),
+                                  backgroundColor: scheme.primary.withValues(alpha: 0.1),
                                   backgroundImage: _pickedImage != null
-                                      ? FileImage(_pickedImage!)
-                                          as ImageProvider
-                                      : (currentUser?.userImg != null &&
-                                              currentUser!.userImg.isNotEmpty
-                                          ? NetworkImage(currentUser!.userImg)
-                                              as ImageProvider
+                                      ? FileImage(_pickedImage!) as ImageProvider
+                                      : (currentUser?.userImg != null && currentUser!.userImg.isNotEmpty
+                                          ? NetworkImage(currentUser!.userImg) as ImageProvider
                                           : null),
-                                  child: (_pickedImage == null &&
-                                          (currentUser?.userImg == null ||
-                                              currentUser!.userImg.isEmpty))
-                                      ? const Icon(Icons.person_outline,
-                                          size: 48)
+                                  child: (_pickedImage == null && (currentUser?.userImg == null || currentUser!.userImg.isEmpty))
+                                      ? const Icon(Icons.person_outline, size: 48)
                                       : null,
                                 ),
                                 Positioned(
@@ -199,13 +189,11 @@ class _EditProfileFormWidgetState extends ConsumerState<EditProfileFormWidget> {
                                       color: scheme.primary,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: Icon(Icons.camera_alt,
-                                        size: 14.sp, color: scheme.onPrimary),
+                                    child: Icon(Icons.camera_alt, size: 14.sp, color: scheme.onPrimary),
                                   ),
                                 ),
                               ],
-                            ).animate().scale(
-                                delay: 200.ms, curve: Curves.easeOutBack),
+                            ),
                           ),
                         ),
 

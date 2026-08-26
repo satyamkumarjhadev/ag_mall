@@ -1,7 +1,7 @@
-import 'package:ag_mall/widgets/app_shimmer.dart';
-import 'package:fade_shimmer/fade_shimmer.dart';
+
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -11,11 +11,10 @@ import 'package:ag_mall/core/routing/app_routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
-
 import 'package:ag_mall/state_management/providers/slider_provider.dart';
 import 'package:ag_mall/widgets/ProductsWidget.dart';
 import '../models/slider_model.dart';
-import 'package:ag_mall/widgets/app_loader.dart';
+import 'image_builder.dart';
 
 class SliderWidget extends ConsumerStatefulWidget {
   const SliderWidget({super.key});
@@ -85,27 +84,11 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20.r),
-      child: Image.network(
-        item.imageUrl,
+      child: ImageBuilder(
+        url: item.imageUrl,
         width: 1.sw,
         height: sliderHeight,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
-          color: theme.colorScheme.errorContainer,
-          child: Icon(
-            Icons.broken_image,
-            color: theme.colorScheme.onErrorContainer,
-            size: 32.sp,
-          ),
-        ),
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return AppShimmer(
-            width: 1.sw,
-            height: sliderHeight,
-            radius: 20.r,
-          );
-        },
       ),
     );
   }
@@ -140,7 +123,10 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
   }
 
   void _trackClick(String sliderId) {
-    FirebaseFirestore.instance
+    FirebaseFirestore.instanceFor(
+      app: Firebase.app(),
+      databaseId: 'ag-mall',
+    )
         .collection(Collections.sliders)
         .doc(sliderId)
         .update({'clicks': FieldValue.increment(1)}).catchError((_) {});

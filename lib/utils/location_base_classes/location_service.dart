@@ -47,18 +47,31 @@ class LocationService {
   Stream<Position?> watchCurrentPosition({
     LocationRequestSettings settings = const LocationRequestSettings(),
   }) async* {
-    final hasPermission = await LocationPermissions.ensurePermission();
-    if (!hasPermission) {
-      yield null;
-      return;
-    }
+    // We use a loop to allow retrying if permission is granted later or services are enabled
+    while (true) {
+      final hasPermission = await LocationPermissions.ensurePermission();
+      if (!hasPermission) {
+        yield null;
+        // Wait before retrying to avoid tight loop
+        await Future.delayed(const Duration(seconds: 5));
+        continue;
+      }
 
-    final lastKnown = await getLastKnownPosition();
-    if (lastKnown != null) {
-      yield lastKnown;
-    }
+      final lastKnown = await getLastKnownPosition();
+      if (lastKnown != null) {
+        yield lastKnown;
+      }
 
-    yield* startPositionStream(settings: settings).map((position) => position);
+      try {
+        // yield* will stay active until startPositionStream ends or is cancelled
+        yield* startPositionStream(settings: settings).map((position) => position);
+        // If it ends (e.g. service disabled), the loop will retry
+      } catch (e) {
+        print('Error in position stream: $e');
+        yield null;
+        await Future.delayed(const Duration(seconds: 5));
+      }
+    }
   }
 
   /// Get current position with specified settings

@@ -9,39 +9,22 @@ import 'package:ag_mall/utils/location_base_classes/road_distance_service.dart';
 class LocationUtils {
   static const double earthRadius = 6371000; // Earth radius in meters
 
-  /// Calculate distance between two positions in meters
+  /// Calculate distance between two positions in meters using Haversine formula (FREE)
   static Future<double?> distanceBetweenPositions(
       Position pos1, Position pos2) async {
-    final roadDistance = await RoadDistanceService.distanceBetweenCoordinates(
-      pos1.latitude,
-      pos1.longitude,
-      pos2.latitude,
-      pos2.longitude,
-    );
-    return roadDistance ??
-        Geolocator.distanceBetween(
+    return Geolocator.distanceBetween(
             pos1.latitude, pos1.longitude, pos2.latitude, pos2.longitude);
   }
 
-  /// Calculate distance in kilometers (async, uses Google Distance Matrix API).
+  /// Calculate distance in kilometers using Haversine formula (100% FREE, No API Bill)
   static Future<double?> distanceInKm(
       double lat1, double lng1, double lat2, double lng2) async {
-    final meters = await RoadDistanceService.distanceBetweenCoordinates(
-        lat1, lng1, lat2, lng2);
-    return (meters ?? Geolocator.distanceBetween(lat1, lng1, lat2, lng2)) /
-        1000;
+    return Geolocator.distanceBetween(lat1, lng1, lat2, lng2) / 1000;
   }
 
-  /// Calculate distance between two LatLng points in meters
+  /// Calculate distance between two LatLng points in meters (FREE)
   static Future<double?> distanceBetweenLatLng(LatLng start, LatLng end) async {
-    final roadDistance = await RoadDistanceService.distanceBetweenCoordinates(
-      start.latitude,
-      start.longitude,
-      end.latitude,
-      end.longitude,
-    );
-    return roadDistance ??
-        Geolocator.distanceBetween(
+    return Geolocator.distanceBetween(
             start.latitude, start.longitude, end.latitude, end.longitude);
   }
 

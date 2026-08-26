@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/firebase/subscription_firestore_ds.dart';
 import 'package:ag_mall/models/subscription_model.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
@@ -119,9 +119,9 @@ class SubscriptionDetail extends ConsumerWidget {
                       _BillRow("Discount", -subscription.discount),
                       _BillRow("Delivery", subscription.deliveryCharge),
                       _BillRow("Platform Fee",
-                          subscription.taxConfig.platformCharge),
+                          subscription.taxConfig.platformCharge > 0 ? subscription.taxConfig.platformCharge : 5.0),
                       _BillRow(
-                          "Handling", subscription.taxConfig.handlingCharge),
+                          "Parking Fee", subscription.taxConfig.handlingCharge > 0 ? subscription.taxConfig.handlingCharge : 5.0),
                       const Divider(),
                       _BillRow("Total", subscription.total, isBold: true),
                     ],

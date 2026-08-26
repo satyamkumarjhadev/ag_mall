@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ag_mall/models/stock_alert_model.dart';
 
@@ -31,14 +32,16 @@ abstract class StockAlertRepository {
 }
 
 class StockAlertRepositoryImpl implements StockAlertRepository {
-  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+  final FirebaseFirestore firestore = FirebaseFirestore.instanceFor(
+    app: Firebase.app(),
+    databaseId: 'ag-mall',
+  );
 
   static const String _collection = 'stock_alerts';
 
   /// Get all pending (not notified) alerts for a product
   @override
-  Stream<List<Map<String, dynamic>>> getPendingAlertsByProduct(
-      String productId) {
+  Stream<List<Map<String, dynamic>>> getPendingAlertsByProduct(String productId) {
     try {
       return firestore
           .collection(_collection)
@@ -70,9 +73,7 @@ class StockAlertRepositoryImpl implements StockAlertRepository {
           .orderBy('createdAt', descending: true)
           .snapshots()
           .map((snapshot) {
-        return snapshot.docs
-            .map((doc) => StockAlertModel.fromFirestore(doc))
-            .toList();
+        return snapshot.docs.map((doc) => StockAlertModel.fromFirestore(doc)).toList();
       });
     } catch (e) {
       if (kDebugMode == true) debugPrint('Get user alerts failed: $e');
@@ -106,9 +107,7 @@ class StockAlertRepositoryImpl implements StockAlertRepository {
   @override
   Future<bool> subscribeStockAlert(StockAlertModel stockAlertModel) async {
     try {
-      await firestore
-          .collection(_collection)
-          .add(stockAlertModel.toFirestore());
+      await firestore.collection(_collection).add(stockAlertModel.toFirestore());
 
       return true;
     } catch (e) {
@@ -153,8 +152,7 @@ class StockAlertRepositoryImpl implements StockAlertRepository {
 
       return true;
     } catch (e) {
-      if (kDebugMode == true)
-        debugPrint('Mark stock alert notified failed: $e');
+      if (kDebugMode == true) debugPrint('Mark stock alert notified failed: $e');
       return false;
     }
   }

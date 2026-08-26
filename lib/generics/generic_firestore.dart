@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 abstract class FirestoreModel {
   String? get id;
@@ -14,7 +15,11 @@ class FirestoreRepository<T extends FirestoreModel> {
     FirebaseFirestore? firestore,
     required this.collectionPath,
     required this.fromFirestore,
-  }) : _firestore = firestore ?? FirebaseFirestore.instance;
+  }) : _firestore = firestore ??
+            FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId: 'ag-mall',
+            );
 
   CollectionReference get _collection => _firestore.collection(collectionPath);
 
@@ -48,10 +53,7 @@ class FirestoreRepository<T extends FirestoreModel> {
   }
 
   Stream<T?> streamById(String id) {
-    return _collection
-        .doc(id)
-        .snapshots()
-        .map((doc) => doc.exists ? fromFirestore(doc) : null);
+    return _collection.doc(id).snapshots().map((doc) => doc.exists ? fromFirestore(doc) : null);
   }
 
   Future<List<T>> getAll({
@@ -215,5 +217,4 @@ class FirestoreRepository<T extends FirestoreModel> {
   CollectionReference subCollection(String docId, String subPath) {
     return _collection.doc(docId).collection(subPath);
   }
- 
 }

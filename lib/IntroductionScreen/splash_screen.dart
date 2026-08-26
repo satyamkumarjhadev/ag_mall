@@ -1,21 +1,20 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ag_mall/core/app_version_config/remote_config_service.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ag_mall/core/constants/asset_constants.dart';
 import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/utils/locationProviders.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _opacityAnimation;
   late Animation<double> _scaleAnimation;
@@ -39,18 +38,14 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      RemoteConfigService().checkForMaintenanceMode(context);
-    });
-
     _navigateToNext();
   }
 
   Future<void> _navigateToNext() async {
-    // Wait for Firebase Auth to restore session AND minimum splash duration
+    // Wait for Firebase Auth, location initialization AND minimum splash duration
     final results = await Future.wait([
       FirebaseAuth.instance.authStateChanges().first,
+      ref.read(locationInitlializerProvider.future),
       Future.delayed(const Duration(seconds: 3)),
     ]);
 
@@ -108,28 +103,6 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
             const SizedBox(height: 30),
-            FadeTransition(
-              opacity: _opacityAnimation,
-              child: Column(
-                children: [
-                  // Text(
-                  //   AppConfig.appName,
-                  //   style: theme.textTheme.headlineMedium?.copyWith(
-                  //     color: theme.primaryColor,
-                  //     fontWeight: FontWeight.bold,
-                  //   ),
-                  // ),
-                  // const SizedBox(height: 10),
-                  // Text(
-                  //   AppConfig.splashSubtitle,
-                  //   textAlign: TextAlign.center,
-                  //   style: theme.textTheme.titleSmall?.copyWith(
-                  //     color: AppColors.grey600,
-                  //   ),
-                  // ),
-                ],
-              ),
-            ),
             SizedBox(
               width: 40,
               child: LinearProgressIndicator(

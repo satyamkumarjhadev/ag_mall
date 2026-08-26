@@ -10,8 +10,7 @@ final brandRepositoryProvider = Provider<BrandRepository>((ref) {
   return BrandRepositoryImpl();
 });
 
-final brandsProvider =
-    StateNotifierProvider<BrandNotifier, AsyncValue<List<BrandModel>>>((ref) {
+final brandsProvider = StateNotifierProvider<BrandNotifier, AsyncValue<List<BrandModel>>>((ref) {
   return BrandNotifier(ref.read(brandRepositoryProvider));
 });
 

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 
 abstract class AddressFirestoreDs {
@@ -36,7 +37,11 @@ class AddressFirestoreDsImpl implements AddressFirestoreDs {
   AddressFirestoreDsImpl({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
+  })  : _firestore = firestore ??
+            FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId: 'ag-mall',
+            ),
         _auth = auth ?? FirebaseAuth.instance;
 
   CollectionReference _addressCollection(String userId) => _firestore

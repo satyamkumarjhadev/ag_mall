@@ -232,11 +232,11 @@ class _SearchIconWidgetState extends ConsumerState<SearchIconWidget> {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 16,
-                              childAspectRatio: 0.7,
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 4,
+                              crossAxisSpacing: 8.w,
+                              mainAxisSpacing: 12.h,
+                              childAspectRatio: ProductCardWidget.gridWidth / ProductCardWidget.gridHeight,
                             ),
                             itemCount: displayedProducts.length,
                             itemBuilder: (_, index) => ProductCardWidget(

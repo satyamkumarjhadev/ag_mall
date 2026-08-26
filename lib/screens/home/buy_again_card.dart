@@ -12,6 +12,9 @@ import 'package:ag_mall/notifiers/product_notifier.dart';
 import 'package:ag_mall/screens/home/home_screen.dart';
 import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 
+import '../../core/constants/app_constants.dart';
+import '../../widgets/components.dart';
+
 class BuyAgainSliver extends ConsumerWidget {
   const BuyAgainSliver({super.key});
 
@@ -182,20 +185,19 @@ class BuyAgainCard extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            '₹${detail.pricePerPack.toStringAsFixed(0)}',
+                            AppConfig.formatPrice(detail.pricePerPack),
                             style: TextStyle(
-                              fontSize: 12.sp,
+                              fontSize: 11.sp, // Reduced to fit Rs 100.00
                               fontWeight: FontWeight.w800,
                               color: AppColors.price,
                             ),
                           ),
-                          if (detail.mrpPerPack != null &&
-                              detail.mrpPerPack! > detail.pricePerPack) ...[
+                          if (detail.mrpPerPack != null && detail.mrpPerPack! > detail.pricePerPack) ...[
                             SizedBox(width: 4.w),
                             Text(
-                              '₹${detail.mrpPerPack!.toStringAsFixed(0)}',
+                              AppConfig.formatPrice(detail.mrpPerPack!),
                               style: TextStyle(
-                                fontSize: 9.sp,
+                                fontSize: 8.sp,
                                 color: AppColors.priceStrikethrough,
                                 decoration: TextDecoration.lineThrough,
                               ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ag_mall/core/constants/app_config.dart';
+import 'package:ag_mall/core/constants/app_constants.dart';
 
 enum DeliveryType {
   quick,

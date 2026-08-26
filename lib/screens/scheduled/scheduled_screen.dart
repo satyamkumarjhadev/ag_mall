@@ -38,7 +38,6 @@ class _ScheduledScreenState extends ConsumerState<ScheduledScreen> {
         controller: ScrollController(),
         child: Column(
           children: [
-
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: AppSearchField(

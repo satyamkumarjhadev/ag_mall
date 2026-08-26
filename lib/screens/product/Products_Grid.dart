@@ -265,10 +265,10 @@ class _ProductsGridState extends ConsumerState<ProductsGrid> {
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.all(12.w),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12.w,
-        mainAxisSpacing: 16.h,
-        childAspectRatio: 0.70,
+        crossAxisCount: 4,
+        crossAxisSpacing: 8.w,
+        mainAxisSpacing: 12.h,
+        childAspectRatio: ProductCardWidget.gridWidth / ProductCardWidget.gridHeight,
       ),
       itemCount: displayedProducts.length + (showPaginationLoader ? 1 : 0),
       itemBuilder: (context, index) {

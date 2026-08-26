@@ -30,10 +30,7 @@ class _StockAlertScreenState extends ConsumerState<StockAlertScreen> {
       ),
       body: alertsState.when(
         loading: () => const Center(child: AppLoader()),
-        error: (error, _) {
-
-        print (error.toString());
-          return Center(
+        error: (error, _) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -44,15 +41,14 @@ class _StockAlertScreenState extends ConsumerState<StockAlertScreen> {
                 style: theme.textTheme.titleMedium,
               ),
               SizedBox(height: 8.h),
-              // Text(
-              //   error.toString(),
-              //   style: theme.textTheme.bodySmall,
-              //   textAlign: TextAlign.center,
-              // ),
+              Text(
+                error.toString(),
+                style: theme.textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
             ],
           ),
-        );
-        },
+        ),
         data: (alerts) {
           if (alerts.isEmpty) {
             return _buildEmptyState(theme);

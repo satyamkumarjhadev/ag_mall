@@ -1,6 +1,9 @@
 /// Route path constants for the application
 /// Using abstract class to prevent instantiation
 abstract class AppRoutes {
+  // Splash
+  static const String splash = '/splash';
+
   // Onboarding
   static const String onboarding = '/onboarding';
 
@@ -20,6 +23,7 @@ abstract class AppRoutes {
   static const String search = '/search';
   static const String category = '/category';
   static const String quickDelivery = '/quick-delivery';
+  static const String subscribe = '/subscribe';
   static const String scheduledScreen = '/scheduled';
   static const String selectRepeatSchedule = '/select-repeat-schedule';
   static const String allCategories = '/all-categories';
@@ -44,24 +48,29 @@ abstract class AppRoutes {
   static const String notificationScreen = '/notification-screen';
   static const String stockAlertScreen = '/stock-alerts';
   static const String privacyPolicy = '/privacy-policy';
+  static const String termsAndConditions = '/terms-and-conditions';
   static const String helpSupport = '/help-support';
 
-  // KYC routes
-  static const String kycStepper = '/kyc-stepper';
-  static const String kycStatus = '/kyc-status';
-
   static String address = '/address';
-  static String termsAndConditions = '/terms-and-conditions';
 
+  static String walletHomeScreen = '/wallet-home-screen';
+  static String walletTransectionScreen = '/wallet-transections';
+  static String walletCredit = '/wallet-credit';
   static String addressOnMap = '/address-on-map';
   static String favoriteProducts = '/favorite-products';
+  static const String mySubscriptions = '/my-subscriptions';
+  static const String subscriptionDetail = '/subscription-detail/:subscriptionId';
   static const String swiggyStyle = '/swiggy-style';
   static const String dataPush = '/data-push';
+  static const String adminOrderSettings = '/admin-order-settings';
 
   //address';
 
   // Helper method to generate order detail by ID route
   static String orderDetailByIdPath(String orderId) => '/order-detail/$orderId';
+
+  /// Helper method to generate subscription detail path
+  static String subscriptionDetailPath(String subId) => '/subscription-detail/$subId';
 }
 
 /// Route names for named navigation (optional, for clarity)
@@ -81,8 +90,6 @@ abstract class RouteNames {
   static const String editProfile = 'editProfile';
   static const String itemStory = 'itemStory';
   static const String category = 'category';
-  static const String termsAndConditions = 'termsAndConditions';
-
   static const String categoryItems = 'categoryItems';
   static const String checkoutScreen = 'checkoutScreen';
   static const String orderSummaryScreen = 'orderSummaryScreen';
@@ -90,17 +97,21 @@ abstract class RouteNames {
   static const String orderDetailsScreen = 'orderDetailScreen';
   static const String orderDetailById = 'orderDetailById';
   static const String privacyPolicy = 'privacyPolicy';
+  static const String termsAndConditions = 'termsAndConditions';
   static const String helpSupport = 'helpSupport';
 
   static const String brandScreen = "brand";
   static const String notificationScreen = "notificationScreen";
   static const String stockAlertScreen = "stockAlertScreen";
   static const String quickDelivery = 'quickDelivery';
+  static const String subscribe = 'subscribe';
   static const String scheduledScreen = 'scheduledScreen';
   static const String selectRepeatSchedule = 'selectRepeatSchedule';
   static const String address = 'address';
-  static const String kycStepper = 'kycStepper';
-  static const String kycStatus = 'kycStatus';
-
+  static const String walletHomeScreen = 'walletHomeScreen';
+  static const String walletCredit = 'walletCreditScreen';
+  static const String walletTransectionScreen = 'walletTransectionScreen';
   static const String addressOnMap = 'addressOnMap';
+  static const String mySubscriptions = 'mySubscriptions';
+  static const String subscriptionDetail = 'subscriptionDetail';
 }

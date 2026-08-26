@@ -51,6 +51,9 @@ final selectedCategoryProvider = StateProvider<CategoryModel?>((ref) => null);
 final selectedSubcategoryProvider =
     StateProvider<CategoryModel?>((ref) => null);
 
+/// Currently selected root category index in Categories page
+final selectedRootCategoryIndexProvider = StateProvider<int>((ref) => 0);
+
 /// Category search query
 final categorySearchQueryProvider = StateProvider<String>((ref) => '');
 
@@ -109,9 +112,8 @@ final categoryTreeProvider = Provider<List<CategoryModel>>((ref) {
   }
 
   final tree = buildTree(roots, 0);
-  return tree
-      .where((r) => r.children != null && r.children!.isNotEmpty)
-      .toList();
+  // Fixed: Do NOT filter out categories without children, so they show in tabs
+  return tree;
 });
 
 /// Get category by ID

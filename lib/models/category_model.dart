@@ -97,15 +97,14 @@ class CategoryModel {
   final String? parentName;
   final List<String>? variantAttributes;
 
-final List< SpecificationField> specificationFields;
-
+  final List<SpecificationField> specificationFields;
 
   final String status;
   final String? imageUrl;
   final int? sortOrder;
   final int? productCount;
 
-final bool isActive;
+  final bool isActive;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -126,7 +125,6 @@ final bool isActive;
     this.variantAttributes,
     this.specificationFields = const [],
     this.isActive = true,
-    
     required this.status,
     this.imageUrl,
     this.sortOrder,
@@ -150,11 +148,11 @@ final bool isActive;
 
   /// 🔹 Map → Model
   factory CategoryModel.fromMap(Map<String, dynamic> data, [String? docId]) {
-    final parentId = data['parentId']?.toString();
+    final parentId = (data['parentCategoryId'] ?? data['parentId'])?.toString();
 
     return CategoryModel(
-      docId: docId ?? '',
-      isStoryItem: data['isStoryItem'] ?? false,
+      docId: docId ?? data['id']?.toString() ?? '',
+      isStoryItem: data['showInStory'] ?? data['isStoryItem'] ?? false,
       id: data['id']?.toString() ?? '',
       name: data['name'] ?? '',
       description: data['description']?.toString(),
@@ -165,25 +163,22 @@ final bool isActive;
           : null,
       specificationFields: data['specificationFields'] != null
           ? (data['specificationFields'] as List)
-              .map((e) => SpecificationField.fromJson(e as Map<String, dynamic>))
+              .map(
+                  (e) => SpecificationField.fromJson(e as Map<String, dynamic>))
               .toList()
           : const [],
-      isActive: data['isActive'] ?? true,
-      
+      isActive: data['isActive'] ?? data['showInStore'] ?? true,
       status: data['status'] ?? EntityStatus.active,
       imageUrl: data['imageUrl']?.toString(),
       sortOrder: (data['sortOrder'] as num?)?.toInt(),
       productCount: (data['productCount'] as num?)?.toInt(),
       createdAt: _parseTimestamp(data['createdAt']),
-      updatedAt: _parseTimestamp(data['updatedAt']), 
+      updatedAt: _parseTimestamp(data['updatedAt']),
       children: data['children'] != null
-          ? (data['children'] as List)
-              .map((child) {
-                  final childMap = child as Map<String, dynamic>;
-                  // Use child's 'id' field as docId for embedded children
-                  return CategoryModel.fromMap(childMap, childMap['id']);
-                })
-              .toList()
+          ? (data['children'] as List).map((child) {
+              final childMap = child as Map<String, dynamic>;
+              return CategoryModel.fromMap(childMap, childMap['id']);
+            }).toList()
           : null,
       level: data['level'] ?? (parentId == null ? 0 : 1),
     );
@@ -198,23 +193,25 @@ final bool isActive;
     final map = <String, dynamic>{
       'id': id,
       'name': name,
-      "isStoryItem": isStoryItem,
+      "showInStory": isStoryItem,
       'status': status,
       if (description != null) 'description': description,
-      if (parentId != null) 'parentId': parentId,
+      if (parentId != null) 'parentCategoryId': parentId,
       if (variantAttributes != null) 'variantAttributes': variantAttributes,
-      if (specificationFields != null) 'specificationFields': specificationFields,
-      if (isActive != null) 'isActive': isActive,
+      if (specificationFields != null)
+        'specificationFields': specificationFields,
+      'isActive': isActive,
+      'showInStore': isActive,
       if (parentName != null) 'parentName': parentName,
       if (imageUrl != null) 'imageUrl': imageUrl,
       if (sortOrder != null) 'sortOrder': sortOrder,
       if (productCount != null) 'productCount': productCount,
-      'updatedAt': FieldValue.serverTimestamp(),
+      'updatedAt': DateTime.now().toIso8601String(),
     };
 
     /// Create vs Update
     if (docId.isEmpty) {
-      map['createdAt'] = FieldValue.serverTimestamp();
+      map['createdAt'] = DateTime.now().toIso8601String();
     }
 
     return map;
@@ -235,7 +232,6 @@ final bool isActive;
     List<String>? variantAttributes,
     List<SpecificationField>? specificationFields,
     bool? isActive,
-    
     String? status,
     String? imageUrl,
     int? sortOrder,
@@ -257,7 +253,6 @@ final bool isActive;
       variantAttributes: variantAttributes ?? this.variantAttributes,
       specificationFields: specificationFields ?? this.specificationFields,
       isActive: isActive ?? this.isActive,
-      
       imageUrl: imageUrl ?? this.imageUrl,
       sortOrder: sortOrder ?? this.sortOrder,
       productCount: productCount ?? this.productCount,
@@ -271,7 +266,6 @@ final bool isActive;
   /* -------------------------------------------------------------------------- */
   /*                                 UI HELPERS                                  */
   /* -------------------------------------------------------------------------- */
- 
 
   bool get hasParent => parentId != null && parentId!.isNotEmpty;
 

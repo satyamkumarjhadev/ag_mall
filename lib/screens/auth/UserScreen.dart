@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,10 +7,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-
-import 'package:ag_mall/core/constants/app_config.dart';
-import 'package:ag_mall/core/constants/asset_constants.dart';
 import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
 import 'package:ag_mall/core/services/notification_service.dart';
@@ -56,8 +51,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
     if (result != null) {
       userImgUrl = result;
     } else {
-      throw Exception(
-          'Image upload returned no URL. Check Firebase Storage rules.');
+      throw Exception('Image upload returned no URL. Check Firebase Storage rules.');
     }
   }
 
@@ -69,8 +63,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
 
     if (!_agreeToTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Please accept the Terms & Privacy Policy')),
+        const SnackBar(content: Text('Please accept the Terms & Privacy Policy')),
       );
       return;
     }
@@ -109,9 +102,11 @@ class _UserScreenState extends ConsumerState<UserScreen> {
       HapticFeedback.mediumImpact();
       context.go(AppRoutes.home);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -151,15 +146,9 @@ class _UserScreenState extends ConsumerState<UserScreen> {
                             children: [
                               CircleAvatar(
                                 radius: 70.r,
-                                backgroundColor:
-                                    scheme.primary.withValues(alpha: 0.1),
-                                backgroundImage: _pickedImage != null
-                                    ? FileImage(_pickedImage!) as ImageProvider
-                                    : null,
-                                child: _pickedImage == null
-                                    ? Icon(Icons.person_add_alt_1,
-                                        size: 40.r, color: scheme.primary)
-                                    : null,
+                                backgroundColor: scheme.primary.withValues(alpha: 0.1),
+                                backgroundImage: _pickedImage != null ? FileImage(_pickedImage!) as ImageProvider : null,
+                                child: _pickedImage == null ? Icon(Icons.person_add_alt_1, size: 40.r, color: scheme.primary) : null,
                               ),
                               Positioned(
                                 bottom: 10,
@@ -170,14 +159,11 @@ class _UserScreenState extends ConsumerState<UserScreen> {
                                     color: scheme.primary,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(Icons.camera_alt,
-                                      size: 14.sp, color: scheme.onPrimary),
+                                  child: Icon(Icons.camera_alt, size: 14.sp, color: scheme.onPrimary),
                                 ),
                               ),
                             ],
-                          )
-                              .animate()
-                              .scale(delay: 200.ms, curve: Curves.easeOutBack),
+                          ),
                         ),
                       ),
 
@@ -188,9 +174,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
                         hint: 'Enter your full name',
                         controller: _userNameController,
                         icon: Icons.person_outline,
-                        validator: (v) => v == null || v.trim().isEmpty
-                            ? 'Please enter your name'
-                            : null,
+                        validator: (v) => v == null || v.trim().isEmpty ? 'Please enter your name' : null,
                       ),
 
                       SizedBox(height: 16.h),
@@ -224,8 +208,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
 
                       /// 🔹 Terms Checkbox
                       InkWell(
-                        onTap: () =>
-                            setState(() => _agreeToTerms = !_agreeToTerms),
+                        onTap: () => setState(() => _agreeToTerms = !_agreeToTerms),
                         child: Row(
                           children: [
                             SizedBox(
@@ -233,8 +216,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
                               height: 24.w,
                               child: Checkbox(
                                 value: _agreeToTerms,
-                                onChanged: (v) =>
-                                    setState(() => _agreeToTerms = v ?? false),
+                                onChanged: (v) => setState(() => _agreeToTerms = v ?? false),
                               ),
                             ),
                             SizedBox(width: 12.w),
@@ -246,16 +228,12 @@ class _UserScreenState extends ConsumerState<UserScreen> {
                                   children: [
                                     TextSpan(
                                       text: 'Terms',
-                                      style: TextStyle(
-                                          color: scheme.primary,
-                                          fontWeight: FontWeight.bold),
+                                      style: TextStyle(color: scheme.primary, fontWeight: FontWeight.bold),
                                     ),
                                     const TextSpan(text: ' & '),
                                     TextSpan(
                                       text: 'Privacy Policy',
-                                      style: TextStyle(
-                                          color: scheme.primary,
-                                          fontWeight: FontWeight.bold),
+                                      style: TextStyle(color: scheme.primary, fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 ),
@@ -274,8 +252,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             elevation: 0,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25.r)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25.r)),
                           ),
                           onPressed: _isLoading ? null : _saveData,
                           child: _isLoading
@@ -291,20 +268,18 @@ class _UserScreenState extends ConsumerState<UserScreen> {
                                   ),
                                 ),
                         ),
-                      ).animate().fadeIn(delay: 400.ms),
+                      ),
 
                       SizedBox(height: 20.h),
 
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.verified_user_outlined,
-                              size: 14.sp, color: scheme.outline),
+                          Icon(Icons.verified_user_outlined, size: 14.sp, color: scheme.outline),
                           SizedBox(width: 6.w),
                           Text(
                             'Secure profile creation',
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: scheme.outline),
+                            style: theme.textTheme.bodySmall?.copyWith(color: scheme.outline),
                           ),
                         ],
                       ),
@@ -355,18 +330,14 @@ class _UserScreenState extends ConsumerState<UserScreen> {
             hintText: hint,
             prefixIcon: icon != null ? Icon(icon, size: 20) : null,
             filled: true,
-            fillColor: enabled
-                ? scheme.surface
-                : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            fillColor: enabled ? scheme.surface : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(25.r),
-              borderSide: BorderSide(
-                  color: scheme.outlineVariant.withValues(alpha: 0.5)),
+              borderSide: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
             ),
             disabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(25.r),
-              borderSide: BorderSide(
-                  color: scheme.outlineVariant.withValues(alpha: 0.2)),
+              borderSide: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.2)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(25.r),
@@ -379,33 +350,3 @@ class _UserScreenState extends ConsumerState<UserScreen> {
     );
   }
 }
-
-// class _Card extends StatelessWidget {
-//   const _Card({required this.child});
-//   final Widget child;
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final scheme = Theme.of(context).colorScheme;
-
-//     return Container(
-//       constraints: BoxConstraints(maxWidth: 420.w),
-//       padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 28.h),
-//       decoration: BoxDecoration(
-//         color: scheme.surfaceContainerLowest,
-//         borderRadius: BorderRadius.circular(24.r),
-//         border: Border.all(
-//           color: scheme.outlineVariant.withValues(alpha: 0.45),
-//         ),
-//         boxShadow: [
-//           BoxShadow(
-//             color: scheme.shadow.withValues(alpha: 0.08),
-//             blurRadius: 24,
-//             offset: const Offset(0, 12),
-//           ),
-//         ],
-//       ),
-//       child: child,
-//     );
-//   }
-// }

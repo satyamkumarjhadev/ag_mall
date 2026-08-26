@@ -1,9 +1,5 @@
- 
-
-import 'package:ag_mall/core/constants/app_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:upgrader/upgrader.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class TermsAndConditions extends ConsumerWidget {
@@ -103,8 +99,16 @@ class TermsAndConditions extends ConsumerWidget {
                   "Disputes Resolution",
                   "If You have any concern or dispute about the Service, You agree to first try to resolve the dispute informally by contacting the Company.",
                 ),
-                
-                
+                _section(
+                  context,
+                  "For European Union (EU) Users",
+                  "If You are a European Union consumer, you will benefit from any mandatory provisions of the law of the country in which You are resident.",
+                ),
+                _section(
+                  context,
+                  "United States Legal Compliance",
+                  "You represent and warrant that (i) You are not located in a country that is subject to the United States government embargo, or that has been designated by the United States government as a \"terrorist supporting\" country, and (ii) You are not listed on any United States government list of prohibited or restricted parties.",
+                ),
                 _section(
                   context,
                   "Severability and Waiver",
@@ -125,20 +129,20 @@ class TermsAndConditions extends ConsumerWidget {
                 _section(
                   context,
                   "Contact Us",
-                  "If you have any questions about these Terms and Conditions, You can contact us:\n\nBy email: ${AppConfig.supportEmail}",
+                  "If you have any questions about these Terms and Conditions, You can contact us:\n\nBy email: agmall@gmail.com",
                 ),
                 const SizedBox(height: 8),
                 Center(
                   child: TextButton.icon(
-                    onPressed: () => _launchUrl(AppConfig.supportEmail),
+                    onPressed: () => _launchUrl('mailto:agmall@gmail.com'),
                     icon: const Icon(Icons.email_outlined, size: 18),
-                    label: const Text(AppConfig.supportEmail),
+                    label: const Text('agmall@gmail.com'),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Center(
                   child: Text(
-                    "Last updated: ${AppConfig.termsOfServiceLastUpdatedDate}",
+                    "Last updated: May 26, 2026",
                     style: textTheme.bodySmall,
                   ),
                 ),
