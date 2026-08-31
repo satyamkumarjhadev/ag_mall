@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
-
 import 'package:ag_mall/firebase/variant_firestore_ds.dart';
 import 'package:ag_mall/models/cart_model.dart';
 import 'package:ag_mall/models/coupon_model.dart';
@@ -16,7 +15,6 @@ import 'package:ag_mall/models/pack_variant_model.dart';
 import 'package:ag_mall/models/product_model.dart';
 import 'package:ag_mall/notifiers/cart_notifier.dart';
 import 'package:ag_mall/notifiers/coupon_notifier.dart';
-import 'package:ag_mall/notifiers/favorites_notifier.dart';
 import 'package:ag_mall/notifiers/product_notifier.dart';
 import 'package:ag_mall/notifiers/stock_alert_notifier.dart';
 import 'package:ag_mall/screens/favorite_products/favorite_products.dart';
@@ -113,7 +111,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
 
       // Prefer the first in-stock variant to ensure attributes are visually active by default
       _selectedVariant = activeVariants.firstWhere(
-            (v) => v.stock > 0,
+        (v) => v.stock > 0,
         orElse: () => activeVariants.first,
       );
 
@@ -146,10 +144,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   /// soft-matches as many other currently selected attributes as possible.
   /// Falls back to any in-stock candidate, then any active candidate.
   PackVariant? _findBestMatch(
-      List<PackVariant> variants, {
-        required String requiredKey,
-        required String requiredValue,
-      }) {
+    List<PackVariant> variants, {
+    required String requiredKey,
+    required String requiredValue,
+  }) {
     // Hard filter: must match the tapped key.
     var candidates = variants.where((v) => v.attributes[requiredKey] == requiredValue).toList();
     if (candidates.isEmpty) return null;
@@ -223,8 +221,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     );
 
     ref.read(cartProvider.notifier).addToCart(
-      cartItem,
-    );
+          cartItem,
+        );
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -483,12 +481,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
           Colors.blue,
           'Return available within $windowDays days of delivery.'
         ),
-      _ => (
-          'No Return, No Exchange',
-          Icons.block_rounded,
-          Colors.grey,
-          'This item is non-returnable and non-exchangeable.'
-        ),
+      _ => ('No Return, No Exchange', Icons.block_rounded, Colors.grey, 'This item is non-returnable and non-exchangeable.'),
     };
 
     return Column(
@@ -592,24 +585,24 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                 color: isOutOfStock
                     ? theme.colorScheme.error
                     : isLowStock
-                    ? AppColors.warningDark
-                    : theme.colorScheme.surface,
+                        ? AppColors.warningDark
+                        : theme.colorScheme.surface,
               ),
               SizedBox(width: 8.w),
               Text(
                 isOutOfStock
                     ? 'Out of Stock'
                     : isLowStock
-                    ? 'Only $stock packs left'
-                    : 'In Stock ($stock packs)',
+                        ? 'Only $stock packs left'
+                        : 'In Stock ($stock packs)',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 12.sp,
                   color: isOutOfStock
                       ? theme.colorScheme.error
                       : isLowStock
-                      ? AppColors.warningDark
-                      : theme.colorScheme.surface,
+                          ? AppColors.warningDark
+                          : theme.colorScheme.surface,
                 ),
               ),
             ],
@@ -666,10 +659,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   }
 
   Future<void> _toggleStockAlert(
-      bool isCurrentlySubscribed, {
-        required String productId,
-        required String productName,
-      }) async {
+    bool isCurrentlySubscribed, {
+    required String productId,
+    required String productName,
+  }) async {
     final notifier = ref.read(userStockAlertsProvider.notifier);
 
     bool success;
@@ -709,9 +702,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   }
 
   Widget _buildDetailTable(
-      ThemeData theme,
-      ProductModel product,
-      ) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
     final variant = _selectedVariant;
 
     return Container(
@@ -854,10 +847,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   }
 
   Widget _buildDetailRow(
-      ThemeData theme,
-      String label,
-      String? value,
-      ) {
+    ThemeData theme,
+    String label,
+    String? value,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 8.h),
       child: Row(
@@ -1102,9 +1095,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   }
 
   Widget _buildSpecificationsTile(
-      ThemeData theme,
-      ProductModel product,
-      ) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
     if (product.specifications.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -1158,13 +1151,13 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   }
 
   Widget _buildSpecifications(
-      ThemeData theme,
-      ProductModel product,
-      ) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
     return Column(
       children: [
         ...product.specifications.entries.map(
-              (e) => _buildDetailRow(
+          (e) => _buildDetailRow(
             theme,
             e.key,
             e.value?.toString(),
@@ -1175,9 +1168,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   }
 
   Widget _buildDescription(
-      ThemeData theme,
-      ProductModel product,
-      ) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
     if (product.description == null || product.description!.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -1224,9 +1217,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
   }
 
   Widget _buildTagsWidget(
-      ThemeData theme,
-      ProductModel product,
-      ) {
+    ThemeData theme,
+    ProductModel product,
+  ) {
     if (product.tags.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -1265,7 +1258,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
             spacing: 8.w,
             runSpacing: 8.h,
             children: product.tags.map(
-                  (tag) {
+              (tag) {
                 return Chip(
                   label: Text(tag),
                   shape: RoundedRectangleBorder(
@@ -1310,7 +1303,7 @@ class OfferWidget extends ConsumerWidget {
             Row(
               children: <Widget>[
                 ...coupons.map(
-                      (coupon) => Padding(
+                  (coupon) => Padding(
                     padding: const EdgeInsets.all(4.0),
                     child: CouponChip(coupon: coupon),
                   ),
@@ -1459,7 +1452,7 @@ class PricingTierWidget extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
             decoration: BoxDecoration(
               color:
-              isSelected ? theme.colorScheme.primary.withValues(alpha: 0.1) : theme.colorScheme.surfaceVariant.withValues(alpha: 0.2),
+                  isSelected ? theme.colorScheme.primary.withValues(alpha: 0.1) : theme.colorScheme.surfaceVariant.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(10.r),
               border: Border.all(
                 color: isSelected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant.withValues(alpha: 0.5),

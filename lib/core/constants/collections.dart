@@ -23,6 +23,7 @@ class Collections {
   static const String creditConfig = AppCollections.creditConfig;
   static const String creditPackages = AppCollections.creditPackages;
   static const String productReviews = AppCollections.productReviews;
+  static const String rewardClaims = AppCollections.rewardClaims;
   static const String searchLogs = AppCollections.searchLogs;
   static const String popularSearches = AppCollections.popularSearches;
   static final String credentials = AppCollections.credentials;

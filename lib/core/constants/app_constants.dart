@@ -133,6 +133,7 @@ class AppCollections {
   static const String creditConfig = '${_p}credit_config';
   static const String creditPackages = '${_p}credit_packages';
   static const String productReviews = '${_p}product_reviews';
+  static const String rewardClaims = '${_p}reward_claims';
   static const String searchLogs = '${_p}search_logs';
   static const String popularSearches = '${_p}popular_searches';
 
