@@ -345,6 +345,23 @@ class _MenuOptions extends StatelessWidget {
           ],
         ),
         MenuSection(
+          title: "Rewards & Offers",
+          children: [
+            _MenuTile(
+              icon: Icons.stars_rounded,
+              title: 'My Rewards',
+              subtitle: 'View points and Diwali gifts',
+              onTap: () => context.push(AppRoutes.rewardsScreen),
+            ),
+            _MenuTile(
+              icon: Icons.local_offer_outlined,
+              title: 'Available Offers',
+              subtitle: 'Browse coupons and deals',
+              onTap: () => context.push(AppRoutes.offers),
+            ),
+          ],
+        ),
+        MenuSection(
           title: "Support & Legal",
           children: [
             _MenuTile(
@@ -376,12 +393,12 @@ class _MenuOptions extends StatelessWidget {
         MenuSection(
           title: "Account Actions",
           children: [
-            // _MenuTile(
-            //   onTap: () => context.push(AppRoutes.dataPush),
-            //   icon: Icons.cloud_upload_outlined,
-            //   title: 'Data Seed (Admin)',
-            //   subtitle: 'Push new categories & products to Firestore',
-            // ),
+            _MenuTile(
+              onTap: () => context.push(AppRoutes.adminOrderSettings),
+              icon: Icons.settings_suggest_outlined,
+              title: 'Admin Order Settings',
+              subtitle: 'Update COD, Charges, Points & Policies',
+            ),
             _MenuTile(
               onTap: () => _showLogoutDialog(context),
               icon: Icons.logout,

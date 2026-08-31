@@ -10,11 +10,13 @@ import 'package:ag_mall/widgets/app_loader.dart';
 class ProductReviewWidget extends ConsumerStatefulWidget {
   final String productId;
   final bool onlyMyReview;
+  final bool showTitle;
 
   const ProductReviewWidget({
     super.key,
     required this.productId,
     this.onlyMyReview = true,
+    this.showTitle = true,
   });
 
   @override
@@ -39,13 +41,15 @@ class _ProductReviewWidgetState extends ConsumerState<ProductReviewWidget> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Customer Reviews',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+            if (widget.showTitle) ...[
+              Text(
+                widget.onlyMyReview ? 'Your Review' : 'Customer Reviews',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            SizedBox(height: 12.h),
+              SizedBox(height: 12.h),
+            ],
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -55,68 +59,79 @@ class _ProductReviewWidgetState extends ConsumerState<ProductReviewWidget> {
 
                 return Container(
                   margin: EdgeInsets.only(bottom: 12.h),
-                  padding: EdgeInsets.all(12.w),
+                  padding: EdgeInsets.all(14.w),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    borderRadius: BorderRadius.circular(12.r),
+                    color: Theme.of(context).colorScheme.primary.withOpacity(0.03),
+                    borderRadius: BorderRadius.circular(16.r),
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
+                      color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
                     ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          /// Stars
                           Row(
                             children: List.generate(5, (i) {
                               return Icon(
-                                i < review.rating.round() ? Icons.star : Icons.star_border,
-                                size: 16.sp,
-                                color: AppColors.starColor,
+                                i < review.rating.round() ? Icons.star_rounded : Icons.star_outline_rounded,
+                                size: 18.sp,
+                                color: i < review.rating.round() ? Colors.amber : Colors.grey.shade400,
                               );
                             }),
                           ),
-                          SizedBox(width: 8.w),
-
-                          /// Title
-                          Expanded(
-                            child: Text(
-                              review.title,
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
+                          Text(
+                            review.createdAt != null ? "${review.createdAt!.day} ${_getMonth(review.createdAt!.month)} ${review.createdAt!.year}" : "",
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.6),
+                                  fontWeight: FontWeight.w600,
+                                ),
                           ),
                         ],
                       ),
-
-                      SizedBox(height: 6.h),
-
-                      /// 💬 Comment
+                      SizedBox(height: 10.h),
+                      if (review.title.isNotEmpty) ...[
+                        Text(
+                          review.title,
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                        ),
+                        SizedBox(height: 4.h),
+                      ],
                       Text(
                         review.comment,
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              height: 1.4,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
                       ),
-
-                      SizedBox(height: 8.h),
-
-                      /// 👤 Footer (user + date placeholder)
+                      SizedBox(height: 12.h),
                       Row(
                         children: [
-                          Icon(Icons.person, size: 14.sp),
-                          SizedBox(width: 4.w),
-                          Text(
-                            "Verified Buyer",
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          const Spacer(),
-                          Text(
-                            review.createdAt != null ? "${review.createdAt!.day}/${review.createdAt!.month}/${review.createdAt!.year}" : "",
-                            style: Theme.of(context).textTheme.bodySmall,
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                            decoration: BoxDecoration(
+                              color: Colors.green.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.verified_user_rounded, size: 12.sp, color: Colors.green),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  "Verified Purchase",
+                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                        color: Colors.green,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 10.sp,
+                                      ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -125,7 +140,6 @@ class _ProductReviewWidgetState extends ConsumerState<ProductReviewWidget> {
                 );
               },
             ),
-            SizedBox(height: 16.h),
           ],
         );
       },
@@ -135,6 +149,11 @@ class _ProductReviewWidgetState extends ConsumerState<ProductReviewWidget> {
         return const SizedBox.shrink();
       },
     );
+  }
+
+  String _getMonth(int m) {
+    const months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[m];
   }
 
   /// 🔹 Empty UI

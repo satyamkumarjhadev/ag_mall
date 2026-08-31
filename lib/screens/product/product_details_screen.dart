@@ -460,6 +460,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     final adminSettings = ref.watch(adminSettingsProvider).value;
     final defaultPolicy = adminSettings?.defaultReturnPolicy ?? 'no_return';
     final windowDays = adminSettings?.returnWindowDays ?? 5;
+    final brandSupportDays = adminSettings?.brandSupportDays ?? 5;
 
     // Use product-specific policy if it's NOT 'no_return', otherwise fallback to admin default
     final String effectivePolicy;
@@ -483,47 +484,87 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
           'Return available within $windowDays days of delivery.'
         ),
       _ => (
-          'No Return',
+          'No Return, No Exchange',
           Icons.block_rounded,
           Colors.grey,
-          'This item is non-returnable.'
+          'This item is non-returnable and non-exchangeable.'
         ),
     };
 
-    return Container(
-      margin: EdgeInsets.only(top: 12.h),
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: color.withOpacity(0.2)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 20.sp, color: color),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  description,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: color.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
+    return Column(
+      children: [
+        Container(
+          margin: EdgeInsets.only(top: 12.h),
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: color.withOpacity(0.2)),
           ),
-        ],
-      ),
+          child: Row(
+            children: [
+              Icon(icon, size: 20.sp, color: color),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      description,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: color.withOpacity(0.8),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        // Brand Support Badge
+        Container(
+          margin: EdgeInsets.only(top: 8.h),
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primary.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: theme.colorScheme.primary.withOpacity(0.2)),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.verified_user_rounded, size: 20.sp, color: theme.colorScheme.primary),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$brandSupportDays-Day Brand Support',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'Direct support from the brand for $brandSupportDays days.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.primary.withOpacity(0.8),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

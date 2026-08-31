@@ -520,6 +520,7 @@ class _ReturnPolicySummaryBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     // Check if any item is returnable/exchangeable
     bool hasReturnable = false;
     for (var item in order.productDetails.values) {
@@ -530,25 +531,25 @@ class _ReturnPolicySummaryBadge extends StatelessWidget {
       }
     }
 
-    if (!hasReturnable) return const SizedBox.shrink();
+    if (hasReturnable) return const SizedBox.shrink();
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
       decoration: BoxDecoration(
-        color: Colors.blue.withOpacity(0.1),
+        color: scheme.outlineVariant.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(4.r),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.assignment_return_rounded, size: 10.sp, color: Colors.blue),
+          Icon(Icons.block_rounded, size: 10.sp, color: scheme.onSurfaceVariant),
           SizedBox(width: 4.w),
           Text(
-            "Return/Exchange Available ($days Days)",
+            "No Return & No Exchange",
             style: TextStyle(
               fontSize: 8.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.blue,
+              color: scheme.onSurfaceVariant,
             ),
           ),
         ],

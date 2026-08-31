@@ -10,9 +10,6 @@ import 'package:ag_mall/core/constants/collections.dart';
 import 'package:ag_mall/screens/admin/admin_order_settings_screen.dart';
 import 'package:ag_mall/core/data_push/data_push_screen.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
-import 'package:ag_mall/features/business_kyc/screens/business_kyc_stepper_screen.dart';
-import 'package:ag_mall/features/business_kyc/screens/kyc_status_screen.dart';
-import 'package:ag_mall/models/UserModel.dart';
 import 'package:ag_mall/models/delivery_model.dart';
 import 'package:ag_mall/models/order_model.dart';
 import 'package:ag_mall/models/order_summary_args.dart';
@@ -31,7 +28,6 @@ import 'package:ag_mall/screens/categories/brands_screen.dart';
 import 'package:ag_mall/screens/categories/category_items.dart';
 import 'package:ag_mall/screens/categories/category_screen.dart';
 import 'package:ag_mall/screens/favorite_products/favorite_products.dart';
-import 'package:ag_mall/screens/home/new_products_sliver.dart';
 import 'package:ag_mall/screens/navigation/NavigationButton.dart';
 import 'package:ag_mall/screens/notifications/notification.dart';
 import 'package:ag_mall/screens/offer/Offer_Screen.dart';
@@ -45,6 +41,7 @@ import 'package:ag_mall/screens/profile/PrivacyPolicyScreen.dart';
 import 'package:ag_mall/screens/profile/Profile_Screen.dart';
 import 'package:ag_mall/screens/profile/terms_and_conditions.dart';
 import 'package:ag_mall/screens/quick/quickDelivery.dart';
+import 'package:ag_mall/screens/rewards/rewards_screen.dart';
 import 'package:ag_mall/screens/scheduled/scheduled_screen.dart';
 import 'package:ag_mall/screens/stock_alert/stock_alert.dart';
 import 'package:ag_mall/widgets/Search_Icon_Widget.dart';
@@ -70,9 +67,7 @@ class AppRouter {
   static const _onboardingKey = 'onboarding_seen';
 
   static Future<bool> hasSeenOnboarding() async {
-    _onboardingSeen ??=
-        (await SharedPreferences.getInstance()).getBool(_onboardingKey) ??
-            false;
+    _onboardingSeen ??= (await SharedPreferences.getInstance()).getBool(_onboardingKey) ?? false;
     return _onboardingSeen!;
   }
 
@@ -196,9 +191,7 @@ class AppRouter {
         name: RouteNames.userSetup,
         builder: (context, state) {
           final phone = FirebaseAuth.instance.currentUser?.phoneNumber ?? '';
-          final mobileNumber = phone.startsWith(AppConfig.phonePrefix)
-              ? phone.substring(AppConfig.phonePrefix.length)
-              : phone;
+          final mobileNumber = phone.startsWith(AppConfig.phonePrefix) ? phone.substring(AppConfig.phonePrefix.length) : phone;
           return UserScreen(mobileNumber: mobileNumber);
         },
       ),
@@ -278,7 +271,6 @@ class AppRouter {
         ],
       ),
 
-
       GoRoute(
         path: AppRoutes.orders,
         name: RouteNames.orders,
@@ -294,15 +286,15 @@ class AppRouter {
         },
       ),
       // help support  and privacy policy
-      GoRoute(
-          path: AppRoutes.privacyPolicy,
-          name: RouteNames.privacyPolicy,
-          builder: (context, state) => Privacypolicyscreen()),
+      GoRoute(path: AppRoutes.privacyPolicy, name: RouteNames.privacyPolicy, builder: (context, state) => Privacypolicyscreen()),
+
+      GoRoute(path: AppRoutes.helpSupport, name: RouteNames.helpSupport, builder: (context, state) => HelpAndSupportScreen()),
 
       GoRoute(
-          path: AppRoutes.helpSupport,
-          name: RouteNames.helpSupport,
-          builder: (context, state) => HelpAndSupportScreen()),
+        path: AppRoutes.rewardsScreen,
+        name: RouteNames.rewardsScreen,
+        builder: (context, state) => const RewardsScreen(),
+      ),
 
       GoRoute(
         path: AppRoutes.category,
@@ -331,8 +323,7 @@ class AppRouter {
         builder: (context, state) {
           final products = state.extra as List<ProductModel>? ?? [];
           final warehouseId = state.uri.queryParameters['warehouseId'];
-          final deliveryTypeName =
-              state.uri.queryParameters['deliveryType'] ?? 'quick';
+          final deliveryTypeName = state.uri.queryParameters['deliveryType'] ?? 'quick';
           final deliveryType = DeliveryType.values.firstWhere(
             (type) => type.name == deliveryTypeName,
             orElse: () => DeliveryType.quick,
@@ -487,10 +478,8 @@ class AppRouter {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return false;
 
-    final doc = await FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall')
-        .collection(Collections.users)
-        .doc(user.uid)
-        .get();
+    final doc =
+        await FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall').collection(Collections.users).doc(user.uid).get();
 
     if (!doc.exists) return false;
 

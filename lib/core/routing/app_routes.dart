@@ -50,6 +50,7 @@ abstract class AppRoutes {
   static const String privacyPolicy = '/privacy-policy';
   static const String termsAndConditions = '/terms-and-conditions';
   static const String helpSupport = '/help-support';
+  static const String rewardsScreen = '/rewards';
 
   static String address = '/address';
 
@@ -99,6 +100,7 @@ abstract class RouteNames {
   static const String privacyPolicy = 'privacyPolicy';
   static const String termsAndConditions = 'termsAndConditions';
   static const String helpSupport = 'helpSupport';
+  static const String rewardsScreen = 'rewards';
 
   static const String brandScreen = "brand";
   static const String notificationScreen = "notificationScreen";

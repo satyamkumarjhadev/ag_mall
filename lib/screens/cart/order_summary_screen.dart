@@ -915,11 +915,13 @@ class _BillDetailsCard extends StatelessWidget {
                       children: [
                         Icon(Icons.stars_rounded, size: 16.sp, color: Colors.amber),
                         SizedBox(width: 8.w),
-                        Text(
-                          "You will earn ${charges.pointsEarned} Points",
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: scheme.primary,
+                        Expanded(
+                          child: Text(
+                            "You will earn ${charges.pointsEarned} Coins on this order. Use them for future rewards.",
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w900,
+                              color: scheme.primary,
+                            ),
                           ),
                         ),
                       ],
@@ -928,31 +930,6 @@ class _BillDetailsCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (totalSavings > 0) ...[
-              SizedBox(height: 12.h),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-                decoration: BoxDecoration(
-                  color: AppColors.success.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.savings_rounded, size: 16, color: AppColors.success),
-                    SizedBox(width: 8.w),
-                    Text(
-                      "You're saving ${_f(totalSavings)} on this order!",
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: AppColors.successDark,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ],
         ),
       ),
@@ -1628,7 +1605,7 @@ class _ProductCard extends ConsumerWidget {
     final (label, icon, color) = switch (effectivePolicy) {
       '5_days_exchange' => ('$days-Day Exchange', Icons.sync_rounded, Colors.orange),
       '5_days_return' => ('$days-Day Return', Icons.assignment_return_rounded, Colors.blue),
-      _ => ('No Return', Icons.block_rounded, Colors.grey),
+      _ => ('No Return, No Exchange', Icons.block_rounded, Colors.grey),
     };
 
     return Container(
@@ -1754,8 +1731,6 @@ class _CouponCard extends StatelessWidget {
                       children: [
                         Text('${appliedCoupon!.code} applied',
                             style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: AppColors.successDark)),
-                        Text('Saving ${AppConfig.formatPrice(appliedCoupon!.calculateDiscount(cartTotal))}',
-                            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.success)),
                       ],
                     )
                   : Text('Have a coupon code?', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),

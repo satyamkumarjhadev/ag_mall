@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/core/constants/app_status.dart';
+import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/features/invoicePdfService/InvoicePdfService.dart';
 import 'package:ag_mall/services/razorpay_helper.dart';
 import 'package:ag_mall/models/order_model.dart';
-import 'package:ag_mall/models/pack_variant_model.dart';
 import 'package:ag_mall/models/product_model.dart';
 import 'package:ag_mall/notifiers/delivery_agent_notifier.dart';
 import 'package:ag_mall/notifiers/order_notifier.dart';
@@ -17,8 +16,10 @@ import 'package:ag_mall/notifiers/product_review_notifier.dart';
 import 'package:ag_mall/screens/product/product_review_form.dart';
 import 'package:ag_mall/screens/product/product_review_widget.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/widgets/image_builder.dart';
+import 'package:ag_mall/core/routing/app_routes.dart';
 
-import '../../widgets/image_builder.dart';
+import '../../models/delivery_model.dart';
 
 class OrderDetailScreen extends ConsumerStatefulWidget {
   final OrderModel order;
@@ -285,7 +286,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
   Widget _buildScaffold(OrderModel order) {
     final theme = Theme.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = theme.colorScheme;
 
     final productLookup = {for (var p in order.products) p.id: p};
 
@@ -297,10 +298,11 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     final netProductAmount = (subtotal - couponDiscount).clamp(0.0, double.infinity);
 
     final platformFee = order.platformFee;
-    final parkingFee = order.parkingFee;
     final extraOrderCharge = order.extraOrderCharge;
+    final codCharge = order.codCharge;
+    final gstAmount = order.gstAmount;
 
-    final baseTotal = netProductAmount + order.deliveryCharge + platformFee + parkingFee + extraOrderCharge;
+    final baseTotal = netProductAmount + order.deliveryCharge + platformFee + extraOrderCharge + gstAmount + codCharge;
 
     final gatewayFee = (order.paymentMethod != null &&
             order.paymentMethod!.toLowerCase() != 'cod' &&
@@ -308,11 +310,6 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         ? baseTotal * order.taxConfig.paymentGatewayChargePercentage / 100
         : 0.0;
     // ────────────────────────────────────────────────────────────────────────
-
-    final hasAddress = order.deliveryAddress.fullAddress().trim().isNotEmpty;
-    final hasUser = order.user.userName.trim().isNotEmpty;
-
-    final isSubscriptionOrder = order.isSubscriptionOrder;
 
     return Scaffold(
       appBar: AppBar(
@@ -333,63 +330,6 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             SizedBox(height: 12.h),
           ],
 
-          // ── Delivery address ──────────────────────────────────────────────
-          // if (!order.isSubscriptionOrder) ...[
-          //   _SectionCard(
-          //     title: "Delivery Address",
-          //     child: Row(
-          //       crossAxisAlignment: CrossAxisAlignment.start,
-          //       children: [
-          //         Icon(Icons.location_on_outlined,
-          //             size: 18.sp, color: scheme.primary),
-          //         SizedBox(width: 10.w),
-          //         Expanded(
-          //           child: Column(
-          //             crossAxisAlignment: CrossAxisAlignment.start,
-          //             children: [
-          //               if (hasUser)
-          //                 Text(
-          //                   order.user.userName,
-          //                   style: theme.textTheme.bodyMedium
-          //                       ?.copyWith(fontWeight: FontWeight.w600),
-          //                 ),
-          //               if (order.deliveryAddress.phone.isNotEmpty) ...[
-          //                 SizedBox(height: 2.h),
-          //                 Row(
-          //                   children: [
-          //                     Icon(Icons.phone,
-          //                         size: 12.sp, color: scheme.onSurfaceVariant),
-          //                     SizedBox(width: 4.w),
-          //                     Text(order.deliveryAddress.phone,
-          //                         style: theme.textTheme.bodySmall),
-          //                   ],
-          //                 ),
-          //               ],
-          //               if (hasAddress) ...[
-          //                 SizedBox(height: 4.h),
-          //                 Text(
-          //                   order.deliveryAddress.fullAddress(),
-          //                   style: theme.textTheme.bodySmall
-          //                       ?.copyWith(color: scheme.onSurfaceVariant),
-          //                 ),
-          //               ],
-          //               if (order.deliveryAddress.pinCode.isNotEmpty) ...[
-          //                 SizedBox(height: 2.h),
-          //                 Text(
-          //                   "PIN: ${order.deliveryAddress.pinCode}",
-          //                   style: theme.textTheme.bodySmall
-          //                       ?.copyWith(color: scheme.onSurfaceVariant),
-          //                 ),
-          //               ],
-          //             ],
-          //           ),
-          //         ),
-          //       ],
-          //     ),
-          //   ),
-          //   SizedBox(height: 12.h),
-          // ],
-
           // ── Items ordered ─────────────────────────────────────────────────
           _SectionCard(
             title: "Items Ordered",
@@ -404,7 +344,21 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                 );
                 return Column(
                   children: [
-                    InkWell(onTap: () => context.goToProductDetails(product!), child: _OrderItemRow(product: product, detail: detail, orderStatus: order.status, orderDate: order.createdAt)),
+                    InkWell(
+                      onTap: () {
+                        context.pushNamed(
+                          RouteNames.productDetails,
+                          pathParameters: {'productId': productId},
+                          extra: product,
+                        );
+                      },
+                      child: _OrderItemRow(
+                        product: product!,
+                        detail: detail,
+                        orderStatus: order.status,
+                        orderDate: order.createdAt,
+                      ),
+                    ),
                     if (order.status == OrderStatus.delivered)
                       Padding(
                         padding: EdgeInsets.only(bottom: 8.h),
@@ -526,7 +480,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     ),
                   ],
                   if (platformFee > 0) _BillRow("Platform Fee", AppConfig.formatPrice(platformFee)),
-                  if (parkingFee > 0) _BillRow("Parking Fee", AppConfig.formatPrice(parkingFee)),
+                  if (codCharge > 0) _BillRow("COD Charge", AppConfig.formatPrice(codCharge)),
+                  if (gstAmount > 0) _BillRow("GST", AppConfig.formatPrice(gstAmount)),
                   if (extraOrderCharge > 0) _BillRow("Extra Order Charge", AppConfig.formatPrice(extraOrderCharge)),
                   if (gatewayFee > 0) _BillRow("Payment Gateway Fee", AppConfig.formatPrice(gatewayFee)),
                   Padding(
@@ -544,42 +499,21 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             SizedBox(height: 12.h),
           ],
 
-          if (!order.isSubscriptionOrder) ...[
-            _SectionCard(
-              title: "Payment",
-              child: Column(
-                children: [
-                  _BillRow("Method", order.paymentMethod?.toUpperCase() ?? "COD"),
-                  _BillRow(
-                    "Status",
-                    (order.paymentStatus ?? "Pending").toUpperCase(),
-                    valueColor: order.paymentStatus == PaymentStatus.paid ? AppColors.success : scheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
+          _SectionCard(
+            title: "Payment",
+            child: Column(
+              children: [
+                _BillRow("Method", order.paymentMethod?.toUpperCase() ?? "COD"),
+                _BillRow(
+                  "Status",
+                  (order.paymentStatus ?? "Pending").toUpperCase(),
+                  valueColor: order.paymentStatus == PaymentStatus.paid ? AppColors.success : scheme.onSurfaceVariant,
+                ),
+              ],
             ),
-          ],
+          ),
 
-          // ── Payment info ──────────────────────────────────────────────────
           SizedBox(height: 12.h),
-
-          // ── Notes ─────────────────────────────────────────────────────────
-          if (order.notes != null && order.notes!.trim().isNotEmpty) ...[
-            _SectionCard(
-              title: "Order Notes",
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.sticky_note_2_outlined, size: 16.sp, color: scheme.onSurfaceVariant),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Text(order.notes!, style: theme.textTheme.bodySmall),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 12.h),
-          ],
 
           // ── Order info ────────────────────────────────────────────────────
           _SectionCard(
@@ -593,16 +527,6 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   scheme: scheme,
                   theme: theme,
                 ),
-                if (order.warehouseId.isNotEmpty) ...[
-                  SizedBox(height: 8.h),
-                  _InfoRow(
-                    icon: Icons.warehouse_outlined,
-                    label: "Fulfilled by",
-                    value: order.warehouseId,
-                    scheme: scheme,
-                    theme: theme,
-                  ),
-                ],
                 SizedBox(height: 8.h),
                 _InfoRow(
                   icon: Icons.calendar_today_outlined,
@@ -627,18 +551,53 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
           // ── Reviews ───────────────────────────────────────────────────────
           if (order.status == OrderStatus.delivered) ...[
             _SectionCard(
-              title: "Reviews",
+              title: "Your Reviews",
               child: Column(
-                children: order.productDetails.keys.map((orderItemId) {
+                children: order.productDetails.entries.map((entry) {
+                  final orderItemId = entry.key;
                   final productId = orderItemId.split('_').first;
-                  return ProductReviewWidget(productId: productId, onlyMyReview: true);
+                  final detail = entry.value;
+
+                  return Consumer(
+                    builder: (context, ref, _) {
+                      final reviewAsync = ref.watch(myProductReviewsProvider(productId));
+                      return reviewAsync.maybeWhen(
+                        data: (reviews) {
+                          // Only show if there's a review for this specific order item OR the user has reviewed this product generally
+                          // But logically, we want to see if this specific purchase was reviewed.
+                          if (reviews.isEmpty) return const SizedBox.shrink();
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 8.h, left: 4.w),
+                                child: Text(
+                                  detail.name,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: scheme.primary,
+                                  ),
+                                ),
+                              ),
+                              ProductReviewWidget(
+                                productId: productId,
+                                onlyMyReview: true,
+                                showTitle: false,
+                              ),
+                              if (order.productDetails.entries.last.key != orderItemId) SizedBox(height: 12.h),
+                            ],
+                          );
+                        },
+                        orElse: () => const SizedBox.shrink(),
+                      );
+                    },
+                  );
                 }).toList(),
               ),
             ),
             SizedBox(height: 12.h),
           ],
-
-//view Subscription  order
         ],
       ),
     );
@@ -779,76 +738,6 @@ class _OrderHeaderCard extends StatelessWidget {
                 ],
               ),
             ),
-            // if (!order.isDelivered &&
-            //     !order.isCancelled &&
-            //     order.deliveryType == DeliveryType.quick &&
-            //     order.warehouseId.isNotEmpty) ...[
-            //   SizedBox(height: 18.h),
-            //   Consumer(
-            //     builder: (context, ref, child) {
-            //       final warehouseAsync = ref.watch(
-            //         warehouseLatLngbyIdProvider(order.warehouseId),
-            //       );
-            //
-            //       return warehouseAsync.when(
-            //         loading: () => const SizedBox.shrink(),
-            //         error: (_, __) => const SizedBox.shrink(),
-            //         data: (warehouseLatLng) {
-            //           if (warehouseLatLng == null) {
-            //             return const SizedBox.shrink();
-            //           }
-            //
-            //           return FutureBuilder<double?>(
-            //             future: LocationUtils.distanceInKm(
-            //               order.deliveryAddress.latitude,
-            //               order.deliveryAddress.longitude,
-            //               warehouseLatLng.latitude,
-            //               warehouseLatLng.longitude,
-            //             ),
-            //             builder: (context, snapshot) {
-            //               if (!snapshot.hasData) {
-            //                 return const SizedBox.shrink();
-            //               }
-            //
-            //               final minutes =
-            //                   ((snapshot.data ?? 0) * 5).toStringAsFixed(0);
-            //
-            //               return Container(
-            //                 padding: EdgeInsets.symmetric(
-            //                   horizontal: 14.w,
-            //                   vertical: 12.h,
-            //                 ),
-            //                 decoration: BoxDecoration(
-            //                   color: Colors.orange.withOpacity(0.08),
-            //                   borderRadius: BorderRadius.circular(18.r),
-            //                 ),
-            //                 child: Row(
-            //                   children: [
-            //                     Icon(
-            //                       Icons.flash_on_rounded,
-            //                       color: Colors.orange.shade700,
-            //                       size: 18.sp,
-            //                     ),
-            //                     SizedBox(width: 10.w),
-            //                     Expanded(
-            //                       child: Text(
-            //                         "Arriving in $minutes minutes",
-            //                         style: theme.textTheme.bodyMedium?.copyWith(
-            //                           fontWeight: FontWeight.w600,
-            //                           color: Colors.orange.shade800,
-            //                         ),
-            //                       ),
-            //                     ),
-            //                   ],
-            //                 ),
-            //               );
-            //             },
-            //           );
-            //         },
-            //       );
-            //     },
-            //   ),
-            // ],
           ],
         ),
       ),
@@ -857,10 +746,10 @@ class _OrderHeaderCard extends StatelessWidget {
 
   String _formatDate(DateTime d) {
     const months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
     return '${d.day} ${months[d.month]} ${d.year}';
   }
 }
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Status chip
 // ─────────────────────────────────────────────────────────────────────────────
@@ -961,6 +850,7 @@ class _SectionCard extends StatelessWidget {
     );
   }
 }
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Order item row
 // ─────────────────────────────────────────────────────────────────────────────
@@ -980,6 +870,7 @@ class _OrderItemRow extends ConsumerWidget {
 
     final adminSettings = ref.watch(adminSettingsProvider).value;
     final windowDays = adminSettings?.returnWindowDays ?? 5;
+    final brandSupportDays = adminSettings?.brandSupportDays ?? 5;
     final defaultPolicy = adminSettings?.defaultReturnPolicy ?? 'no_return';
 
     final qty = detail?.quantity ?? 1;
@@ -995,12 +886,13 @@ class _OrderItemRow extends ConsumerWidget {
     final unitLabel = detail?.unit.isNotEmpty == true ? detail!.unit : (packSize > 1 ? 'Pack of $packSize' : product.unit);
 
     final policy = detail?.returnPolicyType ?? product.returnPolicyType;
-    // Fallback to default if product policy is 'no_return'
     final effectivePolicy = policy != 'no_return' ? policy : defaultPolicy;
 
     final isDelivered = orderStatus == OrderStatus.delivered;
-    final isWithinWindow = orderDate != null && DateTime.now().difference(orderDate!).inDays <= windowDays;
-    final canReturn = isDelivered && isWithinWindow && effectivePolicy != 'no_return';
+    final isWithinReturnWindow = orderDate != null && DateTime.now().difference(orderDate!).inDays <= windowDays;
+    final canReturn = isDelivered && isWithinReturnWindow && effectivePolicy != 'no_return';
+
+    final isWithinBrandSupportWindow = orderDate != null && DateTime.now().difference(orderDate!).inDays <= brandSupportDays;
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 8.h),
@@ -1009,7 +901,6 @@ class _OrderItemRow extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // image
               ClipRRect(
                 borderRadius: BorderRadius.circular(12.r),
                 child: Container(
@@ -1045,12 +936,12 @@ class _OrderItemRow extends ConsumerWidget {
                     Text("$unitLabel  ×  $qty",
                         style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
                     SizedBox(height: 6.h),
-                    
-                    // Added return policy badge here too for clarity
                     _buildSmallPolicyBadge(context, effectivePolicy, windowDays),
                     SizedBox(height: 6.h),
-
-                    // price breakdown box
+                    if (isDelivered && isWithinBrandSupportWindow) ...[
+                      _buildBrandSupportBadge(context, brandSupportDays),
+                      SizedBox(height: 6.h),
+                    ],
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
                       decoration: BoxDecoration(
@@ -1103,7 +994,6 @@ class _OrderItemRow extends ConsumerWidget {
                   if (effectivePolicy == '5_days_exchange')
                     OutlinedButton.icon(
                       onPressed: () {
-                        // Handle exchange logic
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Exchange request submitted')),
                         );
@@ -1119,7 +1009,6 @@ class _OrderItemRow extends ConsumerWidget {
                   if (effectivePolicy == '5_days_return')
                     OutlinedButton.icon(
                       onPressed: () {
-                        // Handle return logic
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Return request submitted')),
                         );
@@ -1144,7 +1033,7 @@ class _OrderItemRow extends ConsumerWidget {
     final (label, icon, color) = switch (policy) {
       '5_days_exchange' => ('$days-Day Exchange', Icons.sync_rounded, Colors.orange),
       '5_days_return' => ('$days-Day Return', Icons.assignment_return_rounded, Colors.blue),
-      _ => ('No Return', Icons.block_rounded, Colors.grey),
+      _ => ('No Return & No Exchange', Icons.block_rounded, Colors.grey),
     };
 
     return Container(
@@ -1165,6 +1054,32 @@ class _OrderItemRow extends ConsumerWidget {
               fontSize: 9.sp,
               fontWeight: FontWeight.bold,
               color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBrandSupportBadge(BuildContext context, int days) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+      decoration: BoxDecoration(
+        color: Colors.green.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: Colors.green.withOpacity(0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.verified_user_rounded, size: 10.sp, color: Colors.green),
+          SizedBox(width: 4.w),
+          Text(
+            '$days-Day Brand Support Active',
+            style: TextStyle(
+              fontSize: 9.sp,
+              fontWeight: FontWeight.bold,
+              color: Colors.green,
             ),
           ),
         ],
@@ -1371,7 +1286,6 @@ class OrderProgressBar extends ConsumerWidget {
 
     return Column(
       children: [
-        // Dots + connector lines
         Row(
           children: List.generate(_steps.length * 2 - 1, (i) {
             if (i.isOdd) {
@@ -1393,7 +1307,6 @@ class OrderProgressBar extends ConsumerWidget {
           }),
         ),
         SizedBox(height: 6.h),
-        // Labels
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: List.generate(

@@ -639,24 +639,6 @@ class _AppBarContent extends ConsumerWidget {
               padding: const EdgeInsets.all(5.0),
               child: Text(AppConfig.appName, style: TextStyle(fontSize: 25.sp, fontWeight: FontWeight.bold, color: AppColors.onBrand)),
             ),
-            if (etaText != null) ...[
-              SizedBox(width: 8.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: AppColors.onBrand.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.electric_bolt_rounded, color: Colors.orange, size: 10.sp),
-                    SizedBox(width: 2.w),
-                    Text(etaText, style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w700, color: AppColors.onBrand)),
-                  ],
-                ),
-              ),
-            ],
           ],
         ),
         InkWell(
