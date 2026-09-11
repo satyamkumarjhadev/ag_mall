@@ -25,6 +25,7 @@ class OrderProductDetail {
   final int quantity;
   final double finalAmount;
   final String returnPolicyType;
+  final Map<String, String> attributes;
 
   OrderProductDetail({
     required this.packVariantId,
@@ -37,6 +38,7 @@ class OrderProductDetail {
     required this.quantity,
     required this.finalAmount,
     this.returnPolicyType = 'no_return',
+    this.attributes = const {},
   });
 
   int get totalUnits => quantity * packSize;
@@ -52,6 +54,7 @@ class OrderProductDetail {
         'unitPrice': pricePerPack,
         'lineTotal': finalAmount,
         'returnPolicyType': returnPolicyType,
+        'attributes': attributes,
       };
 
   factory OrderProductDetail.fromMap(Map<String, dynamic> map) {
@@ -66,6 +69,7 @@ class OrderProductDetail {
       mrpPerPack: (map['mrpPerPack'] as num?)?.toDouble(),
       quantity: (map['quantity'] as num?)?.toInt() ?? 1,
       returnPolicyType: map['returnPolicyType'] as String? ?? 'no_return',
+      attributes: map['attributes'] != null ? Map<String, String>.from(map['attributes'] as Map) : {},
     );
   }
 }

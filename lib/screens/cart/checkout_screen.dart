@@ -28,6 +28,7 @@ import 'package:ag_mall/widgets/AddNewAddressBottomSheet.dart';
 import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
 import 'package:ag_mall/core/theme/app_theme.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/utils/app_toast.dart';
 
 // ... imports stay the same
 
@@ -137,9 +138,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to get location: ${e.toString()}')),
-        );
+        AppToast.error(context, 'Failed to get location: ${e.toString()}');
       }
     } finally {
       if (mounted) setState(() => _isFetchingLocation = false);
@@ -313,19 +312,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     }
 
     if (selectedAddress == null || user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(
-                'Please select a delivery address${selectedAddress} , ${user}')),
-      );
+      AppToast.warning(context, 'Please select a delivery address');
       return;
     }
 
     // New: Check for selected schedule if it's a subscription
     if (widget.isSubscription && _selectedRepeatSchedule == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a repeat schedule')),
-      );
+      AppToast.warning(context, 'Please select a repeat schedule');
       return;
     }
 

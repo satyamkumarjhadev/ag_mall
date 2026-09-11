@@ -23,6 +23,9 @@ class CartItem {
   /// Which delivery type the user chose (quick / scheduled)
   final DeliveryType? selectedDeliveryType;
 
+  /// Extra attributes selected (e.g. {"Color": "Red", "Size": "XL"})
+  final Map<String, String> attributes;
+
   /// Whether this delivery type is a subscription (from DeliveryConfig.subscription)
   final bool isSubscription;
 
@@ -33,6 +36,7 @@ class CartItem {
     required this.quantity,
     this.isSelected = false,
     this.selectedDeliveryType,
+    this.attributes = const {},
     this.isSubscription = false,
   });
 
@@ -42,14 +46,17 @@ class CartItem {
     required DeliveryType deliveryType,
     required String warehouseId,
     int quantity = 1,
+    Map<String, String> extraAttributes = const {},
   }) {
     final config = variant.deliveryConfig[deliveryType];
+    final mergedAttributes = {...variant.attributes, ...extraAttributes};
     return CartItem(
       productId: variant.productId,
       packVariantId: variant.id,
       warehouseId: warehouseId,
       quantity: quantity,
       selectedDeliveryType: deliveryType,
+      attributes: mergedAttributes,
       isSubscription: config?.subscription ?? false,
     );
   }
@@ -61,6 +68,7 @@ class CartItem {
     int? quantity,
     bool? isSelected,
     DeliveryType? selectedDeliveryType,
+    Map<String, String>? attributes,
     bool? isSubscription,
   }) {
     return CartItem(
@@ -70,6 +78,7 @@ class CartItem {
       quantity: quantity ?? this.quantity,
       isSelected: isSelected ?? this.isSelected,
       selectedDeliveryType: selectedDeliveryType ?? this.selectedDeliveryType,
+      attributes: attributes ?? this.attributes,
       isSubscription: isSubscription ?? this.isSubscription,
     );
   }
@@ -81,6 +90,7 @@ class CartItem {
       'quantity': quantity,
       'warehouseId': warehouseId,
       'selectedDeliveryType': selectedDeliveryType?.name,
+      'attributes': attributes,
       'isSubscription': isSubscription,
     };
   }
@@ -97,6 +107,7 @@ class CartItem {
               orElse: () => DeliveryType.quick,
             )
           : null,
+      attributes: map['attributes'] != null ? Map<String, String>.from(map['attributes'] as Map) : {},
       isSubscription: map['isSubscription'] as bool? ?? false,
     );
   }
@@ -118,12 +129,12 @@ class CartItem {
     if (identical(this, other)) return true;
     return other.productId == productId &&
         other.packVariantId == packVariantId &&
-        other.warehouseId == warehouseId;
+        other.warehouseId == warehouseId &&
+        const MapEquality<String, String>().equals(other.attributes, attributes);
   }
 
   @override
-  int get hashCode =>
-      productId.hashCode ^ packVariantId.hashCode ^ warehouseId.hashCode;
+  int get hashCode => productId.hashCode ^ packVariantId.hashCode ^ warehouseId.hashCode ^ const MapEquality<String, String>().hash(attributes);
 }
 
 /// Represents the user's cart

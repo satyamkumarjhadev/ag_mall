@@ -22,6 +22,7 @@ import 'package:ag_mall/screens/product/product_review_widget.dart';
 import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 import 'package:ag_mall/widgets/product_image_slider.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
+import 'package:ag_mall/utils/app_toast.dart';
 
 final isExpandedProvider = StateProvider<bool>((ref) => false);
 final productWithVariantsProvider = FutureProvider.family<ProductModel, ProductModel>((ref, product) async {
@@ -134,7 +135,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
         _selectedVariant = match;
         // Always reset to 1 for standard variant selection
         _quantity = 1;
-        _selectedAttributes = Map<String, String>.from(match.attributes);
+
+        // Merge variant attributes but don't lose our manual selections
+        final newAttrs = Map<String, String>.from(match.attributes);
+        _selectedAttributes.addAll(newAttrs);
+
         _autoSelectDelivery(match);
       }
     });
@@ -171,27 +176,17 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
 
   void _addSelectedVariantToCart(ProductModel product) {
     if (_selectedVariant == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a pack size')),
-      );
+      AppToast.warning(context, 'Please select a pack size');
       return;
     }
 
     if (_selectedVariant!.stock <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This item is currently out of stock')),
-      );
+      AppToast.error(context, 'This item is currently out of stock');
       return;
     }
 
     if (_quantity < _selectedVariant!.moq) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Minimum order quantity for this item is ${_selectedVariant!.moq} packs',
-          ),
-        ),
-      );
+      AppToast.warning(context, 'Minimum order quantity for this item is ${_selectedVariant!.moq} packs');
       return;
     }
 
@@ -203,9 +198,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
 
     final types = _selectedVariant!.availableDeliveryTypes;
     if (types.length > 1 && _selectedDeliveryType == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a delivery type')),
-      );
+      AppToast.warning(context, 'Please select a delivery type');
       return;
     }
     final deliveryType = _selectedDeliveryType ?? (types.isNotEmpty ? types.first : DeliveryType.quick);
@@ -218,25 +211,21 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
       deliveryType: deliveryType,
       warehouseId: warehouseId,
       quantity: _quantity,
+      extraAttributes: _selectedAttributes,
     );
 
     ref.read(cartProvider.notifier).addToCart(
           cartItem,
         );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${product.name} (Pack of ${_selectedVariant!.packSize} x $_quantity) added to cart',
-        ),
-        action: SnackBarAction(
-          label: 'VIEW CART',
-          onPressed: () {
-            final tab = deliveryType == DeliveryType.scheduled ? 1 : 0;
-            context.pushReplacement('${AppRoutes.cart}?tab=$tab');
-          },
-        ),
-      ),
+    AppToast.success(
+      context,
+      '${product.name} added to cart',
+      buttonLabel: 'VIEW CART',
+      onButtonTap: () {
+        final tab = deliveryType == DeliveryType.scheduled ? 1 : 0;
+        context.pushReplacement('${AppRoutes.cart}?tab=$tab');
+      },
     );
   }
 
@@ -278,7 +267,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _buildPrimaryInfo(theme, product),
-                            _buildReturnPolicyInfo(theme, product),
                             _buildVariantSelector(theme, product),
                             WholesaleSection(
                               product: product,
@@ -293,6 +281,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
                                 });
                               },
                             ),
+                            _buildReturnPolicyInfo(theme, product),
                             _buildDescription(theme, product),
                             _buildTagsWidget(theme, product),
                             _buildSpecificationsTile(theme, product),
@@ -460,104 +449,95 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     final windowDays = adminSettings?.returnWindowDays ?? 5;
     final brandSupportDays = adminSettings?.brandSupportDays ?? 5;
 
-    // Use product-specific policy if it's NOT 'no_return', otherwise fallback to admin default
-    final String effectivePolicy;
-    if (product.returnPolicyType != 'no_return') {
-      effectivePolicy = product.returnPolicyType;
-    } else {
-      effectivePolicy = defaultPolicy;
-    }
+    // Priority 1: Specific strings from product doc
+    // Priority 2: Logic-based strings from returnPolicyType
+    // Priority 3: Admin default
 
-    final (label, icon, color, description) = switch (effectivePolicy) {
-      '5_days_exchange' => (
-          '$windowDays-Day Exchange',
-          Icons.sync_rounded,
-          Colors.orange,
-          'Exchange available within $windowDays days of delivery.'
-        ),
-      '5_days_return' => (
-          '$windowDays-Day Return',
-          Icons.assignment_return_rounded,
-          Colors.blue,
-          'Return available within $windowDays days of delivery.'
-        ),
-      _ => ('No Return, No Exchange', Icons.block_rounded, Colors.grey, 'This item is non-returnable and non-exchangeable.'),
-    };
+    final String exchangeLabel = product.exchangePolicy ??
+        (product.returnPolicyType == '5_days_exchange' ? '$windowDays-Day Exchange' : (defaultPolicy == '5_days_exchange' ? '$windowDays-Day Exchange' : ''));
+
+    final String returnLabel = product.returnPolicyText ??
+        (product.returnPolicyType == '5_days_return' ? '$windowDays-Day Return' : (defaultPolicy == '5_days_return' ? '$windowDays-Day Return' : ''));
+
+    final String brandSupportLabel = product.brandSupport ?? '$brandSupportDays-Day Brand Support';
+
+    final hasExchange = exchangeLabel.isNotEmpty;
+    final hasReturn = returnLabel.isNotEmpty;
 
     return Column(
       children: [
-        Container(
-          margin: EdgeInsets.only(top: 12.h),
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.05),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: color.withOpacity(0.2)),
+        if (hasReturn)
+          _buildPolicyBadge(
+            theme,
+            returnLabel,
+            Icons.assignment_return_rounded,
+            Colors.blue,
+            'Return available as per policy.',
           ),
-          child: Row(
-            children: [
-              Icon(icon, size: 20.sp, color: color),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      description,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: color.withOpacity(0.8),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        if (hasExchange)
+          _buildPolicyBadge(
+            theme,
+            exchangeLabel,
+            Icons.sync_rounded,
+            Colors.orange,
+            'Exchange available as per policy.',
           ),
-        ),
+        if (!hasReturn && !hasExchange)
+          _buildPolicyBadge(
+            theme,
+            'No Return, No Exchange',
+            Icons.block_rounded,
+            Colors.grey,
+            'This item is non-returnable and non-exchangeable.',
+          ),
+
         // Brand Support Badge
-        Container(
-          margin: EdgeInsets.only(top: 8.h),
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withOpacity(0.05),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: theme.colorScheme.primary.withOpacity(0.2)),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.verified_user_rounded, size: 20.sp, color: theme.colorScheme.primary),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$brandSupportDays-Day Brand Support',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      'Direct support from the brand for $brandSupportDays days.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.primary.withOpacity(0.8),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        _buildPolicyBadge(
+          theme,
+          brandSupportLabel,
+          Icons.verified_user_rounded,
+          theme.colorScheme.primary,
+          'Direct support from the brand.',
         ),
       ],
+    );
+  }
+
+  Widget _buildPolicyBadge(ThemeData theme, String label, IconData icon, Color color, String description) {
+    return Container(
+      margin: EdgeInsets.only(top: 8.h),
+      padding: EdgeInsets.all(12.w),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 20.sp, color: color),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  description,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: color.withOpacity(0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -679,14 +659,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
     ref.invalidate(isSubscribedProvider(productId));
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            success
-                ? (isCurrentlySubscribed ? 'Stock alert removed' : 'You\'ll be notified when $productName is back in stock')
-                : 'Something went wrong. Please try again.',
-          ),
-        ),
+      AppToast.success(
+        context,
+        success
+            ? (isCurrentlySubscribed ? 'Stock alert removed' : 'You\'ll be notified when $productName is back in stock')
+            : 'Something went wrong. Please try again.',
       );
     }
   }
@@ -1054,44 +1031,176 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetails> {
         ...product.selectableOptions.entries.map((entry) {
           final attributeKey = entry.key;
           final options = entry.value;
+          final isColor = attributeKey.toLowerCase().contains('color');
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                attributeKey.toUpperCase(),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.1,
-                ),
+              Row(
+                children: [
+                  Text(
+                    attributeKey.toUpperCase(),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.0,
+                      color: theme.colorScheme.onSurface.withOpacity(0.6),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  if (_selectedAttributes[attributeKey] != null)
+                    Text(
+                      ': ${_selectedAttributes[attributeKey]}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: options.map((option) {
-                  final isSelected = _selectedAttributes[attributeKey] == option;
-                  return ChoiceChip(
-                    label: Text(option),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      if (selected) {
-                        _onAttributeTap(attributeKey, option, product.packVariants);
-                      }
-                    },
-                    selectedColor: theme.colorScheme.primary.withOpacity(0.2),
-                    labelStyle: TextStyle(
-                      color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    ),
-                  );
-                }).toList(),
-              ),
+              isColor ? _buildColorGrid(theme, product, attributeKey, options) : _buildOptionGrid(theme, product, attributeKey, options),
               const SizedBox(height: 12),
             ],
           );
         }).toList(),
       ],
     );
+  }
+
+  Widget _buildOptionGrid(ThemeData theme, ProductModel product, String key, List<String> options) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: options.map((option) {
+        final isSelected = _selectedAttributes[key] == option;
+        return InkWell(
+          onTap: () => _onAttributeTap(key, option, product.packVariants),
+          borderRadius: BorderRadius.circular(8.r),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+            constraints: BoxConstraints(minWidth: 44.w),
+            decoration: BoxDecoration(
+              color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(8.r),
+              border: Border.all(
+                color: isSelected ? theme.colorScheme.primary : theme.colorScheme.outline.withOpacity(0.15),
+                width: 1.2,
+              ),
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: theme.colorScheme.primary.withOpacity(0.2),
+                        blurRadius: 6,
+                        offset: const Offset(0, 3),
+                      )
+                    ]
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.02),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      )
+                    ],
+            ),
+            child: Text(
+              option,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                fontSize: 12.sp,
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildColorGrid(ThemeData theme, ProductModel product, String key, List<String> options) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: options.map((option) {
+        final isSelected = _selectedAttributes[key] == option;
+        final color = _parseColor(option);
+
+        return InkWell(
+          onTap: () => _onAttributeTap(key, option, product.packVariants),
+          borderRadius: BorderRadius.circular(30.r),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isSelected ? theme.colorScheme.primary : Colors.transparent,
+                    width: 2.0,
+                  ),
+                ),
+                child: Container(
+                  width: 32.w,
+                  height: 32.w,
+                  decoration: BoxDecoration(
+                    color: color ?? Colors.grey.shade300,
+                    shape: BoxShape.circle,
+                    border: color == Colors.white ? Border.all(color: Colors.grey.shade300, width: 0.5) : null,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      )
+                    ],
+                  ),
+                  child: isSelected
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: 18.sp,
+                          color: _getContrastColor(color ?? Colors.white),
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                option,
+                style: TextStyle(
+                  fontSize: 10.sp,
+                  fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                  color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Color _getContrastColor(Color background) {
+    return ThemeData.estimateBrightnessForColor(background) == Brightness.dark ? Colors.white : Colors.black;
+  }
+
+  Color? _parseColor(String colorName) {
+    final name = colorName.toLowerCase().replaceAll(' ', '');
+    if (name == 'black') return Colors.black;
+    if (name == 'white') return Colors.white;
+    if (name == 'blue') return Colors.blue;
+    if (name == 'navyblue') return const Color(0xFF000080);
+    if (name == 'red') return Colors.red;
+    if (name == 'green') return Colors.green;
+    if (name == 'grey' || name == 'gray') return Colors.grey;
+    if (name == 'yellow') return Colors.yellow;
+    if (name == 'orange') return Colors.orange;
+    if (name == 'pink') return Colors.pink;
+    if (name == 'purple') return Colors.purple;
+    if (name == 'brown') return Colors.brown;
+    return null;
   }
 
   Widget _buildSpecificationsTile(

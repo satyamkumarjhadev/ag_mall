@@ -28,6 +28,7 @@ import 'package:ag_mall/services/razorpay_helper.dart';
 import 'package:ag_mall/services/whatsapp_api_service.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
 import 'package:ag_mall/widgets/image_builder.dart';
+import 'package:ag_mall/utils/app_toast.dart';
 
 import '../../utils/location_base_classes/location_utils.dart';
 
@@ -107,7 +108,8 @@ class _OrderCharges {
     final platformFeeSubunits = adminSettings.platformCharge * 100;
 
     // GST Calculation from Admin Settings
-    final gstAmount = (netProductAmount * adminSettings.gstPercentage) / 100;
+    // GST Calculation disabled as per client request
+    const gstAmount = 0.0; // (netProductAmount * adminSettings.gstPercentage) / 100;
 
     // COD Charge from Admin Settings
     final codCharge = (paymentMethod == PaymentMethod.cod && adminSettings.isCodChargeEnabled) ? adminSettings.codChargeAmount * 100 : 0.0;
@@ -240,7 +242,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
 
     await _performCartCleanup();
     _pendingOnlineOrder = null;
-    _clearCartAndNavigate();
+    _clearCartAndNavigate(pendingOrder);
   }
 
   Future<void> _performCartCleanup() async {
@@ -257,12 +259,11 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
   void _handlePaymentError(String error) {
     if (!mounted) return;
     setState(() => _isPlacingOrder = false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Payment failed: $error")));
+    AppToast.error(context, "Payment failed: $error");
   }
 
-  void _clearCartAndNavigate() {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Order placed successfully!")));
-    context.go(AppRoutes.home);
+  void _clearCartAndNavigate([OrderModel? order]) {
+    context.go(AppRoutes.orderSuccess, extra: order);
   }
 
   Future<void> _sendOrderBillToWhatsApp(OrderModel order) async {
@@ -307,7 +308,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     if (reason == null) {
       ref.read(appliedCouponProvider.notifier).apply(coupon);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(reason)));
+      AppToast.warning(context, reason);
     }
   }
 
@@ -550,7 +551,10 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
                         if (p == null) return const SizedBox.shrink();
                         return Padding(
                           padding: EdgeInsets.all(5.w),
-                          child: _ProductCard(p, quantity: item.quantity, variant: p.getPackVariant(item.packVariantId)),
+                          child: _ProductCard(p,
+                              quantity: item.quantity,
+                              variant: p.getPackVariant(item.packVariantId),
+                              attributes: item.attributes),
                         );
                       }),
                       SizedBox(height: 14.h),
@@ -608,7 +612,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     _OrderCharges charges,
   ) async {
     if (_selectedPaymentMethod == 'UPI' && !_upiValid) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter a valid UPI ID')));
+      AppToast.warning(context, 'Please enter a valid UPI ID');
       return;
     }
 
@@ -709,6 +713,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
           mrpPerPack: mrp,
           quantity: cartItem.quantity,
           returnPolicyType: product.returnPolicyType,
+          attributes: cartItem.attributes,
         );
       }
 
@@ -770,12 +775,12 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
 
       await _performCartCleanup();
 
-      _clearCartAndNavigate();
+      _clearCartAndNavigate(persistedOrder);
     } catch (e) {
       if (mounted) {
         print(e.toString());
         if (kDebugMode) debugPrint(e.toString());
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to place order: $e")));
+        AppToast.error(context, "Failed to place order: $e");
       }
     } finally {
       if (mounted) setState(() => _isPlacingOrder = false);
@@ -1482,8 +1487,9 @@ class _ProductCard extends ConsumerWidget {
   final ProductModel product;
   final int quantity;
   final PackVariant? variant;
+  final Map<String, String>? attributes;
 
-  const _ProductCard(this.product, {required this.quantity, this.variant});
+  const _ProductCard(this.product, {required this.quantity, this.variant, this.attributes});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1494,9 +1500,11 @@ class _ProductCard extends ConsumerWidget {
 
     // Enhanced Label logic to show both Size/Attributes AND Pack Size
     String unitLabel = product.unit;
-    if (variant != null) {
-      final attrPart = variant!.attributes.values.join(' / ');
-      final packPart = variant!.packSize > 1 ? 'Pack of ${variant!.packSize}' : '';
+    final Map<String, String> mergedAttributes = {...?variant?.attributes, ...?attributes};
+
+    if (variant != null || mergedAttributes.isNotEmpty) {
+      final attrPart = mergedAttributes.values.join(' / ');
+      final packPart = (variant != null && variant!.packSize > 1) ? 'Pack of ${variant!.packSize}' : '';
       if (attrPart.isNotEmpty && packPart.isNotEmpty) {
         unitLabel = '$attrPart · $packPart';
       } else if (attrPart.isNotEmpty) {
@@ -1507,6 +1515,10 @@ class _ProductCard extends ConsumerWidget {
     }
 
     final lineTotal = price * quantity;
+
+    final adminSettings = ref.watch(adminSettingsProvider).value;
+    final pointsPerRupee = adminSettings?.pointsPerRupee ?? 0.0;
+    final pointsEarned = (AppConfig.getCleanPrice(lineTotal) * pointsPerRupee).floor();
 
     return Container(
       decoration: BoxDecoration(
@@ -1556,6 +1568,33 @@ class _ProductCard extends ConsumerWidget {
                 Text("Qty: $quantity  ·  ${AppConfig.formatPrice(price)} each", style: theme.textTheme.bodySmall),
                 SizedBox(height: 8.h),
                 _buildReturnPolicyBadge(context, product.returnPolicyType, ref),
+                if (pointsEarned > 0) ...[
+                  SizedBox(height: 8.h),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6.r),
+                      border: Border.all(color: Colors.amber.withValues(alpha: 0.3), width: 0.5),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.stars_rounded, size: 11.sp, color: Colors.amber[800]),
+                        SizedBox(width: 4.w),
+                        Text(
+                          'Earn $pointsEarned Pts',
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.amber[900],
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 SizedBox(height: 8.h),
                 Container(
                   padding: EdgeInsets.all(8.w),

@@ -27,6 +27,7 @@ import 'package:ag_mall/widgets/app_loader.dart';
 import 'package:ag_mall/widgets/app_shimmer.dart';
 import 'package:ag_mall/widgets/components.dart';
 import 'package:ag_mall/widgets/image_builder.dart';
+import 'package:ag_mall/utils/app_toast.dart';
 import 'package:tuple/tuple.dart';
 import '../../models/cart_model.dart';
 import '../../models/delivery_model.dart';
@@ -404,9 +405,7 @@ class _TopElectronicsSliver extends ConsumerWidget {
                                   warehouseId: 'default',
                                 ),
                               );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('${product.name} added to cart')),
-                          );
+                          AppToast.success(context, '${product.name} added to cart');
                         },
                       ),
                     ),
@@ -586,11 +585,11 @@ class _SearchResultsSliver extends ConsumerWidget {
                           .read(cartProvider.notifier)
                           .addToCart(CartItem.fromVariant(variant: variant, deliveryType: deliveryType, warehouseId: warehouseId));
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('${product.name} added to cart'),
-                          action: SnackBarAction(label: 'VIEW', onPressed: () => context.push('/cart')),
-                        ),
+                      AppToast.success(
+                        context,
+                        '${product.name} added to cart',
+                        buttonLabel: 'VIEW',
+                        onButtonTap: () => context.push('/cart'),
                       );
                     },
                   ),

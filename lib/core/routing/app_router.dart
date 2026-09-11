@@ -23,6 +23,7 @@ import 'package:ag_mall/screens/cart/checkout_screen.dart';
 import 'package:ag_mall/screens/cart/order_summary_screen.dart';
 import 'package:ag_mall/screens/cart/repeat_schdule_model.dart';
 import 'package:ag_mall/screens/cart/schedule_screen.dart';
+import 'package:ag_mall/screens/cart/order_success_screen.dart';
 import 'package:ag_mall/screens/categories/ItemStoryScreen.dart';
 import 'package:ag_mall/screens/categories/brands_screen.dart';
 import 'package:ag_mall/screens/categories/category_items.dart';
@@ -346,6 +347,14 @@ class AppRouter {
           return OrderSummaryScreen(
             orderSummaryArgs: args,
           );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.orderSuccess,
+        name: RouteNames.orderSuccess,
+        builder: (context, state) {
+          final order = state.extra as OrderModel?;
+          return OrderSuccessScreen(order: order);
         },
       ),
       GoRoute(

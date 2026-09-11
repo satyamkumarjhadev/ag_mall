@@ -65,6 +65,17 @@ class ProductModel implements FirestoreModel {
   // Policies
   final String returnPolicyType; // Values: 5_days_exchange, 5_days_return, no_return
 
+  // New Policy Texts
+  final String? brandSupport;
+  final String? exchangePolicy;
+  final String? returnPolicyText;
+
+  // Attributes
+  final List<String> clothingSizes;
+  final List<String> colors;
+  final List<String> shoeSizes;
+  final List<String> waistSizes;
+
   const ProductModel({
     this.id,
     required this.name,
@@ -99,6 +110,13 @@ class ProductModel implements FirestoreModel {
     this.offerGetQty,
     this.offerDiscountPct,
     this.returnPolicyType = 'no_return',
+    this.brandSupport,
+    this.exchangePolicy,
+    this.returnPolicyText,
+    this.clothingSizes = const [],
+    this.colors = const [],
+    this.shoeSizes = const [],
+    this.waistSizes = const [],
   });
 
   /* -------------------------------------------------------------------------- */
@@ -294,6 +312,17 @@ class ProductModel implements FirestoreModel {
       });
     }
 
+    // Merge product-level attributes into selectableOptions if they exist
+    final List<String> cSizes = _parseStringList(data['clothingSize']);
+    final List<String> clrs = _parseStringList(data['color']);
+    final List<String> sSizes = _parseStringList(data['size']);
+    final List<String> wSizes = _parseStringList(data['waistSize']);
+
+    if (cSizes.isNotEmpty) selectableOptions['Clothing Size'] = cSizes;
+    if (clrs.isNotEmpty) selectableOptions['Color'] = clrs;
+    if (sSizes.isNotEmpty) selectableOptions['Size'] = sSizes;
+    if (wSizes.isNotEmpty) selectableOptions['Waist Size'] = wSizes;
+
     return ProductModel(
       id: productId.isNotEmpty ? productId : null,
       name: data['name']?.toString() ?? '',
@@ -304,22 +333,22 @@ class ProductModel implements FirestoreModel {
       brandId: data['brandId']?.toString() ?? '',
       hsnCode: data['hsnCode']?.toString(),
       gstRate: data['gstRate']?.toString() ?? '0%',
-      tags: List<String>.from(data['tags'] ?? []),
-      specifications: data['specifications'] != null ? Map<String, dynamic>.from(data['specifications'] as Map) : const {},
+      tags: _parseStringList(data['tags']),
+      specifications: data['specifications'] is Map ? Map<String, dynamic>.from(data['specifications'] as Map) : const {},
       brandName: (data['brandName'] ?? data['brand'])?.toString(),
       supplierId: data['supplierId']?.toString(),
       supplierName: (data['supplierName'] ?? data['supplier'])?.toString(),
       description: data['description']?.toString(),
       imageUrls: imageUrls,
-      isActive: data['isActive'] ?? true,
-      isStoryItem: data['isStoryItem'] ?? false,
-      variantIds: List<String>.from(data['variantIds'] ?? []),
+      isActive: data['showInStore'] ?? data['isActive'] ?? true,
+      isStoryItem: data['showInStory'] ?? data['isStoryItem'] ?? false,
+      variantIds: _parseStringList(data['variantIds']),
       pricingTiers: productTiers,
       selectableOptions: selectableOptions.isNotEmpty
           ? selectableOptions
-          : (data['selectableOptions'] != null
-          ? (data['selectableOptions'] as Map).map((k, v) => MapEntry(k.toString(), List<String>.from(v)))
-          : {}),
+          : (data['selectableOptions'] is Map
+              ? (data['selectableOptions'] as Map).map((k, v) => MapEntry(k.toString(), _parseStringList(v)))
+              : {}),
       packVariants: variants,
       createdAt: _parseTimestamp(data['createdAt']),
       updatedAt: _parseTimestamp(data['updatedAt']),
@@ -332,6 +361,13 @@ class ProductModel implements FirestoreModel {
       offerGetQty: _parseInt(data['offerGetQty']),
       offerDiscountPct: _parseNum(data['offerDiscountPct']).toDouble(),
       returnPolicyType: data['returnPolicyType']?.toString() ?? 'no_return',
+      brandSupport: data['brandSupport']?.toString(),
+      exchangePolicy: data['exchangePolicy']?.toString(),
+      returnPolicyText: data['returnPolicy']?.toString(),
+      clothingSizes: cSizes,
+      colors: clrs,
+      shoeSizes: sSizes,
+      waistSizes: wSizes,
     );
   }
 
@@ -374,6 +410,13 @@ class ProductModel implements FirestoreModel {
       if (offerGetQty != null) 'offerGetQty': offerGetQty,
       if (offerDiscountPct != null) 'offerDiscountPct': offerDiscountPct,
       'returnPolicyType': returnPolicyType,
+      if (brandSupport != null) 'brandSupport': brandSupport,
+      if (exchangePolicy != null) 'exchangePolicy': exchangePolicy,
+      if (returnPolicyText != null) 'returnPolicy': returnPolicyText,
+      'clothingSize': clothingSizes,
+      'color': colors,
+      'size': shoeSizes,
+      'waistSize': waistSizes,
     };
 
     if (id == null || id!.isEmpty) {
@@ -418,6 +461,13 @@ class ProductModel implements FirestoreModel {
       offerGetQty: offerGetQty,
       offerDiscountPct: offerDiscountPct,
       returnPolicyType: returnPolicyType,
+      brandSupport: brandSupport,
+      exchangePolicy: exchangePolicy,
+      returnPolicyText: returnPolicyText,
+      clothingSizes: clothingSizes,
+      colors: colors,
+      shoeSizes: shoeSizes,
+      waistSizes: waistSizes,
     );
   }
 
@@ -443,6 +493,17 @@ class ProductModel implements FirestoreModel {
       if (match != null) return int.tryParse(match.group(1)!) ?? 0;
     }
     return 0;
+  }
+
+  static List<String> _parseStringList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) {
+      return value.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+    }
+    if (value is String && value.isNotEmpty) {
+      return [value];
+    }
+    return [];
   }
 
   static DateTime? _parseTimestamp(dynamic value) {

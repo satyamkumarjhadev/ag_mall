@@ -315,6 +315,16 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
       appBar: AppBar(
         title: const Text("Order Details"),
         centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go(AppRoutes.home);
+            }
+          },
+        ),
       ),
       bottomNavigationBar: _buildBottomBar(context, order),
       body: ListView(
@@ -935,6 +945,14 @@ class _OrderItemRow extends ConsumerWidget {
                     SizedBox(height: 2.h),
                     Text("$unitLabel  ×  $qty",
                         style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
+                    if (detail != null && detail!.attributes.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: 4.h),
+                        child: Text(
+                          detail!.attributes.entries.map((e) => "${e.key}: ${e.value}").join("  |  "),
+                          style: theme.textTheme.labelSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.bold),
+                        ),
+                      ),
                     SizedBox(height: 6.h),
                     _buildSmallPolicyBadge(context, effectivePolicy, windowDays),
                     SizedBox(height: 6.h),

@@ -6,18 +6,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ag_mall/core/constants/asset_constants.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
-// import 'package:ag_mall/features/business_kyc/models/business_kyc_model.dart';
-// import 'package:ag_mall/features/business_kyc/providers/business_kyc_providers.dart';
 import 'package:ag_mall/models/cart_model.dart';
 import 'package:ag_mall/models/pack_variant_model.dart';
 import 'package:ag_mall/models/product_model.dart';
 import 'package:ag_mall/notifiers/cart_notifier.dart';
 import 'package:ag_mall/notifiers/user_notifier.dart';
 import 'package:ag_mall/notifiers/variant_notifier.dart';
+import 'package:ag_mall/notifiers/admin_settings_notifier.dart';
 import 'package:ag_mall/services/warehouse_service.dart';
 import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 import 'package:ag_mall/widgets/app_loader.dart';
-
+import 'package:ag_mall/utils/app_toast.dart';
 import '../../core/constants/app_constants.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
@@ -286,13 +285,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     // Delete immediately from Firestore via Notifier
     ref.read(cartProvider.notifier).removeFromCart(item);
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Item removed from your cart"),
-        duration: Duration(seconds: 2),
-      ),
-    );
+    AppToast.info(context, "Item removed from your cart");
   }
 }
 
@@ -617,8 +610,12 @@ class _CartItemTile extends ConsumerWidget {
         ) ??
         product.getPackVariant(item.packVariantId);
 
-    // Ensure we don't show 0.00 if possible
     final variant = warehouseVariant;
+
+    final adminSettings = ref.watch(adminSettingsProvider).value;
+    final pointsPerRupee = adminSettings?.pointsPerRupee ?? 0.0;
+    final price = variant != null ? variant.priceForQuantity(item.quantity) : product.price;
+    final pointsEarned = (AppConfig.getCleanPrice(price * item.quantity) * pointsPerRupee).floor();
 
     final stock = variant?.stock ?? 0;
     return Padding(
@@ -651,8 +648,10 @@ class _CartItemTile extends ConsumerWidget {
         ),
         variant: variant,
         quantity: item.quantity,
+        attributes: item.attributes,
         heroTag: product.id,
         showDeliveryChips: false,
+        pointsEarned: pointsEarned,
         onTierSelected: (tier) {
           // Set quantity to the minimum required for this tier
           cartNotifier.updateQuantity(item.copyWith(quantity: tier.minQty));
@@ -721,12 +720,7 @@ class _CartItemTile extends ConsumerWidget {
                   if (item.quantity < stock) {
                     cartNotifier.incrementQuantity(item);
                   } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text('Only available stock can be added'),
-                      ),
-                    );
+                    AppToast.warning(context, 'Only available stock can be added');
                   }
                 },
                 child: Padding(

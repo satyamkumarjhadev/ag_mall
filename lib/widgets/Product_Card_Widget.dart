@@ -5,6 +5,7 @@ import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/models/pack_variant_model.dart';
 import 'package:ag_mall/models/product_model.dart';
 import 'package:ag_mall/widgets/image_builder.dart';
+import 'package:ag_mall/utils/app_toast.dart';
 
 enum ProductCardLayout { grid, list }
 
@@ -34,6 +35,8 @@ class ProductCardWidget extends StatelessWidget {
     this.removeButton,
     this.onTierSelected,
     this.customBadge,
+    this.attributes,
+    this.pointsEarned,
   });
 
   final ProductModel product;
@@ -53,6 +56,8 @@ class ProductCardWidget extends StatelessWidget {
   final bool showPrice;
   final EdgeInsetsGeometry? padding;
   final Widget? customBadge;
+  final Map<String, String>? attributes;
+  final int? pointsEarned;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +86,8 @@ class ProductCardWidget extends StatelessWidget {
             onTierSelected: onTierSelected,
             customBadge: customBadge,
             onAddToCart: onAddToCart,
+            attributes: attributes,
+            pointsEarned: pointsEarned,
           );
 
     return card;
@@ -264,6 +271,8 @@ class _ListProductCard extends StatelessWidget {
     this.onTierSelected,
     this.customBadge,
     this.onAddToCart,
+    this.attributes,
+    this.pointsEarned,
   });
 
   final ProductModel product;
@@ -280,6 +289,8 @@ class _ListProductCard extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final void Function(PricingTier)? onTierSelected;
   final VoidCallback? onAddToCart;
+  final Map<String, String>? attributes;
+  final int? pointsEarned;
 
   @override
   Widget build(BuildContext context) {
@@ -294,9 +305,11 @@ class _ListProductCard extends StatelessWidget {
 
     // Enhanced Label logic to show both Size/Attributes AND Pack Size
     String unitLabel = product.unit;
-    if (firstVariant != null) {
-      final attrPart = firstVariant.attributes.values.join(' / ');
-      final packPart = firstVariant.packSize > 1 ? 'Pack of ${firstVariant.packSize}' : '';
+    final Map<String, String> mergedAttributes = {...?variant?.attributes, ...?attributes};
+
+    if (firstVariant != null || mergedAttributes.isNotEmpty) {
+      final attrPart = mergedAttributes.values.join(' / ');
+      final packPart = (firstVariant != null && firstVariant.packSize > 1) ? 'Pack of ${firstVariant.packSize}' : '';
       if (attrPart.isNotEmpty && packPart.isNotEmpty) {
         unitLabel = '$attrPart · $packPart';
       } else if (attrPart.isNotEmpty) {
@@ -331,8 +344,10 @@ class _ListProductCard extends StatelessWidget {
         child: Stack(
           children: [
             Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Image
                     Hero(
@@ -375,6 +390,12 @@ class _ListProductCard extends StatelessWidget {
                                 ),
                               ),
                             ),
+                          if (removeButton != null)
+                            Positioned(
+                              top: -2.h,
+                              right: -2.w,
+                              child: removeButton!,
+                            ),
                         ],
                       ),
                     ),
@@ -385,7 +406,7 @@ class _ListProductCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: EdgeInsets.only(right: removeButton != null ? 24.w : 0),
+                            padding: EdgeInsets.only(right: removeButton != null && trailing == null ? 24.w : 0),
                             child: Text(
                               product.name,
                               maxLines: 2,
@@ -443,6 +464,40 @@ class _ListProductCard extends StatelessWidget {
                               ),
                             ),
                           ],
+                          if (pointsEarned != null && pointsEarned! > 0) ...[
+                            SizedBox(height: 6.h),
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                              decoration: BoxDecoration(
+                                color: Colors.amber.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(6.r),
+                                border: Border.all(
+                                  color: Colors.amber.withValues(alpha: 0.3),
+                                  width: 0.5,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.stars_rounded,
+                                    size: 11.sp,
+                                    color: Colors.amber[800],
+                                  ),
+                                  SizedBox(width: 4.w),
+                                  Text(
+                                    "Earn $pointsEarned Pts",
+                                    style: TextStyle(
+                                      fontSize: 10.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.amber[900],
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -485,12 +540,6 @@ class _ListProductCard extends StatelessWidget {
                   ),
               ],
             ),
-            if (removeButton != null)
-              Positioned(
-                top: -4.h,
-                right: -4.w,
-                child: removeButton!,
-              ),
           ],
         ),
       ),

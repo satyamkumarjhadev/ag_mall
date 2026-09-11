@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:smart_auth/smart_auth.dart';
 import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
+import 'package:ag_mall/utils/app_toast.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/auth_service.dart';
@@ -395,9 +396,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceAll('Exception: ', ''))),
-        );
+        AppToast.error(context, e.toString().replaceAll('Exception: ', ''));
       }
     }
   }
@@ -415,13 +414,7 @@ class _LoginScreenState extends State<LoginScreen> {
         verificationFailed: (e) {
           if (mounted) {
             setState(() => _isLoading = false);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(e.message ?? 'Verification failed'),
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-              ),
-            );
+            AppToast.error(context, e.message ?? 'Verification failed');
           }
         },
         codeSent: (verificationId, _) {

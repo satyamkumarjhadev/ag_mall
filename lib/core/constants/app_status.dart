@@ -9,6 +9,7 @@ abstract final class OrderStatus {
   static const String outForDelivery = 'out_for_delivery';
   static const String delivered = 'delivered';
   static const String cancelled = 'cancelled';
+  static const String returned = 'returned';
 }
 
 abstract final class PaymentStatus {

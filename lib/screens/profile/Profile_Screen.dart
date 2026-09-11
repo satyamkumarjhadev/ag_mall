@@ -9,9 +9,8 @@ import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/core/theme/theme_extension.dart';
 import 'package:ag_mall/models/UserModel.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
-import 'package:ag_mall/notifiers/favorites_notifier.dart';
 import 'package:ag_mall/notifiers/user_notifier.dart';
-import 'package:ag_mall/widgets/image_builder.dart';
+import 'package:ag_mall/notifiers/points_notifier.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -128,10 +127,65 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                             /// Email
                             Text(
-                              user.email ?? "",
+                              user.email,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),
+                            ),
+
+                            SizedBox(height: 14.h),
+
+                            /// Points Display
+                            Consumer(
+                              builder: (context, ref, child) {
+                                final pointsAsync = ref.watch(userPointsProvider);
+                                return pointsAsync.when(
+                                  loading: () => const SizedBox.shrink(),
+                                  error: (_, __) => const SizedBox.shrink(),
+                                  data: (points) => InkWell(
+                                    onTap: () => context.push(AppRoutes.rewardsScreen),
+                                    borderRadius: BorderRadius.circular(20.r),
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 16.w,
+                                        vertical: 8.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: scheme.primary.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(20.r),
+                                        border: Border.all(
+                                          color: scheme.primary.withOpacity(0.15),
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.stars_rounded,
+                                            size: 18.sp,
+                                            color: Colors.amber[700],
+                                          ),
+                                          SizedBox(width: 8.w),
+                                          Text(
+                                            "${points.overallAvailable} Points",
+                                            style: theme.textTheme.bodyMedium?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              color: scheme.primary,
+                                            ),
+                                          ),
+                                          SizedBox(width: 4.w),
+                                          Icon(
+                                            Icons.arrow_forward_ios_rounded,
+                                            size: 10.sp,
+                                            color: scheme.primary.withOpacity(0.5),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
 
                             SizedBox(height: 24.h),
@@ -157,44 +211,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
-
-  Widget _buildStatItem(
-    BuildContext context,
-    IconData icon,
-    String title,
-    String value,
-  ) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          size: 22.sp,
-          color: scheme.primary,
-        ),
-        SizedBox(height: 8.h),
-        Text(
-          value,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        SizedBox(height: 2.h),
-        Text(
-          title,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
 }
 
-/// ---------------- CONTENT ----------------
+/// ---------------- CONTENT ----------------///
 
 class _ProfileContent extends StatelessWidget {
   final UserModel user;
@@ -393,12 +412,6 @@ class _MenuOptions extends StatelessWidget {
         MenuSection(
           title: "Account Actions",
           children: [
-            _MenuTile(
-              onTap: () => context.push(AppRoutes.adminOrderSettings),
-              icon: Icons.settings_suggest_outlined,
-              title: 'Admin Order Settings',
-              subtitle: 'Update COD, Charges, Points & Policies',
-            ),
             _MenuTile(
               onTap: () => _showLogoutDialog(context),
               icon: Icons.logout,

@@ -12,6 +12,7 @@ import 'package:ag_mall/core/routing/app_routes.dart';
 import 'package:ag_mall/core/services/notification_service.dart';
 import 'package:ag_mall/models/UserModel.dart';
 import 'package:ag_mall/notifiers/user_notifier.dart';
+import 'package:ag_mall/utils/app_toast.dart';
 
 class UserScreen extends ConsumerStatefulWidget {
   final String mobileNumber;
@@ -62,9 +63,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
     }
 
     if (!_agreeToTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please accept the Terms & Privacy Policy')),
-      );
+      AppToast.warning(context, 'Please accept the Terms & Privacy Policy');
       return;
     }
 
@@ -103,9 +102,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
       context.go(AppRoutes.home);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
+        AppToast.error(context, 'Error: $e');
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:collection/collection.dart';
 import 'package:ag_mall/core/constants/collections.dart';
 import 'package:ag_mall/models/cart_model.dart';
 
@@ -56,7 +57,10 @@ class CartFirestoreDsImpl implements CartFirestoreDs {
       } else {
         final data = doc.data()!;
         final items = List<Map<String, dynamic>>.from(data['items'] ?? []);
-        final index = items.indexWhere((it) => it['productId'] == cartItem.productId && it['packVariantId'] == cartItem.packVariantId);
+        final index = items.indexWhere((it) =>
+            it['productId'] == cartItem.productId &&
+            it['packVariantId'] == cartItem.packVariantId &&
+            const MapEquality().equals(it['attributes'] ?? {}, cartItem.attributes));
 
         if (index != -1) {
           items[index]['quantity'] = (items[index]['quantity'] as int) + cartItem.quantity;
@@ -84,7 +88,10 @@ class CartFirestoreDsImpl implements CartFirestoreDs {
     if (!doc.exists) return;
 
     final items = List<Map<String, dynamic>>.from(doc.data()!['items'] ?? []);
-    final index = items.indexWhere((it) => it['productId'] == cartItem.productId);
+    final index = items.indexWhere((it) =>
+        it['productId'] == cartItem.productId &&
+        it['packVariantId'] == cartItem.packVariantId &&
+        const MapEquality().equals(it['attributes'] ?? {}, cartItem.attributes));
 
     if (index != -1) {
       if (cartItem.quantity <= 0) {
@@ -108,7 +115,10 @@ class CartFirestoreDsImpl implements CartFirestoreDs {
     if (!doc.exists) return;
 
     final items = List<Map<String, dynamic>>.from(doc.data()!['items'] ?? []);
-    final index = items.indexWhere((it) => it['productId'] == cartItem.productId);
+    final index = items.indexWhere((it) =>
+        it['productId'] == cartItem.productId &&
+        it['packVariantId'] == cartItem.packVariantId &&
+        const MapEquality().equals(it['attributes'] ?? {}, cartItem.attributes));
 
     if (index != -1) {
       items[index]['quantity'] = (items[index]['quantity'] as int) + 1;
@@ -128,7 +138,10 @@ class CartFirestoreDsImpl implements CartFirestoreDs {
     if (!doc.exists) return;
 
     final items = List<Map<String, dynamic>>.from(doc.data()!['items'] ?? []);
-    final index = items.indexWhere((it) => it['productId'] == cartItem.productId);
+    final index = items.indexWhere((it) =>
+        it['productId'] == cartItem.productId &&
+        it['packVariantId'] == cartItem.packVariantId &&
+        const MapEquality().equals(it['attributes'] ?? {}, cartItem.attributes));
 
     if (index != -1) {
       final currentQty = items[index]['quantity'] as int;
@@ -163,7 +176,10 @@ class CartFirestoreDsImpl implements CartFirestoreDs {
       }
 
       final items = List<Map<String, dynamic>>.from(doc.data()!['items'] ?? []);
-      items.removeWhere((it) => it['productId'] == cartItem.productId && it['packVariantId'] == cartItem.packVariantId);
+      items.removeWhere((it) =>
+          it['productId'] == cartItem.productId &&
+          it['packVariantId'] == cartItem.packVariantId &&
+          const MapEquality().equals(it['attributes'] ?? {}, cartItem.attributes));
 
       await cartRef.update({
         'items': items,

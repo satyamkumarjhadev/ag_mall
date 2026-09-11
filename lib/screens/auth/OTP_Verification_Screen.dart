@@ -12,6 +12,7 @@ import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/core/services/notification_service.dart';
 import 'package:ag_mall/services/auth_service.dart';
+import 'package:ag_mall/utils/app_toast.dart';
 
 class OTPVerificationScreen extends StatefulWidget {
   final String mobileNumber;
@@ -335,9 +336,7 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
   Future<void> _verifyOTP() async {
     final otp = _pinController.text;
     if (otp.length != 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter all 6 digits')),
-      );
+      AppToast.warning(context, 'Please enter all 6 digits');
       return;
     }
 
@@ -356,9 +355,7 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
       }
     } catch (e) {
       HapticFeedback.vibrate();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceAll('Exception: ', ''))),
-      );
+      AppToast.error(context, e.toString().replaceAll('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -379,16 +376,12 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
           _currentVerificationId = newVerificationId;
         });
         _startTimer();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('OTP resent successfully')),
-        );
+        AppToast.success(context, 'OTP resent successfully');
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceAll('Exception: ', ''))),
-        );
+        AppToast.error(context, e.toString().replaceAll('Exception: ', ''));
       }
     }
   }
