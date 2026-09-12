@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/core/constants/app_status.dart';
-import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:ag_mall/features/invoicePdfService/InvoicePdfService.dart';
@@ -503,6 +502,18 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     AppConfig.formatPrice(order.total),
                     isBold: true,
                   ),
+                  if (order.pointsEarned > 0) ...[
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 4.h),
+                      child: Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.5)),
+                    ),
+                    _BillRow(
+                      "Points Earned",
+                      "+ ${order.pointsEarned} Pts",
+                      valueColor: Colors.amber[800],
+                      isBold: true,
+                    ),
+                  ],
                 ],
               ),
             ),

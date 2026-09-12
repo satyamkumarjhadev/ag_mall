@@ -4,9 +4,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:ag_mall/core/constants/app_colors.dart';
 import 'package:ag_mall/core/routing/app_routes.dart';
 import 'package:ag_mall/notifiers/product_notifier.dart';
+import 'package:ag_mall/notifiers/cart_notifier.dart';
+import 'package:ag_mall/utils/app_toast.dart';
 import 'package:ag_mall/widgets/Product_Card_Widget.dart';
 import 'package:ag_mall/widgets/app_shimmer.dart';
 import 'package:go_router/go_router.dart';
+import '../../models/cart_model.dart';
+import '../../models/delivery_model.dart';
 import '../../widgets/components.dart';
 
 class NewProductsSliver extends ConsumerWidget {
@@ -70,10 +74,31 @@ class NewProductsSliver extends ConsumerWidget {
                         child: ProductCardWidget(
                           product: items[i],
                           layout: ProductCardLayout.grid,
+                          onAddToCart: () {
+                            final product = items[i];
+                            final activeVariants = product.activePackVariants;
+                            if (activeVariants.isEmpty) return;
+                            final variant = activeVariants.first;
+                            ref.read(cartProvider.notifier).addToCart(
+                                  CartItem.fromVariant(
+                                    variant: variant,
+                                    deliveryType: DeliveryType.quick,
+                                    warehouseId: 'default',
+                                  ),
+                                );
+                            AppToast.success(context, '${product.name} added to cart');
+                          },
                           customBadge: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                            decoration: BoxDecoration(color: AppColors.brandSeed, borderRadius: BorderRadius.circular(4.r)),
-                            child: Text('NEW', style: TextStyle(color: Colors.white, fontSize: 8.sp, fontWeight: FontWeight.w900)),
+                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                            decoration: BoxDecoration(color: AppColors.brandSeed, borderRadius: BorderRadius.circular(8.r)),
+                            child: Text(
+                              'NEW',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
                       ),

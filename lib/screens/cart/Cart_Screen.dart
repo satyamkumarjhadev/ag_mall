@@ -612,10 +612,8 @@ class _CartItemTile extends ConsumerWidget {
 
     final variant = warehouseVariant;
 
-    final adminSettings = ref.watch(adminSettingsProvider).value;
-    final pointsPerRupee = adminSettings?.pointsPerRupee ?? 0.0;
-    final price = variant != null ? variant.priceForQuantity(item.quantity) : product.price;
-    final pointsEarned = (AppConfig.getCleanPrice(price * item.quantity) * pointsPerRupee).floor();
+    final pointsPerUnit = variant?.pointsForQuantity(item.quantity) ?? 0;
+    final pointsEarned = pointsPerUnit * item.quantity;
 
     final stock = variant?.stock ?? 0;
     return Padding(

@@ -10,27 +10,39 @@ class PricingTier {
   final int minQty;
   final double price;
   final String? label;
+  final int productPoint;
 
-  const PricingTier({required this.minQty, required this.price, this.label});
+  const PricingTier({required this.minQty, required this.price, this.label, this.productPoint = 0});
 
-  factory PricingTier.fromMap(Map<String, dynamic> map) => PricingTier(
-    label: map['label'] ?? map['tierName'] ?? map['name'],
-    minQty: (map['minQuantity'] ?? map['minQty'] ?? 1) is num
-        ? (map['minQuantity'] ?? map['minQty']).toInt()
-        : int.tryParse((map['minQuantity'] ?? map['minQty'] ?? '1').toString()) ?? 1,
-    price: (map['pricePerUnit'] ?? map['price'] ?? 0.0) is num
-        ? (map['pricePerUnit'] ?? map['price']).toDouble()
-        : double.tryParse((map['pricePerUnit'] ?? map['price'] ?? '0.0').toString()) ?? 0.0,
-  );
+  factory PricingTier.fromMap(Map<String, dynamic> map) {
+    final rawMinQty = map['minQuantity'] ?? map['minQty'] ?? map['min_qty'] ?? 1;
+    final rawPrice = map['pricePerUnit'] ?? map['price'] ?? map['price_per_unit'] ?? 0.0;
+    final rawPoints = map['productPoint'] ??
+        map['productPoints'] ??
+        map['product_point'] ??
+        map['product_points'] ??
+        map['ProductPoint'] ??
+        map['points'] ??
+        map['point'] ??
+        0;
+
+    return PricingTier(
+      label: map['label'] ?? map['tierName'] ?? map['name'] ?? map['tier_name'],
+      minQty: rawMinQty is num ? rawMinQty.toInt() : int.tryParse(rawMinQty.toString()) ?? 1,
+      price: rawPrice is num ? rawPrice.toDouble() : double.tryParse(rawPrice.toString()) ?? 0.0,
+      productPoint: rawPoints is num ? rawPoints.toInt() : int.tryParse(rawPoints.toString()) ?? 0,
+    );
+  }
 
   Map<String, dynamic> toMap() => {
-    'minQty': minQty,
-    'price': price,
-    if (label != null) 'label': label,
-  };
+        'minQty': minQty,
+        'price': price,
+        if (label != null) 'label': label,
+        'productPoint': productPoint,
+      };
 
   @override
-  String toString() => 'PricingTier(label: $label, minQty: $minQty, price: $price)';
+  String toString() => 'PricingTier(label: $label, minQty: $minQty, price: $price, productPoint: $productPoint)';
 }
 
 class PackVariant implements FirestoreModel {
@@ -88,6 +100,8 @@ class PackVariant implements FirestoreModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
+  final int productPoint;
+
   PackVariant({
     required this.id,
     required this.productId,
@@ -108,26 +122,28 @@ class PackVariant implements FirestoreModel {
     required this.minStockAlert,
     this.createdAt,
     this.updatedAt,
+    this.productPoint = 0,
   });
 
   factory PackVariant.placeholder(String productId) => PackVariant(
-    id: '',
-    productId: productId,
-    sku: '',
-    attributes: const {},
-    imageUrls: const [],
-    mrp: 0.0,
-    pricingTiers: const [],
-    moq: 1,
-    weight: 0.0,
-    weightUnit: 'g',
-    packSize: 1,
-    inventory: null,
-    price: 0.0,
-    stock: 0,
-    minStockAlert: 0,
-    isActive: false,
-  );
+        id: '',
+        productId: productId,
+        sku: '',
+        attributes: const {},
+        imageUrls: const [],
+        mrp: 0.0,
+        pricingTiers: const [],
+        moq: 1,
+        weight: 0.0,
+        weightUnit: 'g',
+        packSize: 1,
+        inventory: null,
+        price: 0.0,
+        stock: 0,
+        minStockAlert: 0,
+        isActive: false,
+        productPoint: 0,
+      );
 
   /* -------------------------------------------------------------------------- */
   /*                              PRICING HELPERS                               */
@@ -136,12 +152,35 @@ class PackVariant implements FirestoreModel {
   /// Returns the correct price for a given quantity (applies tier pricing)
   double priceForQuantity(int qty) {
     if (pricingTiers.isEmpty) return price;
-    final sorted = [...pricingTiers]
-      ..sort((a, b) => b.minQty.compareTo(a.minQty));
+    final sorted = [...pricingTiers]..sort((a, b) => b.minQty.compareTo(a.minQty));
     for (final tier in sorted) {
       if (qty >= tier.minQty) return tier.price;
     }
     return price;
+  }
+
+  /// Returns the reward points per unit for a given quantity
+  int pointsForQuantity(int qty) {
+    if (pricingTiers.isEmpty) return productPoint;
+
+    // Find the matching tier
+    PricingTier? matchedTier;
+    final sorted = [...pricingTiers]..sort((a, b) => b.minQty.compareTo(a.minQty));
+
+    for (final tier in sorted) {
+      if (qty >= tier.minQty) {
+        matchedTier = tier;
+        break;
+      }
+    }
+
+    if (matchedTier != null) {
+      // If the matched tier explicitly has points, use them.
+      // Otherwise, fallback to the variant's base points.
+      return matchedTier.productPoint > 0 ? matchedTier.productPoint : productPoint;
+    }
+
+    return productPoint;
   }
 
   /* -------------------------------------------------------------------------- */
@@ -164,25 +203,20 @@ class PackVariant implements FirestoreModel {
   bool get isOutOfStock => stock <= 0;
   bool get hasDiscount => mrp != null && mrp! > price;
   double? get discountAmount => hasDiscount ? (mrp! - price) : null;
-  double? get discountPercent =>
-      hasDiscount ? ((mrp! - price) / mrp!) * 100 : null;
+  double? get discountPercent => hasDiscount ? ((mrp! - price) / mrp!) * 100 : null;
 
   /* -------------------------------------------------------------------------- */
   /*                             DELIVERY HELPERS                               */
   /* -------------------------------------------------------------------------- */
 
-  List<DeliveryType> get availableDeliveryTypes =>
-      inventory?.availableDeliveryTypes ?? const <DeliveryType>[];
+  List<DeliveryType> get availableDeliveryTypes => inventory?.availableDeliveryTypes ?? const <DeliveryType>[];
 
-  List<DeliveryType> get subscriptionDeliveryTypes =>
-      inventory?.subscriptionDeliveryTypes ?? const <DeliveryType>[];
+  List<DeliveryType> get subscriptionDeliveryTypes => inventory?.subscriptionDeliveryTypes ?? const <DeliveryType>[];
 
-  Map<DeliveryType, DeliveryConfig> get deliveryConfig =>
-      inventory?.deliveryConfig ?? const <DeliveryType, DeliveryConfig>{};
+  Map<DeliveryType, DeliveryConfig> get deliveryConfig => inventory?.deliveryConfig ?? const <DeliveryType, DeliveryConfig>{};
 
   bool supports(DeliveryType type) => availableDeliveryTypes.contains(type);
-  bool supportsSubscriptionFor(DeliveryType type) =>
-      subscriptionDeliveryTypes.contains(type);
+  bool supportsSubscriptionFor(DeliveryType type) => subscriptionDeliveryTypes.contains(type);
   bool get isQuickAvailable => supports(DeliveryType.quick);
   bool get isScheduledAvailable => supports(DeliveryType.scheduled);
   bool get isSubscriptionAvailable => subscriptionDeliveryTypes.isNotEmpty;
@@ -202,10 +236,10 @@ class PackVariant implements FirestoreModel {
       attributes: () {
         Map<String, String> attrs = map['attributes'] != null
             ? Map<String, String>.from(
-          (map['attributes'] as Map).map(
-                (k, v) => MapEntry(k.toString(), v.toString()),
-          ),
-        )
+                (map['attributes'] as Map).map(
+                  (k, v) => MapEntry(k.toString(), v.toString()),
+                ),
+              )
             : {};
         if (attrs.isEmpty && rawPackSize is String && rawPackSize.isNotEmpty && int.tryParse(rawPackSize) == null) {
           attrs = {'Size': rawPackSize};
@@ -213,16 +247,18 @@ class PackVariant implements FirestoreModel {
         return attrs;
       }(),
       imageUrls: List<String>.from(map['imageUrls'] ?? []),
-      price: (map['sellingPrice'] ?? map['price'] ?? 0.0) is num
-          ? (map['sellingPrice'] ?? map['price']).toDouble()
-          : double.tryParse((map['sellingPrice'] ?? map['price'] ?? '0.0').toString()) ?? 0.0,
-      mrp: (map['mrp'] ?? 0.0) is num
-          ? (map['mrp']).toDouble()
-          : double.tryParse((map['mrp'] ?? '0.0').toString()) ?? 0.0,
+      price: () {
+        final val = map['sellingPrice'] ?? map['price'] ?? 0.0;
+        if (val is num) return val.toDouble();
+        return double.tryParse(val.toString()) ?? 0.0;
+      }(),
+      mrp: () {
+        final val = map['mrp'] ?? 0.0;
+        if (val is num) return val.toDouble();
+        return double.tryParse(val.toString()) ?? 0.0;
+      }(),
       pricingTiers: map['pricingTiers'] != null
-          ? (map['pricingTiers'] as List)
-          .map((e) => PricingTier.fromMap(Map<String, dynamic>.from(e)))
-          .toList()
+          ? (map['pricingTiers'] as List).map((e) => PricingTier.fromMap(Map<String, dynamic>.from(e))).toList()
           : const [],
       moq: (map['moq'] as num?)?.toInt() ?? 1,
       weight: (map['weight'] as num?)?.toDouble(),
@@ -240,6 +276,26 @@ class PackVariant implements FirestoreModel {
       }(),
       stock: (map['stock'] as num?)?.toInt() ?? 0,
       minStockAlert: (map['minStockAlert'] as num?)?.toInt() ?? 0,
+      productPoint: (map['productPoint'] ??
+              map['productPoints'] ??
+              map['product_point'] ??
+              map['product_points'] ??
+              map['ProductPoint'] ??
+              map['points'] ??
+              map['point'] ??
+              0) is num
+          ? (map['productPoint'] ?? map['productPoints'] ?? map['product_point'] ?? map['product_points'] ?? map['ProductPoint'] ?? map['points'] ?? map['point'])
+              .toInt()
+          : int.tryParse((map['productPoint'] ??
+                      map['productPoints'] ??
+                      map['product_point'] ??
+                      map['product_points'] ??
+                      map['ProductPoint'] ??
+                      map['points'] ??
+                      map['point'] ??
+                      '0')
+                  .toString()) ??
+              0,
       expiryDate: map['expiryDate'] as String?,
       isActive: map['isActive'] ?? true,
       createdAt: _parseDateTime(map['createdAt']),
@@ -247,8 +303,7 @@ class PackVariant implements FirestoreModel {
     );
   }
 
-  factory PackVariant.fromFirestore(
-      DocumentSnapshot<Map<String, dynamic>> doc) {
+  factory PackVariant.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     return PackVariant.fromMap(
       doc.data()!,
       productId: doc.data()!['productId'] as String? ?? '',
@@ -275,6 +330,7 @@ class PackVariant implements FirestoreModel {
       'minStockAlert': minStockAlert,
       if (expiryDate != null) 'expiryDate': expiryDate,
       'isActive': isActive,
+      'productPoint': productPoint,
       if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
       if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
     };
@@ -327,6 +383,7 @@ class PackVariant implements FirestoreModel {
     int? packSize,
     int? stock,
     int? minStockAlert,
+    int? productPoint,
     String? expiryDate,
     bool? isActive,
     Inventory? inventory,
@@ -348,6 +405,7 @@ class PackVariant implements FirestoreModel {
       packSize: packSize ?? this.packSize,
       stock: stock ?? this.stock,
       minStockAlert: minStockAlert ?? this.minStockAlert,
+      productPoint: productPoint ?? this.productPoint,
       expiryDate: expiryDate ?? this.expiryDate,
       isActive: isActive ?? this.isActive,
       inventory: inventory ?? this.inventory,

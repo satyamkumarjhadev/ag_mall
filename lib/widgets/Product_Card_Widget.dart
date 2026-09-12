@@ -5,14 +5,13 @@ import 'package:ag_mall/core/routing/app_router.dart';
 import 'package:ag_mall/models/pack_variant_model.dart';
 import 'package:ag_mall/models/product_model.dart';
 import 'package:ag_mall/widgets/image_builder.dart';
-import 'package:ag_mall/utils/app_toast.dart';
 
 enum ProductCardLayout { grid, list }
 
 class ProductCardWidget extends StatelessWidget {
-  static double get gridWidth => 135.w;
+  static double get gridWidth => 145.w;
 
-  static double get gridHeight => 215.w;
+  static double get gridHeight => 240.w;
 
   static double get listMinHeight => 100.h;
 
@@ -37,6 +36,7 @@ class ProductCardWidget extends StatelessWidget {
     this.customBadge,
     this.attributes,
     this.pointsEarned,
+    this.showPoints = true,
   });
 
   final ProductModel product;
@@ -58,6 +58,7 @@ class ProductCardWidget extends StatelessWidget {
   final Widget? customBadge;
   final Map<String, String>? attributes;
   final int? pointsEarned;
+  final bool showPoints;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +71,8 @@ class ProductCardWidget extends StatelessWidget {
             onAddToCart: onAddToCart,
             heroTag: heroTag,
             subtitle: subtitle,
+            pointsEarned: pointsEarned,
+            showPoints: showPoints,
           )
         : _ListProductCard(
             product: product,
@@ -88,6 +91,7 @@ class ProductCardWidget extends StatelessWidget {
             onAddToCart: onAddToCart,
             attributes: attributes,
             pointsEarned: pointsEarned,
+            showPoints: showPoints,
           );
 
     return card;
@@ -103,6 +107,8 @@ class _GridProductCard extends StatelessWidget {
     this.onAddToCart,
     this.heroTag,
     this.subtitle,
+    this.pointsEarned,
+    required this.showPoints,
   });
 
   final ProductModel product;
@@ -112,6 +118,8 @@ class _GridProductCard extends StatelessWidget {
   final VoidCallback? onAddToCart;
   final String? subtitle;
   final Object? heroTag;
+  final int? pointsEarned;
+  final bool showPoints;
 
   @override
   Widget build(BuildContext context) {
@@ -122,6 +130,8 @@ class _GridProductCard extends StatelessWidget {
     final price = firstVariant?.price ?? product.price;
     final mrp = firstVariant?.mrp ?? product.mrp;
     final imageUrl = product.imageUrls.isNotEmpty ? product.imageUrls.first : null;
+
+    final actualPoints = pointsEarned ?? (firstVariant != null ? firstVariant.pointsForQuantity(1) : 0);
 
     return GestureDetector(
       onTap: onTap ?? () => context.goToProductDetails(product),
@@ -144,12 +154,10 @@ class _GridProductCard extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12.r),
                         child: Hero(
-                          tag: heroTag ??
-                              'grid_${product.id}_${identityHashCode(this)}_${DateTime.now().microsecondsSinceEpoch}',
+                          tag: heroTag ?? 'grid_${product.id}_${identityHashCode(this)}_${DateTime.now().microsecondsSinceEpoch}',
                           child: imageUrl != null
                               ? ImageBuilder(url: imageUrl, fit: BoxFit.contain)
-                              : Icon(Icons.shopping_bag_outlined,
-                                  color: scheme.primary, size: 32.sp),
+                              : Icon(Icons.shopping_bag_outlined, color: scheme.primary, size: 32.sp),
                         ),
                       ),
                     ),
@@ -161,17 +169,17 @@ class _GridProductCard extends StatelessWidget {
                       top: 6.h,
                       left: 6.w,
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
+                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                         decoration: BoxDecoration(
                           color: AppColors.error,
-                          borderRadius: BorderRadius.circular(4.r),
+                          borderRadius: BorderRadius.circular(8.r),
                         ),
                         child: Text(
                           '${discountPercent.toStringAsFixed(0)}%',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 7.sp,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -203,16 +211,16 @@ class _GridProductCard extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: 8.h),
           // Content Section
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 2.w),
+            padding: EdgeInsets.symmetric(horizontal: 4.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   product.name,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13.sp,
@@ -246,6 +254,32 @@ class _GridProductCard extends StatelessWidget {
                     ],
                   ],
                 ),
+                if (showPoints && actualPoints > 0) ...[
+                  SizedBox(height: 8.h),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6.r),
+                      border: Border.all(color: Colors.amber.withValues(alpha: 0.3), width: 0.5),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.stars_rounded, size: 12.sp, color: Colors.amber[800]),
+                        SizedBox(width: 4.w),
+                        Text(
+                          'Earn $actualPoints Pts',
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.amber[900],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -273,6 +307,7 @@ class _ListProductCard extends StatelessWidget {
     this.onAddToCart,
     this.attributes,
     this.pointsEarned,
+    required this.showPoints,
   });
 
   final ProductModel product;
@@ -291,6 +326,7 @@ class _ListProductCard extends StatelessWidget {
   final VoidCallback? onAddToCart;
   final Map<String, String>? attributes;
   final int? pointsEarned;
+  final bool showPoints;
 
   @override
   Widget build(BuildContext context) {
@@ -321,6 +357,8 @@ class _ListProductCard extends StatelessWidget {
 
     final imageUrl = product.imageUrls.isNotEmpty ? product.imageUrls.first : null;
     final discountPercent = product.discountPercent;
+
+    final actualPoints = pointsEarned ?? (firstVariant != null ? firstVariant.pointsForQuantity(quantity ?? 1) * (quantity ?? 1) : 0);
 
     return InkWell(
       borderRadius: BorderRadius.circular(16.r),
@@ -464,7 +502,7 @@ class _ListProductCard extends StatelessWidget {
                               ),
                             ),
                           ],
-                          if (pointsEarned != null && pointsEarned! > 0) ...[
+                          if (showPoints && actualPoints > 0) ...[
                             SizedBox(height: 6.h),
                             Container(
                               padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
@@ -486,7 +524,7 @@ class _ListProductCard extends StatelessWidget {
                                   ),
                                   SizedBox(width: 4.w),
                                   Text(
-                                    "Earn $pointsEarned Pts",
+                                    "Earn $actualPoints Pts",
                                     style: TextStyle(
                                       fontSize: 10.sp,
                                       fontWeight: FontWeight.w800,
@@ -536,6 +574,7 @@ class _ListProductCard extends StatelessWidget {
                       pricingTiers: variant!.pricingTiers,
                       quantity: quantity ?? 0,
                       onTierSelected: onTierSelected,
+                      basePoints: variant!.productPoint,
                     ),
                   ),
               ],
@@ -551,12 +590,14 @@ class PricingTierList extends StatelessWidget {
   final List<PricingTier> pricingTiers;
   final int quantity;
   final void Function(PricingTier tier)? onTierSelected;
+  final int basePoints;
 
   const PricingTierList({
     super.key,
     required this.pricingTiers,
     required this.quantity,
     this.onTierSelected,
+    this.basePoints = 0,
   });
 
   @override
@@ -575,6 +616,8 @@ class PricingTierList extends StatelessWidget {
       child: Row(
         children: pricingTiers.map((tier) {
           final isSelected = activeTier == tier;
+          final displayPoints = tier.productPoint > 0 ? tier.productPoint : basePoints;
+
           return Padding(
             padding: EdgeInsets.only(right: 8.w),
             child: InkWell(
@@ -610,13 +653,28 @@ class PricingTierList extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 8.w),
-                    Text(
-                      AppConfig.formatPrice(tier.price, decimals: 0),
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w900,
-                        color: isSelected ? AppColors.brandSeed : AppColors.textPrimary,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          AppConfig.formatPrice(tier.price, decimals: 0),
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w900,
+                            color: isSelected ? AppColors.brandSeed : AppColors.textPrimary,
+                          ),
+                        ),
+                        if (displayPoints > 0)
+                          Text(
+                            "$displayPoints pts",
+                            style: TextStyle(
+                              fontSize: 7.sp,
+                              fontWeight: FontWeight.bold,
+                              color: isSelected ? AppColors.brandSeed.withValues(alpha: 0.8) : AppColors.textSecondary,
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),

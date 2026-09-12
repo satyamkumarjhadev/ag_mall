@@ -45,7 +45,7 @@ import 'package:ag_mall/screens/quick/quickDelivery.dart';
 import 'package:ag_mall/screens/rewards/rewards_screen.dart';
 import 'package:ag_mall/screens/scheduled/scheduled_screen.dart';
 import 'package:ag_mall/screens/stock_alert/stock_alert.dart';
-import 'package:ag_mall/widgets/Search_Icon_Widget.dart';
+import 'package:ag_mall/screens/search/search_screen.dart';
 import 'package:ag_mall/widgets/components.dart';
 import 'package:ag_mall/widgets/select_address_on_map.dart';
 
@@ -68,7 +68,9 @@ class AppRouter {
   static const _onboardingKey = 'onboarding_seen';
 
   static Future<bool> hasSeenOnboarding() async {
-    _onboardingSeen ??= (await SharedPreferences.getInstance()).getBool(_onboardingKey) ?? false;
+    _onboardingSeen ??=
+        (await SharedPreferences.getInstance()).getBool(_onboardingKey) ??
+            false;
     return _onboardingSeen!;
   }
 
@@ -192,7 +194,9 @@ class AppRouter {
         name: RouteNames.userSetup,
         builder: (context, state) {
           final phone = FirebaseAuth.instance.currentUser?.phoneNumber ?? '';
-          final mobileNumber = phone.startsWith(AppConfig.phonePrefix) ? phone.substring(AppConfig.phonePrefix.length) : phone;
+          final mobileNumber = phone.startsWith(AppConfig.phonePrefix)
+              ? phone.substring(AppConfig.phonePrefix.length)
+              : phone;
           return UserScreen(mobileNumber: mobileNumber);
         },
       ),
@@ -247,7 +251,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.search,
         name: RouteNames.search,
-        builder: (context, state) => const SearchIconWidget(),
+        builder: (context, state) => const SearchScreen(),
       ),
 
       GoRoute(
@@ -287,9 +291,15 @@ class AppRouter {
         },
       ),
       // help support  and privacy policy
-      GoRoute(path: AppRoutes.privacyPolicy, name: RouteNames.privacyPolicy, builder: (context, state) => Privacypolicyscreen()),
+      GoRoute(
+          path: AppRoutes.privacyPolicy,
+          name: RouteNames.privacyPolicy,
+          builder: (context, state) => Privacypolicyscreen()),
 
-      GoRoute(path: AppRoutes.helpSupport, name: RouteNames.helpSupport, builder: (context, state) => HelpAndSupportScreen()),
+      GoRoute(
+          path: AppRoutes.helpSupport,
+          name: RouteNames.helpSupport,
+          builder: (context, state) => HelpAndSupportScreen()),
 
       GoRoute(
         path: AppRoutes.rewardsScreen,
@@ -324,7 +334,8 @@ class AppRouter {
         builder: (context, state) {
           final products = state.extra as List<ProductModel>? ?? [];
           final warehouseId = state.uri.queryParameters['warehouseId'];
-          final deliveryTypeName = state.uri.queryParameters['deliveryType'] ?? 'quick';
+          final deliveryTypeName =
+              state.uri.queryParameters['deliveryType'] ?? 'quick';
           final deliveryType = DeliveryType.values.firstWhere(
             (type) => type.name == deliveryTypeName,
             orElse: () => DeliveryType.quick,
@@ -487,8 +498,11 @@ class AppRouter {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return false;
 
-    final doc =
-        await FirebaseFirestore.instanceFor(app: Firebase.app(), databaseId: 'ag-mall').collection(Collections.users).doc(user.uid).get();
+    final doc = await FirebaseFirestore.instanceFor(
+            app: Firebase.app(), databaseId: 'ag-mall')
+        .collection(Collections.users)
+        .doc(user.uid)
+        .get();
 
     if (!doc.exists) return false;
 
@@ -497,8 +511,12 @@ class AppRouter {
 
     final isProfileCreated = data['isProfileCreated'] as bool? ?? false;
     // Updated to check new project field names
-    final userName = (data['displayName'] as String? ?? data['userName'] as String? ?? '').trim();
-    final mobileNo = (data['phoneNumber'] as String? ?? data['mobileNo'] as String? ?? '').trim();
+    final userName =
+        (data['displayName'] as String? ?? data['userName'] as String? ?? '')
+            .trim();
+    final mobileNo =
+        (data['phoneNumber'] as String? ?? data['mobileNo'] as String? ?? '')
+            .trim();
 
     return isProfileCreated && userName.isNotEmpty && mobileNo.isNotEmpty;
   }

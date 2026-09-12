@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:ag_mall/core/constants/app_constants.dart';
 import 'package:ag_mall/core/constants/app_status.dart';
@@ -92,6 +91,7 @@ class _OrderCharges {
     required WarehouseTaxConfig taxConfig,
     required String paymentMethod,
     required OrderSettingsModel adminSettings,
+    required int pointsEarned,
   }) {
     final mrpDiscount = (totalMrp - totalSellingPrice).clamp(0.0, double.infinity);
     final deliveryFree = true; // Set to true as delivery fee is now disabled
@@ -101,15 +101,7 @@ class _OrderCharges {
     final netProductAmount = (totalSellingPrice - couponSavings).clamp(0.0, double.infinity);
 
     // Platform Fee from Admin Settings
-    final platformFee =
-        adminSettings.platformCharge * 100; // Assuming input is in Rupees, convert to Subunits if needed, but model uses double.
-    // In this app, prices seem to be handled as subunits (e.g. 500.0 for ₹5.00).
-    // Let's assume adminSettings fields are in Rupees and convert.
     final platformFeeSubunits = adminSettings.platformCharge * 100;
-
-    // GST Calculation from Admin Settings
-    // GST Calculation disabled as per client request
-    const gstAmount = 0.0; // (netProductAmount * adminSettings.gstPercentage) / 100;
 
     // COD Charge from Admin Settings
     final codCharge = (paymentMethod == PaymentMethod.cod && adminSettings.isCodChargeEnabled) ? adminSettings.codChargeAmount * 100 : 0.0;
@@ -124,6 +116,8 @@ class _OrderCharges {
       extraOrderCharge = 0.0;
     }
 
+    final gstAmount = netProductAmount * adminSettings.gstPercentage / 100;
+
     // Intermediate total before gateway fee
     final baseTotal = netProductAmount + deliveryFee + platformFeeSubunits + extraOrderCharge + gstAmount + codCharge;
 
@@ -131,9 +125,6 @@ class _OrderCharges {
     final gatewayFee = paymentMethod != PaymentMethod.cod ? baseTotal * taxConfig.paymentGatewayChargePercentage / 100 : 0.0;
 
     final total = (baseTotal + gatewayFee).clamp(0.0, double.infinity);
-
-    // Points calculation
-    final pointsEarned = (AppConfig.getCleanPrice(total) * adminSettings.pointsPerRupee).floor();
 
     return _OrderCharges(
       totalMrp: totalMrp,
@@ -503,7 +494,10 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
 
             double totalMrp = 0;
             double totalSellingPrice = 0;
+            int totalPointsEarned = 0;
             final productMap = {for (var p in products) p.id: p};
+            final adminSettings = adminSettingsAsync.value ?? OrderSettingsModel.defaultSettings();
+
             for (var item in filteredCartItems) {
               final product = productMap[item.productId];
               if (product == null) continue;
@@ -512,10 +506,12 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
               final mrp = variant?.mrp ?? product.mrp ?? price;
               totalSellingPrice += price * item.quantity;
               totalMrp += mrp * item.quantity;
+
+              final pointsPerUnit = variant?.pointsForQuantity(item.quantity) ?? 0;
+              totalPointsEarned += pointsPerUnit * item.quantity;
             }
 
             final couponSavings = appliedCoupon != null ? appliedCoupon.calculateDiscount(totalSellingPrice) : 0.0;
-            final adminSettings = adminSettingsAsync.value ?? OrderSettingsModel.defaultSettings();
 
             final charges = _OrderCharges.compute(
               totalMrp: totalMrp,
@@ -526,6 +522,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
               taxConfig: taxConfig,
               paymentMethod: _selectedPaymentMethod,
               adminSettings: adminSettings,
+              pointsEarned: totalPointsEarned,
             );
 
             final deliveryType = selectedDeliveryType;
@@ -632,6 +629,25 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
 
     final adminSettings = ref.read(adminSettingsProvider).value ?? OrderSettingsModel.defaultSettings();
 
+    final productMap = {for (var p in items) p.id: p};
+    final currentCart = ref.read(cartProvider).value;
+    if (currentCart == null) return;
+    const selectedIsSubscription = false;
+    final filteredCartItems = currentCart.items.where((item) {
+      final itemDeliveryType = item.selectedDeliveryType ?? DeliveryType.quick;
+      return item.warehouseId == widget.orderSummaryArgs.warehouseId &&
+          itemDeliveryType == selectedDeliveryType &&
+          item.isSubscription == selectedIsSubscription;
+    }).toList();
+
+    int totalPointsEarned = 0;
+    for (var cartItem in filteredCartItems) {
+      final product = productMap[cartItem.productId];
+      if (product == null) continue;
+      final variant = product.getPackVariant(cartItem.packVariantId);
+      totalPointsEarned += (variant?.pointsForQuantity(cartItem.quantity) ?? 0) * cartItem.quantity;
+    }
+
     final freshCharges = _OrderCharges.compute(
       totalMrp: charges.subtotal + charges.mrpDiscount,
       totalSellingPrice: charges.subtotal,
@@ -641,6 +657,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       taxConfig: warehouse.taxConfig,
       paymentMethod: _selectedPaymentMethod,
       adminSettings: adminSettings,
+      pointsEarned: totalPointsEarned,
     );
 
     setState(() => _isPlacingOrder = true);
@@ -648,17 +665,9 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     try {
       final orderRepo = ref.read(orderRepositoryProvider);
       final orderNumber = await orderRepo.generateOrderNumber();
-      final productMap = {for (var p in items) p.id: p};
-      final currentCart = ref.read(cartProvider).value;
-      if (currentCart == null) return;
-      // Subscription order placement disabled.
-      const selectedIsSubscription = false;
-      final filteredCartItems = currentCart.items.where((item) {
-        final itemDeliveryType = item.selectedDeliveryType ?? DeliveryType.quick;
-        return item.warehouseId == widget.orderSummaryArgs.warehouseId &&
-            itemDeliveryType == selectedDeliveryType &&
-            item.isSubscription == selectedIsSubscription;
-      }).toList();
+
+      // productMap was already created above
+      // currentCart, filteredCartItems were already handled above
 
       final appliedCoupon = ref.read(appliedCouponProvider);
       final deliveryConfigSnapshot = DeliveryChargeProfile(
@@ -766,7 +775,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
           description: 'Payment for Order ${persistedOrder.orderNumber}',
           prefill: {
             'contact': address.user.mobileNo,
-            'email': address.user.email ?? '',
+            'email': address.user.email,
           },
           orderId: null, // If using Razorpay Orders API, generate and pass here
         );
@@ -922,7 +931,7 @@ class _BillDetailsCard extends StatelessWidget {
                         SizedBox(width: 8.w),
                         Expanded(
                           child: Text(
-                            "You will earn ${charges.pointsEarned} Coins on this order. Use them for future rewards.",
+                            "You will earn ${charges.pointsEarned} Points on this order. Use them for future rewards.",
                             style: theme.textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w900,
                               color: scheme.primary,
@@ -1516,9 +1525,8 @@ class _ProductCard extends ConsumerWidget {
 
     final lineTotal = price * quantity;
 
-    final adminSettings = ref.watch(adminSettingsProvider).value;
-    final pointsPerRupee = adminSettings?.pointsPerRupee ?? 0.0;
-    final pointsEarned = (AppConfig.getCleanPrice(lineTotal) * pointsPerRupee).floor();
+    final pointsPerUnit = variant?.pointsForQuantity(quantity) ?? 0;
+    final pointsEarned = pointsPerUnit * quantity;
 
     return Container(
       decoration: BoxDecoration(

@@ -76,6 +76,8 @@ class ProductModel implements FirestoreModel {
   final List<String> shoeSizes;
   final List<String> waistSizes;
 
+  final int productPoint;
+
   const ProductModel({
     this.id,
     required this.name,
@@ -117,6 +119,7 @@ class ProductModel implements FirestoreModel {
     this.colors = const [],
     this.shoeSizes = const [],
     this.waistSizes = const [],
+    this.productPoint = 0,
   });
 
   /* -------------------------------------------------------------------------- */
@@ -193,8 +196,16 @@ class ProductModel implements FirestoreModel {
     }
 
     // Pricing mapping
-    final double basePrice = _parseNum(data['basePrice'] ?? data['price'] ?? 0.0).toDouble();
-    final double mrp = _parseNum(data['mrp'] ?? basePrice * 1.2).toDouble();
+    final double basePrice = _parseNum(data['basePrice'] ?? data['price'] ?? data['base_price'] ?? 0.0).toDouble();
+    final double mrp = _parseNum(data['mrp'] ?? data['MRP'] ?? basePrice * 1.2).toDouble();
+    final int baseProductPoint = _parseInt(data['productPoint'] ??
+        data['productPoints'] ??
+        data['product_point'] ??
+        data['product_points'] ??
+        data['ProductPoint'] ??
+        data['points'] ??
+        data['point'] ??
+        0);
 
     // Product-level tiers
     final List<PricingTier> productTiers = data['pricingTiers'] != null
@@ -231,9 +242,17 @@ class ProductModel implements FirestoreModel {
 
         // Ensure a "1+" tier exists for UI consistency if there are other tiers
         if (tiers.isNotEmpty && !tiers.any((t) => t.minQty == 1)) {
-          tiers.insert(0, PricingTier(minQty: 1, price: _parseNum(v['sellingPrice'] ?? v['price'] ?? basePrice).toDouble()));
+          final tierPrice = _parseNum(v['sellingPrice'] ?? v['price'] ?? basePrice).toDouble();
+          final tierPoints = _parseInt(v['productPoint'] ?? v['points'] ?? v['point'] ?? baseProductPoint);
+          tiers.insert(0, PricingTier(
+            minQty: 1, 
+            price: tierPrice,
+            productPoint: tierPoints,
+          ));
         }
         tiers.sort((a, b) => a.minQty.compareTo(b.minQty));
+
+        final variantPoints = _parseInt(v['productPoint'] ?? v['points'] ?? v['point'] ?? baseProductPoint);
 
         return PackVariant(
           id: v['id']?.toString() ?? '${productId}_${rawPackSize}',
@@ -251,6 +270,7 @@ class ProductModel implements FirestoreModel {
           moq: _parseInt(v['moq'] ?? 1),
           inventory: null,
           minStockAlert: _parseInt(v['minStockAlert'] ?? data['minStockAlert'] ?? 0),
+          productPoint: variantPoints,
         );
       }).toList();
     }
@@ -295,6 +315,7 @@ class ProductModel implements FirestoreModel {
           moq: 1,
           inventory: null,
           minStockAlert: _parseInt(data['minStockAlert'] ?? 0),
+          productPoint: baseProductPoint,
         )
       ];
     }
@@ -368,6 +389,7 @@ class ProductModel implements FirestoreModel {
       colors: clrs,
       shoeSizes: sSizes,
       waistSizes: wSizes,
+      productPoint: baseProductPoint,
     );
   }
 
