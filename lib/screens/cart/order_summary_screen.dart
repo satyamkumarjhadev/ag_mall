@@ -100,16 +100,17 @@ class _OrderCharges {
     final mrpDiscount = (totalMrp - totalSellingPrice).clamp(0.0, double.infinity);
     final deliveryFree = false;
 
-    // Subtotal after coupon discount
-    final netProductAmount = (totalSellingPrice - couponSavings).clamp(0.0, double.infinity);
+    // Subtotal after coupon discount (Effective coupon cannot exceed selling price)
+    final effectiveCoupon = couponSavings.clamp(0.0, totalSellingPrice);
+    final netAmountAfterCoupon = totalSellingPrice - effectiveCoupon;
 
     // Platform Fee calculated product-wise
     final platformFeeSubunits = productPlatformFee;
 
-    // Delivery Fee is the common flat charge for all items
+    // Delivery Fee is the common flat charge (COD Charges)
     final deliveryFee = totalFlatDelivery;
 
-    // Extra product-wise delivery charges shown as COD/Handling
+    // Extra product-wise delivery charges (Delivery Charges)
     final codCharge = totalProductDelivery;
 
     // Extra Order Charge logic
@@ -124,11 +125,11 @@ class _OrderCharges {
 
     final gstAmount = productGstAmount;
 
-    // Intermediate total
-    final baseTotal = netProductAmount + deliveryFee + platformFeeSubunits + extraOrderCharge + gstAmount;
+    // Intermediate total (Subtotal already has coupon deducted)
+    final baseTotal = netAmountAfterCoupon + deliveryFee + platformFeeSubunits + extraOrderCharge + gstAmount + codCharge;
 
     // Gateway fee as percentage of total
-    final gatewayFee = paymentMethod != PaymentMethod.cod ? baseTotal * taxConfig.paymentGatewayChargePercentage / 100 : 0.0;
+    final gatewayFee = (paymentMethod != PaymentMethod.cod) ? baseTotal * taxConfig.paymentGatewayChargePercentage / 100 : 0.0;
 
     final total = (baseTotal + gatewayFee).clamp(0.0, double.infinity);
 
@@ -503,7 +504,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
             int totalPointsEarned = 0;
             double totalProductGst = 0;
             double totalProductDelivery = 0; // Extra product-wise charges
-            double totalFlatDelivery = 0; // Common flat charge for all items
+            double totalFlatDelivery = 0; // Common flat charge (COD)
             double totalProductPlatformFee = 0;
 
             final productMap = {for (var p in products) p.id: p};
@@ -521,14 +522,16 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
               // Product-wise GST
               totalProductGst += (product.gstCharge) * item.quantity;
               
-              // Flat Delivery Charge applied to ALL products (Common)
-              totalFlatDelivery += (adminSettings.flatDeliveryCharge * 100) * item.quantity;
+              // Flat Delivery Charge (COD) - only if COD is selected
+              if (_selectedPaymentMethod == PaymentMethod.cod) {
+                totalFlatDelivery += (adminSettings.flatDeliveryCharge * 100) * item.quantity;
+              }
 
               // Extra Product-wise Delivery Charge (Optional)
               totalProductDelivery += (product.deliveryCharge) * item.quantity;
 
-              // Platform fee calculated product-wise
-              totalProductPlatformFee += adminSettings.platformCharge * 100 * item.quantity;
+              // Platform fee applied per quantity
+              totalProductPlatformFee += (adminSettings.platformCharge * 100) * item.quantity;
 
               final pointsPerUnit = variant?.pointsForQuantity(item.quantity) ?? 0;
               totalPointsEarned += pointsPerUnit * item.quantity;
@@ -670,7 +673,7 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     int totalPointsEarned = 0;
     double totalProductGst = 0;
     double totalProductDelivery = 0; // Extra product-wise
-    double totalFlatDelivery = 0; // Common flat
+    double totalFlatDelivery = 0; // Common flat (COD)
     double totalProductPlatformFee = 0;
 
     for (var cartItem in filteredCartItems) {
@@ -681,13 +684,16 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
       
       totalProductGst += (product.gstCharge) * cartItem.quantity;
       
-      // Flat charge to all items
-      totalFlatDelivery += (adminSettings.flatDeliveryCharge * 100) * cartItem.quantity;
+      // Flat charge (COD) only if payment method is COD
+      if (_selectedPaymentMethod == PaymentMethod.cod) {
+        totalFlatDelivery += (adminSettings.flatDeliveryCharge * 100) * cartItem.quantity;
+      }
       
       // Product-wise extra
       totalProductDelivery += (product.deliveryCharge) * cartItem.quantity;
 
-      totalProductPlatformFee += adminSettings.platformCharge * 100 * cartItem.quantity;
+      // Platform fee per quantity
+      totalProductPlatformFee += (adminSettings.platformCharge * 100) * cartItem.quantity;
     }
 
     final freshCharges = _OrderCharges.compute(
@@ -917,11 +923,11 @@ class _BillDetailsCard extends StatelessWidget {
               _row(
                 context,
                 "Coupon (${appliedCoupon?.code ?? 'Savings'})",
-                "−${_f(charges.couponDiscount)}",
+                "−${_f(charges.couponDiscount.clamp(0.0, charges.subtotal))}",
                 color: AppColors.success,
               ),
             SizedBox(height: 8.h),
-            _row(context, "Items Subtotal", _f(charges.subtotal), isBold: true),
+            _row(context, "Items Subtotal", _f(charges.subtotal - charges.couponDiscount.clamp(0.0, charges.subtotal)), isBold: true),
             // SizedBox(height: 16.h),
             // const Divider(height: 1, thickness: 0.5),
             // SizedBox(height: 16.h),
@@ -1392,7 +1398,7 @@ class _BottomBar extends StatelessWidget {
                         : Text(
                             paymentMethod == PaymentMethod.cod ? 'PLACE ORDER' : 'PAY NOW',
                             style: TextStyle(
-                              fontSize: 15.sp,
+                              fontSize: 14.sp,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.5,
                             ),

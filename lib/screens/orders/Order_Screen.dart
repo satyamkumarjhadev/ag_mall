@@ -267,11 +267,11 @@ class _OrderCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ORDER #${order.orderNumber}',
+                  order.orderNumber,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    fontSize: 9.sp,
+                    fontSize: 10.sp,
                     color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
                   ),
                 ),

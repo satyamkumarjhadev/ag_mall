@@ -291,10 +291,13 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
     // ── price calculations ──────────────────────────────────────────────────
     final double totalMrp = order.productDetails.values.fold(0.0, (sum, d) => sum + d.mrpLineTotal);
-    final subtotal = order.subtotal; // This is totalSellingPrice
-    final mrpDiscount = (totalMrp - subtotal).clamp(0.0, double.infinity);
-    final couponDiscount = (order.discount - mrpDiscount).clamp(0.0, double.infinity);
-    final netProductAmount = (subtotal - couponDiscount).clamp(0.0, double.infinity);
+    final sellingPrice = order.subtotal; // This is totalSellingPrice before coupon
+    final mrpDiscount = (totalMrp - sellingPrice).clamp(0.0, double.infinity);
+    final rawCouponDiscount = (order.discount - mrpDiscount).clamp(0.0, double.infinity);
+    
+    // Effective coupon discount cannot exceed selling price
+    final effectiveCoupon = rawCouponDiscount.clamp(0.0, sellingPrice);
+    final netProductAmount = sellingPrice - effectiveCoupon;
 
     final platformFee = order.platformFee;
     final extraOrderCharge = order.extraOrderCharge;
@@ -447,7 +450,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ),
                   SizedBox(width: 8.w),
                   Text(
-                    "- ${AppConfig.formatPrice(couponDiscount)} saved",
+                    "- ${AppConfig.formatPrice(effectiveCoupon)} saved",
                     style: TextStyle(color: AppColors.successDark, fontSize: 12.sp, fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -469,10 +472,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                       "- ${AppConfig.formatPrice(mrpDiscount)}",
                       valueColor: scheme.tertiary,
                     ),
-                  if (couponDiscount > 0)
+                  if (effectiveCoupon > 0)
                     _BillRow(
                       "Coupon Savings",
-                      "- ${AppConfig.formatPrice(couponDiscount)}",
+                      "- ${AppConfig.formatPrice(effectiveCoupon)}",
                       valueColor: AppColors.success,
                     ),
                   Padding(
@@ -481,13 +484,16 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ),
                   _BillRow("Items Subtotal", AppConfig.formatPrice(netProductAmount), isBold: true),
                   SizedBox(height: 8.h),
-                  if (order.deliveryCharge + order.codCharge >= 0) ...[
+                  if (order.deliveryCharge > 0)
+                    _BillRow(
+                      "COD Charges",
+                      AppConfig.formatPrice(order.deliveryCharge),
+                    ),
+                  if (order.codCharge > 0)
                     _BillRow(
                       "Delivery Charges",
-                      (order.deliveryCharge + order.codCharge) == 0 ? "FREE" : AppConfig.formatPrice(order.deliveryCharge + order.codCharge),
-                      valueColor: (order.deliveryCharge + order.codCharge) == 0 ? AppColors.success : null,
+                      AppConfig.formatPrice(order.codCharge),
                     ),
-                  ],
                   if (platformFee > 0) _BillRow("Platform Fee", AppConfig.formatPrice(platformFee)),
                   if (gstAmount > 0) _BillRow("GST Charges", AppConfig.formatPrice(gstAmount)),
                   if (extraOrderCharge > 0) _BillRow("Extra Order Charge", AppConfig.formatPrice(extraOrderCharge)),
@@ -498,7 +504,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ),
                   _BillRow(
                     "Total Amount",
-                    AppConfig.formatPrice(order.total),
+                    AppConfig.formatPrice(baseTotal + gatewayFee),
                     isBold: true,
                   ),
                   if (order.pointsEarned > 0) ...[
@@ -691,7 +697,7 @@ class _OrderHeaderCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Order #${order.orderNumber}",
+                        order.orderNumber,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),

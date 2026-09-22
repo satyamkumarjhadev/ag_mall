@@ -636,6 +636,7 @@ class _CartItemTile extends ConsumerWidget {
         heroTag: product.id,
         showDeliveryChips: false,
         pointsEarned: pointsEarned,
+        showTiers: item.quantity > 1, // Show tiers only if bulk quantity is selected
         onTierSelected: (tier) {
           // Set quantity to the minimum required for this tier
           cartNotifier.updateQuantity(item.copyWith(quantity: tier.minQty));

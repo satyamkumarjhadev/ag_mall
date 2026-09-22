@@ -69,7 +69,7 @@ class OrderFirestoreDsImpl implements OrderFirestoreDs {
         throw Exception('User not authenticated to create an order.');
       }
 
-      final orderRef = _firestore.collection(Collections.orders).doc();
+      final orderRef = _firestore.collection(Collections.orders).doc(orderData.orderNumber);
 
       await _firestore.runTransaction((transaction) async {
         /// 1. Read all inventory docs and validate stock
@@ -345,10 +345,11 @@ class OrderFirestoreDsImpl implements OrderFirestoreDs {
   @override
   Future<String> generateOrderNumber() async {
     try {
-      // Generate order number based on timestamp and random suffix
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final random = timestamp % 10000;
-      return 'ORD${timestamp.toString().substring(5)}$random';
+      // Generate order number with AGMALL# prefix and random number
+      final timestamp = DateTime.now().millisecondsSinceEpoch.toString();
+      final lastDigits = timestamp.length > 6 ? timestamp.substring(timestamp.length - 6) : timestamp;
+      final random = (DateTime.now().microsecondsSinceEpoch % 1000).toString().padLeft(3, '0');
+      return 'AGMALL#$lastDigits$random';
     } catch (e) {
       throw Exception('Failed to generate order number: $e');
     }

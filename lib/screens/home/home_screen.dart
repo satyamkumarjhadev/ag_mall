@@ -13,7 +13,6 @@ import 'package:ag_mall/features/campaign/widgets/campaign_card.dart';
 import 'package:ag_mall/features/searchLog/providers/popular_search_provider.dart';
 import 'package:ag_mall/features/searchLog/providers/search_log_provider.dart';
 import 'package:ag_mall/models/brand_model.dart';
-import 'package:ag_mall/models/category_model.dart';
 import 'package:ag_mall/notifiers/brand_notifier.dart';
 import 'package:ag_mall/notifiers/cart_notifier.dart';
 import 'package:ag_mall/notifiers/category_notifier.dart';
@@ -1312,8 +1311,9 @@ class CampaignSliver extends ConsumerWidget {
       loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
       error: (err, stack) => const SliverToBoxAdapter(child: SizedBox.shrink()),
       data: (campaigns) {
-        if (campaigns.isEmpty)
+        if (campaigns.isEmpty) {
           return const SliverToBoxAdapter(child: SizedBox.shrink());
+        }
         return SliverList(
             delegate: SliverChildBuilderDelegate(
                 (context, index) => CampaignCard(campaign: campaigns[index]),

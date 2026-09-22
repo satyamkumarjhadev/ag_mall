@@ -37,6 +37,7 @@ class ProductCardWidget extends StatelessWidget {
     this.attributes,
     this.pointsEarned,
     this.showPoints = true,
+    this.showTiers = true,
   });
 
   final ProductModel product;
@@ -59,6 +60,7 @@ class ProductCardWidget extends StatelessWidget {
   final Map<String, String>? attributes;
   final int? pointsEarned;
   final bool showPoints;
+  final bool showTiers;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +94,7 @@ class ProductCardWidget extends StatelessWidget {
             attributes: attributes,
             pointsEarned: pointsEarned,
             showPoints: showPoints,
+            showTiers: showTiers,
           );
 
     return card;
@@ -314,6 +317,7 @@ class _ListProductCard extends StatelessWidget {
     this.attributes,
     this.pointsEarned,
     required this.showPoints,
+    required this.showTiers,
   });
 
   final ProductModel product;
@@ -333,6 +337,7 @@ class _ListProductCard extends StatelessWidget {
   final Map<String, String>? attributes;
   final int? pointsEarned;
   final bool showPoints;
+  final bool showTiers;
 
   @override
   Widget build(BuildContext context) {
@@ -377,200 +382,219 @@ class _ListProductCard extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Row(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Image — made bigger: 64.w -> 84.w
-                  Hero(
-                    tag: heroTag ?? 'list_${product.id}',
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          width: 84.w,
-                          height: 84.w,
-                          decoration: BoxDecoration(
-                            color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                            borderRadius: BorderRadius.circular(14.r),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14.r),
-                            child: imageUrl != null
-                                ? ImageBuilder(url: imageUrl, fit: BoxFit.cover)
-                                : Icon(Icons.shopping_bag_outlined, color: scheme.primary, size: 26.sp),
-                          ),
-                        ),
-                        if (customBadge != null)
-                          Positioned(top: -4.h, left: -4.w, child: customBadge!)
-                        else if (discountPercent != null && discountPercent >= 1)
-                          Positioned(
-                            top: -4.h,
-                            left: -4.w,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
-                              decoration: BoxDecoration(
-                                color: AppColors.successLight,
-                                borderRadius: BorderRadius.circular(999.r),
-                              ),
-                              child: Text(
-                                '${discountPercent.round()}%',
-                                style: TextStyle(
-                                  color: AppColors.successDark,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 8.sp,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 10.w),
-                  // Info
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.only(right: removeButton != null ? 24.w : 0),
-                          child: Text(
-                            product.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ),
-                        if (product.brandName != null) ...[
-                          SizedBox(height: 1.h),
-                          Text(
-                            product.brandName!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.sp,
-                              color: AppColors.textSecondary.withValues(alpha: 0.8),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                        SizedBox(height: 4.h),
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 6.w,
-                          runSpacing: 2.h,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Image — made bigger: 64.w -> 84.w
+                      Hero(
+                        tag: heroTag ?? 'list_${product.id}',
+                        child: Stack(
+                          clipBehavior: Clip.none,
                           children: [
-                            if (showPrice) ...[
-                              Text(
-                                AppConfig.formatPrice(price),
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.brandSeed,
-                                ),
+                            Container(
+                              width: 84.w,
+                              height: 84.w,
+                              decoration: BoxDecoration(
+                                color: scheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.3),
+                                borderRadius: BorderRadius.circular(14.r),
                               ),
-                              if (mrp != null && mrp > price)
-                                Text(
-                                  AppConfig.formatPrice(mrp),
-                                  style: TextStyle(
-                                    fontSize: 11.sp,
-                                    decoration: TextDecoration.lineThrough,
-                                    color: AppColors.textHint,
-                                    fontWeight: FontWeight.w500,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14.r),
+                                child: imageUrl != null
+                                    ? ImageBuilder(
+                                        url: imageUrl, fit: BoxFit.cover)
+                                    : Icon(Icons.shopping_bag_outlined,
+                                        color: scheme.primary, size: 26.sp),
+                              ),
+                            ),
+                            if (customBadge != null)
+                              Positioned(
+                                  top: -4.h, left: -4.w, child: customBadge!)
+                            else if (discountPercent != null &&
+                                discountPercent >= 1)
+                              Positioned(
+                                top: -4.h,
+                                left: -4.w,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 5.w, vertical: 2.h),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.successLight,
+                                    borderRadius: BorderRadius.circular(999.r),
                                   ),
-                                ),
-                            ],
-                            if (unitLabel.isNotEmpty)
-                              Text(
-                                unitLabel,
-                                style: TextStyle(
-                                  fontSize: 11.sp,
-                                  color: AppColors.textSecondary,
-                                  fontWeight: FontWeight.w500,
+                                  child: Text(
+                                    '${discountPercent.round()}%',
+                                    style: TextStyle(
+                                      color: AppColors.successDark,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 8.sp,
+                                    ),
+                                  ),
                                 ),
                               ),
                           ],
                         ),
-                        if (showPoints && actualPoints > 0) ...[
-                          SizedBox(height: 8.h),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-                            decoration: BoxDecoration(
-                              color: Colors.amber.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(6.r),
-                              border: Border.all(
-                                color: Colors.amber.withValues(alpha: 0.4),
-                                width: 0.5,
+                      ),
+                      SizedBox(width: 10.w),
+                      // Info
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.only(
+                                  right: removeButton != null ? 24.w : 0),
+                              child: Text(
+                                product.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.stars_rounded, size: 12.sp, color: Colors.amber[800]),
-                                SizedBox(width: 4.w),
-                                Text(
-                                  "Earn $actualPoints Pts",
-                                  style: TextStyle(
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.amber[900],
-                                  ),
+                            if (product.brandName != null) ...[
+                              SizedBox(height: 1.h),
+                              Text(
+                                product.brandName!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10.sp,
+                                  color: AppColors.textSecondary
+                                      .withValues(alpha: 0.8),
+                                  fontWeight: FontWeight.w600,
                                 ),
+                              ),
+                            ],
+                            SizedBox(height: 4.h),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 6.w,
+                              runSpacing: 2.h,
+                              children: [
+                                if (showPrice) ...[
+                                  Text(
+                                    AppConfig.formatPrice(price),
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.brandSeed,
+                                    ),
+                                  ),
+                                  if (mrp != null && mrp > price)
+                                    Text(
+                                      AppConfig.formatPrice(mrp),
+                                      style: TextStyle(
+                                        fontSize: 11.sp,
+                                        decoration: TextDecoration.lineThrough,
+                                        color: AppColors.textHint,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                ],
+                                if (unitLabel.isNotEmpty)
+                                  Text(
+                                    unitLabel,
+                                    style: TextStyle(
+                                      fontSize: 11.sp,
+                                      color: AppColors.textSecondary,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                               ],
                             ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  if (trailing != null)
-                    trailing!
-                  else if (onAddToCart != null)
-                    SizedBox(
-                      height: 32.h,
-                      width: 32.w,
-                      child: IconButton.filled(
-                        padding: EdgeInsets.zero,
-                        onPressed: onAddToCart,
-                        icon: Icon(Icons.add_rounded, size: 18.sp),
-                        style: IconButton.styleFrom(
-                          backgroundColor: AppColors.brandSeed,
-                          foregroundColor: Colors.white,
+                            if (showPoints && actualPoints > 0) ...[
+                              SizedBox(height: 8.h),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 8.w, vertical: 3.h),
+                                decoration: BoxDecoration(
+                                  color: Colors.amber.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(6.r),
+                                  border: Border.all(
+                                    color: Colors.amber.withValues(alpha: 0.4),
+                                    width: 0.5,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.stars_rounded,
+                                        size: 12.sp, color: Colors.amber[800]),
+                                    SizedBox(width: 4.w),
+                                    Text(
+                                      "Earn $actualPoints Pts",
+                                      style: TextStyle(
+                                        fontSize: 10.sp,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.amber[900],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                    )
-                  else
-                    Container(
-                      height: 28.h,
-                      width: 28.w,
-                      decoration: BoxDecoration(
-                        color: AppColors.brandSeed.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
+                      SizedBox(width: 8.w),
+                      if (trailing != null)
+                        trailing!
+                      else if (onAddToCart != null)
+                        SizedBox(
+                          height: 32.h,
+                          width: 32.w,
+                          child: IconButton.filled(
+                            padding: EdgeInsets.zero,
+                            onPressed: onAddToCart,
+                            icon: Icon(Icons.add_rounded, size: 18.sp),
+                            style: IconButton.styleFrom(
+                              backgroundColor: AppColors.brandSeed,
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                        )
+                      else
+                        Container(
+                          height: 28.h,
+                          width: 28.w,
+                          decoration: BoxDecoration(
+                            color: AppColors.brandSeed.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(Icons.arrow_forward_ios_rounded,
+                              size: 12.sp, color: AppColors.brandSeed),
+                        ),
+                    ],
+                  ),
+                  if (showTiers &&
+                      variant != null &&
+                      variant!.pricingTiers.isNotEmpty)
+                    Padding(
+                      padding: EdgeInsets.only(top: 12.h),
+                      child: PricingTierList(
+                        pricingTiers: variant!.pricingTiers,
+                        quantity: quantity ?? 0,
+                        onTierSelected: onTierSelected,
+                        basePoints: variant!.productPoint,
                       ),
-                      child: Icon(Icons.arrow_forward_ios_rounded, size: 12.sp, color: AppColors.brandSeed),
+                    ),
+                  if (footer != null)
+                    Padding(
+                      padding: EdgeInsets.only(top: 12.h),
+                      child: footer!,
                     ),
                 ],
               ),
-              if (footer != null)
-                Padding(
-                  padding: EdgeInsets.only(top: 8.h),
-                  child: footer!,
-                ),
-              if (variant != null && variant!.pricingTiers.isNotEmpty)
-                Padding(
-                  padding: EdgeInsets.only(top: 10.h),
-                  child: PricingTierList(
-                    pricingTiers: variant!.pricingTiers,
-                    quantity: quantity ?? 0,
-                    onTierSelected: onTierSelected,
-                    basePoints: variant!.productPoint,
-                  ),
-                ),
               if (removeButton != null)
                 Positioned(
                   bottom: 3.h,
