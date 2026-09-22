@@ -129,24 +129,52 @@ class _ProductImageSliderState extends State<ProductImageSlider> {
                       },
                     ),
 
-                    /// Page indicator
+                    /// Page indicator (Text)
                     if (imageUrls.length > 1)
                       Positioned(
-                        bottom: 8.h,
-                        right: 8.w,
+                        top: 12.h,
+                        right: 12.w,
                         child: Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: 6.w,
-                            vertical: 2.h,
+                            horizontal: 8.w,
+                            vertical: 4.h,
                           ),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.surface.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(10.r),
+                            color: Colors.black.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(20.r),
                           ),
                           child: Text(
                             '${_currentPage + 1}/${imageUrls.length}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontWeight: FontWeight.w500,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                    /// Dot indicators
+                    if (imageUrls.length > 1)
+                      Positioned(
+                        bottom: 15.h,
+                        left: 0,
+                        right: 0,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(
+                            imageUrls.length,
+                            (index) => AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              margin: EdgeInsets.symmetric(horizontal: 4.w),
+                              width: _currentPage == index ? 20.w : 8.w,
+                              height: 8.h,
+                              decoration: BoxDecoration(
+                                color: _currentPage == index
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.primary.withValues(alpha: 0.3),
+                                borderRadius: BorderRadius.circular(4.r),
+                              ),
                             ),
                           ),
                         ),

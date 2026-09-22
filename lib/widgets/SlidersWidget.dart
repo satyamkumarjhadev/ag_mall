@@ -33,7 +33,6 @@ class _SliderWidgetState extends ConsumerState<SliderWidget> {
   @override
   void initState() {
     super.initState();
-    _startAutoSlide();
   }
 
   void _startAutoSlide() {

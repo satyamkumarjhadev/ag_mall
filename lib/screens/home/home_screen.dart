@@ -63,7 +63,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       colors: [const Color(0xff4facfe), const Color(0xff00f2fe)],
     ),
   ];
-  int _selectedTab = 0;
+  int _selectedTab = -1;
 
   void updateSelectedTab(int index) {
     setState(() {
@@ -85,40 +85,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         0;
 
     return Scaffold(
-      backgroundColor: Colors.white, // Cleaner background
-      body: Stack(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.brandSeed.withValues(alpha: 0.05),
-                  Colors.white,
-                ],
-              ),
-            ),
-          ),
-          CustomScrollView(
-            controller: _scrollController,
-            physics: const AlwaysScrollableScrollPhysics(
-                parent: BouncingScrollPhysics()),
-            slivers: [
-              const _HomeAppBar(),
-              const _HomeCategoryTabs(),
-              const _HomeContentSliver(),
-            ],
-          ),
-          if (cartItemCount > 0)
-            Positioned(
-              bottom: 12.h,
-              left: 16.w,
-              right: 16.w,
-              child: _buildCartBar(cartItemCount),
-            ),
+      backgroundColor: Colors.white,
+      body: CustomScrollView(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics()),
+        slivers: [
+          const _HomeAppBar(),
+          const _HomeCategoryTabs(),
+          const _HomeContentSliver(),
         ],
       ),
+      bottomNavigationBar: cartItemCount > 0
+          ? Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+              child: _buildCartBar(cartItemCount),
+            )
+          : null,
     );
   }
 
@@ -313,7 +296,6 @@ class _HomeContentSliver extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(child: SliderWidget()),
         const QuickActionsSliver(),
-        // const FlashSaleSliver(),
         const BuyAgainSliver(),
         const _TopElectronicsSliver(), // Dedicated Section for Electronics
         const DiscountSliver(),
@@ -711,15 +693,15 @@ class QuickActionsSliver extends ConsumerWidget {
           _QuickActionTile(
             icon: Icons.category_rounded,
             label: 'All Categories',
-            color: const Color(0xffFFF8E1),
-            iconColor: const Color(0xffFFA000),
+            color: const Color(0xffE8F5E9), // Light Green
+            iconColor: const Color(0xff2E7D32),
             onTap: () => context.push(AppRoutes.category),
           ),
           _QuickActionTile(
             icon: Icons.local_fire_department_rounded,
             label: 'Best Deals',
-            color: const Color(0xffFFEBEE),
-            iconColor: const Color(0xffD32F2F),
+            color: const Color(0xffFFF8E1), // Light Yellow/Amber
+            iconColor: const Color(0xffF57C00),
             onTap: () => context.push(
               AppRoutes.categoryItemsPath('all'),
               extra: {
@@ -854,19 +836,13 @@ class FeaturedBrandsSliver extends ConsumerWidget {
 
         return SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14.r),
-                gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.brandSeed.withValues(alpha: 0.08),
-                      AppColors.brandSeed.withValues(alpha: 0.02)
-                    ]),
+                borderRadius: BorderRadius.circular(20.r),
+                color: const Color(0xffF8F9FB),
                 border: Border.all(
-                    color: AppColors.brandSeed.withValues(alpha: 0.12)),
+                    color: AppColors.border.withValues(alpha: 0.5)),
               ),
               child: Padding(
                 padding: EdgeInsets.all(12.w),

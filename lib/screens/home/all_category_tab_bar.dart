@@ -28,10 +28,10 @@ class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  double get minExtent => 100.h;
+  double get minExtent => 190.h;
 
   @override
-  double get maxExtent => 100.h;
+  double get maxExtent => 190.h;
 
   @override
   bool shouldRebuild(CategoryTabBarDelegate old) =>
@@ -40,24 +40,30 @@ class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      height: 100.h,
+      height: 190.h,
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: overlapsContent
             ? [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 6.r,
-                  offset: Offset(0, 3.h),
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10.r,
+                  offset: Offset(0, 4.h),
                 ),
               ]
             : null,
       ),
       child: isLoading
           ? _buildLoadingTabs()
-          : ListView.builder(
+          : GridView.builder(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 6.w),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 15.w,
+                crossAxisSpacing: 6.h,
+                childAspectRatio: 1.1, // Adjusted for Flipkart style look
+              ),
               itemCount: rootCategories.length,
               itemBuilder: (context, index) {
                 final isSelected = index == selectedIndex;
@@ -74,45 +80,32 @@ class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
                     );
                   },
                   behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Icon / image
-                        _CategoryTabIcon(
-                          category: category,
-                          isSelected: isSelected,
-                        ),
-                        SizedBox(height: 6.h),
-                        // Label
-                        Text(
-                          _shortName(category.name),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Icon / image section
+                      _CategoryTabIcon(
+                        category: category,
+                        isSelected: isSelected,
+                      ),
+                      SizedBox(height: 6.h),
+                      // Label
+                      Expanded(
+                        child: Text(
+                          category.name,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11.sp,
+                            fontSize: 10.5.sp,
                             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                            color: isSelected ? AppColors.brandSeed : AppColors.textSecondary,
+                            color: isSelected ? AppColors.brandSeed : AppColors.textPrimary.withValues(alpha: 0.9),
                             letterSpacing: -0.2,
+                            height: 1.1,
                           ),
                         ),
-                        SizedBox(height: 4.h),
-                        // Animated underline
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
-                          width: isSelected ? 24.w : 0,
-                          height: 3.h,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.brandSeed,
-                                AppColors.brandSeed.withValues(alpha: 0.6),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 );
               },
@@ -121,28 +114,35 @@ class CategoryTabBarDelegate extends SliverPersistentHeaderDelegate {
   }
 
   Widget _buildLoadingTabs() {
-    return ListView.builder(
+    return GridView.builder(
       scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 12.h),
-      itemCount: 6,
-      itemBuilder: (_, __) => Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10.w),
-        child: Container(
-          width: 40.w,
-          decoration: BoxDecoration(
-            color: AppColors.shimmerBase,
-            borderRadius: BorderRadius.circular(8.r),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 8.w,
+        crossAxisSpacing: 12.h,
+        childAspectRatio: 1.1,
+      ),
+      itemCount: 8,
+      itemBuilder: (_, __) => Column(
+        children: [
+          Container(
+            width: 58.w,
+            height: 58.w,
+            decoration: BoxDecoration(
+              color: AppColors.shimmerBase,
+              borderRadius: BorderRadius.circular(16.r),
+            ),
           ),
-        ),
+          SizedBox(height: 6.h),
+          Container(
+            width: 45.w,
+            height: 10.h,
+            color: AppColors.shimmerBase,
+          ),
+        ],
       ),
     );
-  }
-
-  // Trim long category names to keep tabs compact
-  String _shortName(String name) {
-    const maxLen = 8;
-    if (name.length <= maxLen) return name;
-    return '${name.substring(0, maxLen - 1)}…';
   }
 }
 
@@ -154,21 +154,32 @@ class _CategoryTabIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 52.w,
-      height: 52.w, // Fixed: use w for height of a circle too or just keep it square
+      width: 58.w,
+      height: 58.w,
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.brandSeed.withValues(alpha: 0.1) : AppColors.grey100,
-        shape: BoxShape.circle,
-        border: isSelected ? Border.all(color: AppColors.brandSeed, width: 1.5.w) : null,
+        color: isSelected ? AppColors.brandSeed.withValues(alpha: 0.12) : const Color(0xffF0F5FF), // Flipkart-ish light blue bg
+        borderRadius: BorderRadius.circular(18.r),
+        border: isSelected ? Border.all(color: AppColors.brandSeed, width: 1.5.w) : Border.all(color: Colors.white, width: 1.w),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
+      padding: EdgeInsets.all(4.w),
       clipBehavior: Clip.antiAlias,
-      child: category.imageUrl != null
-          ? ImageBuilder(
-              url: category.imageUrl,
-              fit: BoxFit.cover,
-              errorWidget: Icon(Icons.category_outlined, size: 20.sp, color: AppColors.grey500),
-            )
-          : Icon(Icons.category_outlined, size: 20.sp, color: isSelected ? AppColors.brandSeed : AppColors.grey500),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14.r),
+        child: category.imageUrl != null
+            ? ImageBuilder(
+                url: category.imageUrl,
+                fit: BoxFit.contain, // Contain usually looks better for icons
+                errorWidget: Icon(Icons.category_outlined, size: 24.sp, color: AppColors.grey500),
+              )
+            : Icon(Icons.category_outlined, size: 24.sp, color: isSelected ? AppColors.brandSeed : AppColors.grey500),
+      ),
     );
   }
 }

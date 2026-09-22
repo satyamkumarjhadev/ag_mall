@@ -77,6 +77,8 @@ class ProductModel implements FirestoreModel {
   final List<String> waistSizes;
 
   final int productPoint;
+  final double deliveryCharge;
+  final double gstCharge;
 
   const ProductModel({
     this.id,
@@ -120,6 +122,8 @@ class ProductModel implements FirestoreModel {
     this.shoeSizes = const [],
     this.waistSizes = const [],
     this.productPoint = 0,
+    this.deliveryCharge = 0.0,
+    this.gstCharge = 0.0,
   });
 
   /* -------------------------------------------------------------------------- */
@@ -390,6 +394,8 @@ class ProductModel implements FirestoreModel {
       shoeSizes: sSizes,
       waistSizes: wSizes,
       productPoint: baseProductPoint,
+      deliveryCharge: _parseNum(data['deliveryCharge'] ?? data['delivery_charge'] ?? 0.0).toDouble(),
+      gstCharge: _parseNum(data['gstCharge'] ?? data['gst_charge'] ?? 0.0).toDouble(),
     );
   }
 
@@ -417,6 +423,8 @@ class ProductModel implements FirestoreModel {
       'tags': tags,
       'specifications': specifications,
       'gstRate': gstRate,
+      'deliveryCharge': deliveryCharge,
+      'gstCharge': gstCharge,
       'updatedAt': DateTime.now().toIso8601String(),
       'pricingTiers': pricingTiers.map((t) => t.toMap()).toList(),
       if (brandId != null) 'brandId': brandId,
@@ -490,6 +498,9 @@ class ProductModel implements FirestoreModel {
       colors: colors,
       shoeSizes: shoeSizes,
       waistSizes: waistSizes,
+      productPoint: productPoint,
+      deliveryCharge: deliveryCharge,
+      gstCharge: gstCharge,
     );
   }
 

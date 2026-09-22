@@ -86,6 +86,10 @@ class _OrderCharges {
     required double totalMrp,
     required double totalSellingPrice,
     required double couponSavings,
+    required double totalFlatDelivery,
+    required double totalProductDelivery,
+    required double productGstAmount,
+    required double productPlatformFee,
     required _DeliveryCalc delivery,
     required DeliveryChargeProfile deliveryConfig,
     required WarehouseTaxConfig taxConfig,
@@ -94,17 +98,19 @@ class _OrderCharges {
     required int pointsEarned,
   }) {
     final mrpDiscount = (totalMrp - totalSellingPrice).clamp(0.0, double.infinity);
-    final deliveryFree = true; // Set to true as delivery fee is now disabled
-    final deliveryFee = 0.0; // Delivery fee is disabled
+    final deliveryFree = false;
 
     // Subtotal after coupon discount
     final netProductAmount = (totalSellingPrice - couponSavings).clamp(0.0, double.infinity);
 
-    // Platform Fee from Admin Settings
-    final platformFeeSubunits = adminSettings.platformCharge * 100;
+    // Platform Fee calculated product-wise
+    final platformFeeSubunits = productPlatformFee;
 
-    // COD Charge from Admin Settings
-    final codCharge = (paymentMethod == PaymentMethod.cod && adminSettings.isCodChargeEnabled) ? adminSettings.codChargeAmount * 100 : 0.0;
+    // Delivery Fee is the common flat charge for all items
+    final deliveryFee = totalFlatDelivery;
+
+    // Extra product-wise delivery charges shown as COD/Handling
+    final codCharge = totalProductDelivery;
 
     // Extra Order Charge logic
     final double extraOrderCharge;
@@ -116,10 +122,10 @@ class _OrderCharges {
       extraOrderCharge = 0.0;
     }
 
-    final gstAmount = netProductAmount * adminSettings.gstPercentage / 100;
+    final gstAmount = productGstAmount;
 
-    // Intermediate total before gateway fee
-    final baseTotal = netProductAmount + deliveryFee + platformFeeSubunits + extraOrderCharge + gstAmount + codCharge;
+    // Intermediate total
+    final baseTotal = netProductAmount + deliveryFee + platformFeeSubunits + extraOrderCharge + gstAmount;
 
     // Gateway fee as percentage of total
     final gatewayFee = paymentMethod != PaymentMethod.cod ? baseTotal * taxConfig.paymentGatewayChargePercentage / 100 : 0.0;
@@ -495,6 +501,11 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
             double totalMrp = 0;
             double totalSellingPrice = 0;
             int totalPointsEarned = 0;
+            double totalProductGst = 0;
+            double totalProductDelivery = 0; // Extra product-wise charges
+            double totalFlatDelivery = 0; // Common flat charge for all items
+            double totalProductPlatformFee = 0;
+
             final productMap = {for (var p in products) p.id: p};
             final adminSettings = adminSettingsAsync.value ?? OrderSettingsModel.defaultSettings();
 
@@ -507,6 +518,18 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
               totalSellingPrice += price * item.quantity;
               totalMrp += mrp * item.quantity;
 
+              // Product-wise GST
+              totalProductGst += (product.gstCharge) * item.quantity;
+              
+              // Flat Delivery Charge applied to ALL products (Common)
+              totalFlatDelivery += (adminSettings.flatDeliveryCharge * 100) * item.quantity;
+
+              // Extra Product-wise Delivery Charge (Optional)
+              totalProductDelivery += (product.deliveryCharge) * item.quantity;
+
+              // Platform fee calculated product-wise
+              totalProductPlatformFee += adminSettings.platformCharge * 100 * item.quantity;
+
               final pointsPerUnit = variant?.pointsForQuantity(item.quantity) ?? 0;
               totalPointsEarned += pointsPerUnit * item.quantity;
             }
@@ -517,6 +540,10 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
               totalMrp: totalMrp,
               totalSellingPrice: totalSellingPrice,
               couponSavings: couponSavings,
+              productGstAmount: totalProductGst,
+              totalFlatDelivery: totalFlatDelivery,
+              totalProductDelivery: totalProductDelivery,
+              productPlatformFee: totalProductPlatformFee,
               delivery: _deliveryCalc,
               deliveryConfig: deliveryConfig,
               taxConfig: taxConfig,
@@ -641,17 +668,36 @@ class _OrderSummaryScreenState extends ConsumerState<OrderSummaryScreen> {
     }).toList();
 
     int totalPointsEarned = 0;
+    double totalProductGst = 0;
+    double totalProductDelivery = 0; // Extra product-wise
+    double totalFlatDelivery = 0; // Common flat
+    double totalProductPlatformFee = 0;
+
     for (var cartItem in filteredCartItems) {
       final product = productMap[cartItem.productId];
       if (product == null) continue;
       final variant = product.getPackVariant(cartItem.packVariantId);
       totalPointsEarned += (variant?.pointsForQuantity(cartItem.quantity) ?? 0) * cartItem.quantity;
+      
+      totalProductGst += (product.gstCharge) * cartItem.quantity;
+      
+      // Flat charge to all items
+      totalFlatDelivery += (adminSettings.flatDeliveryCharge * 100) * cartItem.quantity;
+      
+      // Product-wise extra
+      totalProductDelivery += (product.deliveryCharge) * cartItem.quantity;
+
+      totalProductPlatformFee += adminSettings.platformCharge * 100 * cartItem.quantity;
     }
 
     final freshCharges = _OrderCharges.compute(
       totalMrp: charges.subtotal + charges.mrpDiscount,
       totalSellingPrice: charges.subtotal,
       couponSavings: charges.couponDiscount,
+      productGstAmount: totalProductGst,
+      totalFlatDelivery: totalFlatDelivery,
+      totalProductDelivery: totalProductDelivery,
+      productPlatformFee: totalProductPlatformFee,
       delivery: freshCalc,
       deliveryConfig: selectedDeliveryConfig,
       taxConfig: warehouse.taxConfig,
@@ -888,8 +934,9 @@ class _BillDetailsCard extends StatelessWidget {
             _sectionLabel(context, "TAXES & CHARGES"),
             SizedBox(height: 10.h),
             if (charges.platformFee > 0) _row(context, "Platform Fee", _f(charges.platformFee)),
-            if (charges.gstAmount > 0) _row(context, "GST", _f(charges.gstAmount)),
-            if (charges.codCharge > 0) _row(context, "COD Charge", _f(charges.codCharge)),
+            if (charges.gstAmount > 0) _row(context, "GST Charges", _f(charges.gstAmount)),
+            if (charges.deliveryFee > 0) _row(context, "COD Charges", _f(charges.deliveryFee)),
+            if (charges.codCharge > 0) _row(context, "Delivery Charges", _f(charges.codCharge)),
             if (charges.extraOrderCharge > 0) _row(context, "Extra Order Charge", _f(charges.extraOrderCharge)),
             if (charges.gatewayFee > 0)
               _row(

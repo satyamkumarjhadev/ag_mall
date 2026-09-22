@@ -71,6 +71,7 @@ dependencies:
   smart_auth:
   share_plus:
   another_flushbar: ^2.2.4
+  speech_to_text: ^7.0.0
 
 
  

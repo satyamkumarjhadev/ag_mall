@@ -481,16 +481,15 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   ),
                   _BillRow("Items Subtotal", AppConfig.formatPrice(netProductAmount), isBold: true),
                   SizedBox(height: 8.h),
-                  if (order.deliveryCharge >= 0) ...[
+                  if (order.deliveryCharge + order.codCharge >= 0) ...[
                     _BillRow(
-                      "Delivery Fee",
-                      order.deliveryCharge == 0 ? "FREE" : AppConfig.formatPrice(order.deliveryCharge),
-                      valueColor: order.deliveryCharge == 0 ? AppColors.success : null,
+                      "Delivery Charges",
+                      (order.deliveryCharge + order.codCharge) == 0 ? "FREE" : AppConfig.formatPrice(order.deliveryCharge + order.codCharge),
+                      valueColor: (order.deliveryCharge + order.codCharge) == 0 ? AppColors.success : null,
                     ),
                   ],
                   if (platformFee > 0) _BillRow("Platform Fee", AppConfig.formatPrice(platformFee)),
-                  if (codCharge > 0) _BillRow("COD Charge", AppConfig.formatPrice(codCharge)),
-                  if (gstAmount > 0) _BillRow("GST", AppConfig.formatPrice(gstAmount)),
+                  if (gstAmount > 0) _BillRow("GST Charges", AppConfig.formatPrice(gstAmount)),
                   if (extraOrderCharge > 0) _BillRow("Extra Order Charge", AppConfig.formatPrice(extraOrderCharge)),
                   if (gatewayFee > 0) _BillRow("Payment Gateway Fee", AppConfig.formatPrice(gatewayFee)),
                   Padding(

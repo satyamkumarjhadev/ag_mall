@@ -49,5 +49,9 @@
 		<true/>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
+		<key>NSSpeechRecognitionUsageDescription</key>
+		<string>Speech recognition is used to allow you to search for products using your voice.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>The microphone is used to allow you to search for products using your voice.</string>
 	</dict>
 </plist>

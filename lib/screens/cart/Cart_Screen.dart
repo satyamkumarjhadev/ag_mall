@@ -398,15 +398,13 @@ class _WarehouseSection extends ConsumerWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: (isDark ? Colors.black : scheme.shadow)
-                .withValues(alpha: isDark ? 0.35 : 0.06),
+            color: (isDark ? Colors.black : scheme.shadow).withValues(alpha: isDark ? 0.35 : 0.06),
             blurRadius: 24,
             offset: const Offset(0, 8),
             spreadRadius: -4,
           ),
           BoxShadow(
-            color: (isDark ? Colors.black : scheme.shadow)
-                .withValues(alpha: isDark ? 0.2 : 0.03),
+            color: (isDark ? Colors.black : scheme.shadow).withValues(alpha: isDark ? 0.2 : 0.03),
             blurRadius: 4,
             offset: const Offset(0, 1),
           ),
@@ -617,32 +615,20 @@ class _CartItemTile extends ConsumerWidget {
 
     final stock = variant?.stock ?? 0;
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
       child: ProductCardWidget(
         product: product,
         layout: ProductCardLayout.list,
-        removeButton: InkWell(
-          borderRadius: BorderRadius.circular(999.r),
-          onTap: onRemove,
-          child: Container(
-            padding: EdgeInsets.all(6.w),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.9),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Icon(
-              Icons.delete_outline_rounded,
-              size: 16.sp,
-              color: scheme.error,
-            ),
+        removeButton: IconButton(
+          onPressed: onRemove,
+          icon: Icon(
+            Icons.delete_outline_rounded,
+            size: 20.sp,
+            color: scheme.error.withValues(alpha: 0.7),
           ),
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(),
         ),
         variant: variant,
         quantity: item.quantity,
@@ -659,8 +645,8 @@ class _CartItemTile extends ConsumerWidget {
                 margin: EdgeInsets.only(top: 8.h),
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
                 decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(999.r),
+                  color: scheme.primaryContainer.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -670,12 +656,12 @@ class _CartItemTile extends ConsumerWidget {
                       size: 14.sp,
                       color: scheme.onPrimaryContainer,
                     ),
-                    SizedBox(width: 5.w),
+                    SizedBox(width: 6.w),
                     Text(
                       'Subscription Item',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
@@ -683,50 +669,62 @@ class _CartItemTile extends ConsumerWidget {
               )
             : null,
         trailing: Container(
-          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
+          padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(12.r),
+            color: scheme.primary.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(
+              color: scheme.primary.withValues(alpha: 0.1),
+              width: 0.8,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              InkWell(
-                borderRadius: BorderRadius.circular(999.r),
-                onTap: item.quantity == 1 ? null : () => cartNotifier.decrementQuantity(item),
-                child: Padding(
-                  padding: EdgeInsets.all(4.w),
-                  child: Icon(
-                    Icons.remove_circle_outline_rounded,
-                    size: 18.sp,
-                    color: item.quantity == 1 ? scheme.outline : scheme.primary,
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(6.r),
+                  onTap: item.quantity == 1 ? null : () => cartNotifier.decrementQuantity(item),
+                  child: Padding(
+                    padding: EdgeInsets.all(4.w),
+                    child: Icon(
+                      Icons.remove_rounded,
+                      size: 16.sp,
+                      color: item.quantity == 1 ? scheme.outline : scheme.primary,
+                    ),
                   ),
                 ),
               ),
-              SizedBox(width: 4.w),
-              Text(
-                item.quantity.toString(),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13.sp,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6.w),
+                child: Text(
+                  item.quantity.toString(),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 12.sp,
+                    color: scheme.primary,
+                  ),
                 ),
               ),
-              SizedBox(width: 4.w),
-              InkWell(
-                borderRadius: BorderRadius.circular(999.r),
-                onTap: () {
-                  if (item.quantity < stock) {
-                    cartNotifier.incrementQuantity(item);
-                  } else {
-                    AppToast.warning(context, 'Only available stock can be added');
-                  }
-                },
-                child: Padding(
-                  padding: EdgeInsets.all(4.w),
-                  child: Icon(
-                    Icons.add_circle_rounded,
-                    size: 18.sp,
-                    color: scheme.primary,
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(6.r),
+                  onTap: () {
+                    if (item.quantity < stock) {
+                      cartNotifier.incrementQuantity(item);
+                    } else {
+                      AppToast.warning(context, 'Only available stock can be added');
+                    }
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.all(4.w),
+                    child: Icon(
+                      Icons.add_rounded,
+                      size: 16.sp,
+                      color: scheme.primary,
+                    ),
                   ),
                 ),
               ),
